@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { demoCharacter } from "../../domain/demoCharacter";
 import { createCatalog } from "../../domain/catalog";
-import type { CardDefinition, ConditionDefinition } from "../../domain/types";
+import type { CardDefinition, ConditionDefinition, FeatureDefinition } from "../../domain/types";
 import { renderOverview, renderStoredCards, type PlayerOverviewDependencies } from "./renderPlayerOverview";
 
 const card: CardDefinition = {
@@ -18,6 +18,7 @@ const card: CardDefinition = {
 };
 
 const vulnerable: ConditionDefinition = { id: "condition.core.vulnerable", type: "condition", packId: "test", name: "Vulnerável", summary: "A criatura está exposta.", category: "standard", effect: "Rolagens contra a criatura têm vantagem.", clearing: "Limpe Estresse." };
+const conjureShield: FeatureDefinition = { id: "feature.test.conjure-shield", type: "feature", packId: "test", name: "Conjurar Escudo", summary: "Bônus condicionado.", sourceType: "subclass", sourceId: "subclass.test.war", tier: "specialization", sheetModifiers: [{ kind: "defense-per-proficiency", field: "evasion", amount: 1, condition: { kind: "resource-minimum", resourceId: "hope", minimum: 2 } }] };
 
 function dependencies(cards: CardDefinition[]): PlayerOverviewDependencies {
   return {
@@ -33,7 +34,7 @@ function dependencies(cards: CardDefinition[]): PlayerOverviewDependencies {
     getAcquiredSubclassTiers: () => [],
     getActiveGameMarkers: () => [],
     getActiveFeatureEffects: () => [],
-    getActiveSheetModifierEffects: () => [],
+    getConditionalSheetModifierEffects: () => [],
     getFeatureActivation: () => undefined,
     getSubclassStageSkills: () => []
   };
@@ -83,6 +84,17 @@ describe("renderOverview", () => {
     expect(html).toContain(vulnerable.name);
     expect(html).toContain(vulnerable.effect);
     expect(html).toContain(`data-character-condition-detail-id="${vulnerable.id}"`);
+  });
+
+  it("mantém um efeito automático inativo na região existente e o distingue no resumo", () => {
+    const deps = dependencies([]);
+    deps.getConditionalSheetModifierEffects = () => [{ source: conjureShield, condition: { kind: "resource-minimum", resourceId: "hope", minimum: 2 }, modifiers: conjureShield.sheetModifiers!, active: false }];
+    const character = { ...demoCharacter, proficiency: 3, resources: demoCharacter.resources.map((resource) => resource.id === "hope" ? { ...resource, label: "Esperanças", value: 1, max: 6 } : resource) };
+    const html = renderOverview(character, deps);
+
+    expect(html).toContain("1 efeito inativo");
+    expect(html).toContain("Conjurar Escudo");
+    expect(html).toContain("Inativo · bônus não aplicado");
   });
 
   it("mostra o verso da carta indisponível e mantém o detalhe acessível", () => {

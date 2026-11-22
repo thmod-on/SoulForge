@@ -24,6 +24,6 @@ Os valores pertencem à ficha e são persistidos em `Character.definitionSelecti
 
 - Bruxo: nome do Patrono e esfera de influência em texto livre;
 - Feiticeiro, Origem Elemental: elemento escolhido;
-- Mago: número de Padrões Estranhos, com lembrete de que pode mudar durante um descanso longo.
+- Mago: número de Padrões Estranhos entre 1 e 12, com lembrete de que pode mudar durante um descanso longo. Prestidigitação é uma Feature independente e não compartilha esse campo.
 
 Novos casos devem preferir este contrato quando a necessidade for registrar um valor duradouro ligado a uma Feature. Escolhas temporárias de cena ou descanso, recursos numéricos e automações mecânicas continuam usando os contratos específicos já existentes.

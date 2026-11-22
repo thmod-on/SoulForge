@@ -1,6 +1,7 @@
-import type { Character, InventoryCompartment, ItemDefinition } from "../../domain/types";
-
-type InventoryItemEntry = { entry: Character["inventory"]["entries"][number]; item: ItemDefinition };
+import type { Catalog } from "../../domain/catalog";
+import type { Character } from "../../domain/types";
+import { getEntryCompartmentId, getInventoryItemEntries } from "./inventoryModel";
+import { describeEquipmentChanges, inventoryEntryId, projectInventoryMove, type InventoryDestination } from "./inventoryMovement";
 
 type DragState = {
   entryId?: string;
@@ -18,24 +19,22 @@ const dragState: DragState = { startX: 0, startY: 0, dragging: false, suppressNe
 
 export type InventoryDragDependencies = {
   getCharacter: () => Character | undefined;
-  getItemEntries: (character: Character) => InventoryItemEntry[];
-  getInventoryCompartments: (character: Character) => InventoryCompartment[];
-  getEntryCompartmentId: (entry: InventoryItemEntry["entry"]) => string;
-  canCompartmentAcceptItem: (compartment: InventoryCompartment, item: ItemDefinition) => boolean;
-  wouldFitCompartment: (compartment: InventoryCompartment, entries: InventoryItemEntry[], item: ItemDefinition, quantity: number, currentCompartmentId: string) => boolean;
-  moveItemToCompartment: (entryId: string | undefined, targetCompartmentId: string | undefined) => Promise<void>;
+  getCatalog: () => Catalog;
+  moveItemToCompartment: (move: InventoryDestination) => Promise<void>;
   mergeInventoryStacks: (sourceEntryId: string | undefined, targetEntryId: string | undefined) => Promise<void>;
 };
 
-export function consumeInventoryDragClickSuppression(): boolean {
-  if (!dragState.suppressNextClick) return false;
+export function consumeInventoryDragClickSuppression(event: MouseEvent): boolean {
+  if (!dragState.suppressNextClick || event.detail === 0) return false;
   dragState.suppressNextClick = false;
   return true;
 }
 
 export function bindInventoryDragEvents(dependencies: InventoryDragDependencies): void {
   document.addEventListener("pointerdown", (event) => {
-    if (!(event.target instanceof HTMLElement) || event.button !== 0) return;
+    if (dragState.pointerId !== undefined) return;
+    dragState.suppressNextClick = false;
+    if (!(event.target instanceof HTMLElement) || event.button !== 0 || !event.isPrimary) return;
     const tile = event.target.closest<HTMLElement>("[data-inventory-entry-id]");
     if (!tile || !tile.dataset.itemCompartmentId || !tile.dataset.inventoryEntryId) return;
     dragState.entryId = tile.dataset.inventoryEntryId;
@@ -67,15 +66,21 @@ export function bindInventoryDragEvents(dependencies: InventoryDragDependencies)
       return;
     }
     event.preventDefault();
+    updateDropTarget(event.clientX, event.clientY, dependencies);
     void finishItemDrag(dependencies);
   });
 
   document.addEventListener("pointercancel", (event) => {
     if (dragState.pointerId === event.pointerId) endItemDrag();
   });
+  window.addEventListener("blur", endItemDrag);
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && dragState.pointerId !== undefined) endItemDrag();
+  });
 }
 
 function clearDropTargetStyles(): void {
+  document.querySelectorAll("[data-inventory-drop-preview]:not([hidden])").forEach((element) => { element.textContent = ""; element.setAttribute("hidden", ""); });
   document.querySelectorAll(".inventory-compartment").forEach((element) => element.classList.remove("is-drop-target", "is-drop-invalid"));
   document.querySelectorAll("[data-inventory-entry-id]").forEach((element) => element.classList.remove("is-stack-target"));
 }
@@ -113,11 +118,22 @@ function updateDropTarget(clientX: number, clientY: number, dependencies: Invent
     dragState.currentDropTargetId = undefined;
     return;
   }
-  const target = document.elementsFromPoint(clientX, clientY).find((element): element is HTMLElement => element instanceof HTMLElement && Boolean(element.closest("[data-compartment-id]")))?.closest<HTMLElement>("[data-compartment-id]");
+  const target = document.elementsFromPoint(clientX, clientY).map((element) => element.closest<HTMLElement>(".inventory-compartment[data-compartment-id]")).find(Boolean);
   const targetId = target?.dataset.compartmentId;
-  dragState.currentDropTargetId = targetId;
+  dragState.currentDropTargetId = undefined;
   if (!target || !targetId) return;
-  target.classList.add(isValidDropTarget(targetId, dependencies) ? "is-drop-target" : "is-drop-invalid");
+  const character = dependencies.getCharacter();
+  if (!character || !dragState.entryId) return;
+  const catalog = dependencies.getCatalog();
+  const result = projectInventoryMove(character, catalog, { entryId: dragState.entryId, destinationId: targetId, quantity: "all" });
+  if (result.ok) dragState.currentDropTargetId = targetId;
+  target.classList.add(result.ok ? "is-drop-target" : "is-drop-invalid");
+  const preview = target.querySelector<HTMLElement>("[data-inventory-drop-preview]");
+  if (preview) {
+    const changes = result.ok ? describeEquipmentChanges(character, result.character, catalog) : "";
+    preview.textContent = result.ok ? changes ? `Ao soltar: ${changes}` : `Soltar em ${result.targetName}` : result.error;
+    preview.hidden = false;
+  }
 }
 
 function getStackTarget(clientX: number, clientY: number, dependencies: InventoryDragDependencies): HTMLElement | undefined {
@@ -126,28 +142,18 @@ function getStackTarget(clientX: number, clientY: number, dependencies: Inventor
   const target = document.elementsFromPoint(clientX, clientY).find((element): element is HTMLElement => element instanceof HTMLElement && Boolean(element.closest("[data-inventory-entry-id]")))?.closest<HTMLElement>("[data-inventory-entry-id]");
   const targetEntryId = target?.dataset.inventoryEntryId;
   if (!target || !targetEntryId || targetEntryId === dragState.entryId) return undefined;
-  const entries = dependencies.getItemEntries(character);
-  const source = entries.find(({ entry }) => (entry.id ?? entry.definitionId) === dragState.entryId);
-  const destination = entries.find(({ entry }) => (entry.id ?? entry.definitionId) === targetEntryId);
-  return source && destination && source.entry.definitionId === destination.entry.definitionId && dependencies.getEntryCompartmentId(source.entry) === dependencies.getEntryCompartmentId(destination.entry) && Boolean(source.entry.equipped) === Boolean(destination.entry.equipped) ? target : undefined;
-}
-
-function isValidDropTarget(targetCompartmentId: string | undefined, dependencies: InventoryDragDependencies): boolean {
-  const character = dependencies.getCharacter();
-  if (!character || !dragState.entryId || !targetCompartmentId) return false;
-  const entries = dependencies.getItemEntries(character);
-  const draggedEntry = entries.find(({ entry }) => (entry.id ?? entry.definitionId) === dragState.entryId);
-  if (draggedEntry && targetCompartmentId === dependencies.getEntryCompartmentId(draggedEntry.entry)) return false;
-  const targetCompartment = dependencies.getInventoryCompartments(character).find((compartment) => compartment.id === targetCompartmentId);
-  return Boolean(draggedEntry && targetCompartment && dependencies.canCompartmentAcceptItem(targetCompartment, draggedEntry.item) && dependencies.wouldFitCompartment(targetCompartment, entries, draggedEntry.item, draggedEntry.entry.quantity, dependencies.getEntryCompartmentId(draggedEntry.entry)));
+  const entries = getInventoryItemEntries(character, dependencies.getCatalog());
+  const source = entries.find(({ entry }) => inventoryEntryId(entry) === dragState.entryId);
+  const destination = entries.find(({ entry }) => inventoryEntryId(entry) === targetEntryId);
+  return source && destination && source.entry.definitionId === destination.entry.definitionId && getEntryCompartmentId(source.entry) === getEntryCompartmentId(destination.entry) ? target : undefined;
 }
 
 async function finishItemDrag(dependencies: InventoryDragDependencies): Promise<void> {
-  const targetCompartmentId = dragState.currentDropTargetId;
+  const destinationId = dragState.currentDropTargetId;
   const stackTargetId = dragState.currentStackTargetId;
   const entryId = dragState.entryId;
-  const validDrop = isValidDropTarget(targetCompartmentId, dependencies);
   endItemDrag();
+  if (!entryId) return;
   if (stackTargetId) await dependencies.mergeInventoryStacks(entryId, stackTargetId);
-  else if (validDrop) await dependencies.moveItemToCompartment(entryId, targetCompartmentId);
+  else if (destinationId) await dependencies.moveItemToCompartment({ entryId, destinationId, quantity: "all" });
 }

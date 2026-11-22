@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { createCatalog } from "../../domain/catalog";
 import type { CardDefinition, Character, FeatureDefinition, ItemDefinition } from "../../domain/types";
-import { getActiveSheetModifierEffects, synchronizeCharacterSheetModifiers } from "./sheetModifiers";
+import { getConditionalSheetModifierEffects, synchronizeCharacterSheetModifiers } from "./sheetModifiers";
+import { renderActiveFeatureEffectsContent } from "../feature-effects/renderActiveFeatureEffects";
+import { reactivateCardsForEvent } from "./cardAvailability";
 
 const humanFeature: FeatureDefinition = { id: "feature.human.top", type: "feature", packId: "test", name: "Alta Resistência", summary: "", sourceType: "ancestry", sourceId: "ancestry.human", tier: "top", sheetModifiers: [{ kind: "resource-max", resourceId: "stress", amount: 1 }] };
 const giantFeature: FeatureDefinition = { id: "feature.giant.top", type: "feature", packId: "test", name: "Resistência", summary: "", sourceType: "ancestry", sourceId: "ancestry.giant", tier: "top", sheetModifiers: [{ kind: "resource-max", resourceId: "hp", amount: 1 }] };
@@ -10,10 +12,13 @@ const simiahFeature: FeatureDefinition = { id: "feature.simiah.bottom", type: "f
 const earthkinFeature: FeatureDefinition = { id: "feature.earthkin.top", type: "feature", packId: "test", name: "Pele de Pedra", summary: "", sourceType: "ancestry", sourceId: "ancestry.earthkin", tier: "top", sheetModifiers: [{ kind: "defense", field: "armor", amount: 1 }, { kind: "defense", field: "minor", amount: 1 }, { kind: "defense", field: "major", amount: 1 }] };
 const guardianFeature: FeatureDefinition = { id: "feature.guardian.foundation", type: "feature", packId: "test", name: "Inabalável", summary: "", sourceType: "subclass", sourceId: "subclass.guardian", tier: "foundation", sheetModifiers: [{ kind: "defense", field: "minor", amount: 1 }, { kind: "defense", field: "major", amount: 1 }] };
 const multiclassFeature: FeatureDefinition = { id: "feature.multiclass.foundation", type: "feature", packId: "test", name: "Fundação extra", summary: "", sourceType: "subclass", sourceId: "subclass.multiclass", tier: "foundation", sheetModifiers: [{ kind: "defense", field: "major", amount: 2 }] };
+const conjureShield: FeatureDefinition = { id: "feature.wizard.war.specialization", type: "feature", packId: "test", name: "Conjurar Escudo", summary: "", sourceType: "subclass", sourceId: "subclass.wizard.war", tier: "specialization", sheetModifiers: [{ kind: "defense-per-proficiency", field: "evasion", amount: 1, condition: { kind: "resource-minimum", resourceId: "hope", minimum: 2 } }] };
 const guardianSubclass = { id: "subclass.guardian", type: "subclass" as const, packId: "test", name: "Baluarte", summary: "", classId: "class.guardian", foundationFeatureIds: [guardianFeature.id], specializationFeatureIds: [], masteryFeatureIds: [] };
 const guardianClass = { id: "class.guardian", type: "class" as const, packId: "test", name: "Guardião", summary: "", domainIds: ["domain.a", "domain.b"] as [string, string], startingEvasion: 9, startingHitPoints: 7, featureIds: [], hopeFeatureId: "", subclassIds: [guardianSubclass.id, guardianSubclass.id] as [string, string] };
 const warlockClass = { ...guardianClass, id: "class.warlock", name: "Bruxo", startingHitPoints: 5 };
-const catalog = createCatalog([], [humanFeature, giantFeature, galapaFeature, simiahFeature, earthkinFeature, guardianFeature, multiclassFeature, guardianSubclass, guardianClass, warlockClass]);
+const wizardSubclass = { ...guardianSubclass, id: "subclass.wizard.war", classId: "class.wizard", foundationFeatureIds: [], specializationFeatureIds: [conjureShield.id] };
+const wizardClass = { ...guardianClass, id: "class.wizard", name: "Mago", subclassIds: [wizardSubclass.id, wizardSubclass.id] as [string, string] };
+const catalog = createCatalog([], [humanFeature, giantFeature, galapaFeature, simiahFeature, earthkinFeature, guardianFeature, multiclassFeature, conjureShield, guardianSubclass, guardianClass, warlockClass, wizardSubclass, wizardClass]);
 const untouchable: CardDefinition = { id: "card.bone.untouchable", type: "card", packId: "test", name: "Intocável", summary: "", domainId: "domain.bone", tier: 1, cardType: "passiva", effect: "", sheetModifiers: [{ kind: "defense-per-attribute", field: "evasion", attributeId: "dex", divisor: 2 }] };
 const sharpenedReflexes: CardDefinition = { id: "card.test.reflexes", type: "card", packId: "test", name: "Reflexos aguçados", summary: "", domainId: "domain.bone", tier: 1, cardType: "passiva", effect: "", sheetModifiers: [{ kind: "attribute", attributeId: "dex", amount: 1 }] };
 const fortifiedArmor: CardDefinition = { id: "card.test.fortified", type: "card", packId: "test", name: "Armadura Fortificada", summary: "", domainId: "domain.blade", tier: 4, cardType: "passiva", effect: "", sheetModifiers: [{ kind: "defense", field: "minor", amount: 2, condition: { kind: "equipped-armor" } }, { kind: "defense", field: "major", amount: 2, condition: { kind: "equipped-armor" } }] };
@@ -87,6 +92,14 @@ describe("modificadores declarativos de ancestralidade", () => {
     expect(active.defense.evasion).toBe(12);
     expect(stored.defense.evasion).toBe(10);
     expect(unavailable.defense.evasion).toBe(10);
+    const render = (current: Character) => renderActiveFeatureEffectsContent(current, [], getConditionalSheetModifierEffects(current, cardCatalog), String);
+    expect(render(active)).toContain("+2 em Evasão · metade de Agilidade atual");
+    expect(render(unavailable)).toContain("Carta desativada. Reativa no próximo descanso.");
+    expect(render(stored)).toBe("");
+    const reactivated = synchronizeCharacterSheetModifiers(reactivateCardsForEvent(unavailable, "rest"), cardCatalog);
+    expect(reactivated.defense.evasion).toBe(12);
+    const zero = synchronizeCharacterSheetModifiers({ ...reactivated, attributes: [{ id: "dex", value: 0, baseValue: 0, label: "AGI" }] }, cardCatalog);
+    expect(render(zero)).toContain("+0 em Evasão");
   });
 
   it("recalcula atributos de cartas ativas a partir do valor-base, sem duplicar o bônus", () => {
@@ -103,7 +116,7 @@ describe("modificadores declarativos de ancestralidade", () => {
     const withArmor = { ...base, inventory: { ...base.inventory, entries: [{ definitionId: armor.id, quantity: 1, compartmentId: "equipped" }] } };
     expect(synchronizeCharacterSheetModifiers(withShield, cardCatalog).defense).toMatchObject({ minor: 5, major: 10 });
     expect(synchronizeCharacterSheetModifiers(withArmor, cardCatalog).defense).toMatchObject({ minor: 7, major: 12 });
-    expect(getActiveSheetModifierEffects(withArmor, cardCatalog)).toHaveLength(1);
+    expect(getConditionalSheetModifierEffects(withArmor, cardCatalog)).toMatchObject([{ active: true, source: { id: fortifiedArmor.id } }]);
   });
 
   it("aplica e explica Tocado pelo Osso somente com quatro cartas de Osso no Loadout", () => {
@@ -114,7 +127,52 @@ describe("modificadores declarativos de ancestralidade", () => {
     const active = { ...base, deck: { activeCardIds: [boneTouched.id, ...fillers], learnedCardIds: [boneTouched.id, ...fillers] } };
     expect(synchronizeCharacterSheetModifiers(base, catalogWithFillers).attributes[0]?.value).toBe(1);
     expect(synchronizeCharacterSheetModifiers(active, catalogWithFillers).attributes[0]?.value).toBe(2);
-    expect(getActiveSheetModifierEffects(active, catalogWithFillers)).toHaveLength(1);
+    expect(getConditionalSheetModifierEffects(base, catalogWithFillers)).toMatchObject([{ active: false, source: { id: boneTouched.id } }]);
+    expect(getConditionalSheetModifierEffects(active, catalogWithFillers)).toMatchObject([{ active: true, source: { id: boneTouched.id } }]);
+  });
+
+  it("ativa Conjurar Escudo exatamente com duas Esperanças e recalcula pela Proficiência", () => {
+    const base = {
+      ...character(),
+      identity: { ...character().identity, primaryClassId: wizardClass.id, primarySubclassId: wizardSubclass.id },
+      progression: { attributeMarks: {}, acquiredSubclassTiers: ["foundation" as const, "specialized" as const], advancementSelections: [], history: [] },
+      resources: [...character().resources, { id: "hope", label: "Esperanças", value: 1, max: 6, tone: "hope" as const }]
+    };
+    const inactive = synchronizeCharacterSheetModifiers(base, catalog);
+    const active = synchronizeCharacterSheetModifiers({ ...inactive, resources: inactive.resources.map((resource) => resource.id === "hope" ? { ...resource, value: 2 } : resource) }, catalog);
+    const proficient = synchronizeCharacterSheetModifiers({ ...active, proficiency: 3 }, catalog);
+    const twice = synchronizeCharacterSheetModifiers(proficient, catalog);
+
+    expect(inactive.defense.evasion).toBe(10);
+    expect(getConditionalSheetModifierEffects(inactive, catalog)).toMatchObject([{ active: false, source: { id: conjureShield.id } }]);
+    expect(active.defense.evasion).toBe(12);
+    expect(getConditionalSheetModifierEffects(active, catalog)).toMatchObject([{ active: true, source: { id: conjureShield.id } }]);
+    expect(proficient.defense.evasion).toBe(13);
+    expect(twice.defense.evasion).toBe(13);
+  });
+
+  it("não aplica nem apresenta Conjurar Escudo antes da Especialização", () => {
+    const base = {
+      ...character(),
+      identity: { ...character().identity, primaryClassId: wizardClass.id, primarySubclassId: wizardSubclass.id },
+      progression: { attributeMarks: {}, acquiredSubclassTiers: ["foundation" as const], advancementSelections: [], history: [] },
+      resources: [...character().resources, { id: "hope", label: "Esperanças", value: 6, max: 6, tone: "hope" as const }]
+    };
+    expect(synchronizeCharacterSheetModifiers(base, catalog).defense.evasion).toBe(10);
+    expect(getConditionalSheetModifierEffects(base, catalog)).toEqual([]);
+  });
+
+  it("remove Conjurar Escudo do cálculo quando o Pack não está disponível", () => {
+    const withoutPack = createCatalog([], []);
+    const base = {
+      ...character(),
+      identity: { ...character().identity, primaryClassId: wizardClass.id, primarySubclassId: wizardSubclass.id },
+      progression: { attributeMarks: {}, acquiredSubclassTiers: ["foundation" as const, "specialized" as const], advancementSelections: [], history: [] },
+      resources: [...character().resources, { id: "hope", label: "Esperanças", value: 6, max: 6, tone: "hope" as const }]
+    };
+
+    expect(synchronizeCharacterSheetModifiers(base, withoutPack).defense.evasion).toBe(10);
+    expect(getConditionalSheetModifierEffects(base, withoutPack)).toEqual([]);
   });
 
   it("reconstroi os avanços de Evasão já registrados a partir da defesa-base", () => {

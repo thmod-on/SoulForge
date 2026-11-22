@@ -1,5 +1,6 @@
 import type { Catalog } from "../../domain/catalog";
 import type { Character, CharacterDefinitionSelection, ClassDefinition, FeatureCharacterFieldDefinition, FeatureDefinition, SubclassDefinition } from "../../domain/types";
+import { getInitialStanceFields, validateInitialStances } from "../martial-stances/martialStances";
 
 export type CharacterFieldSource = {
   feature: FeatureDefinition;
@@ -11,7 +12,7 @@ export function getCreationCharacterFieldSources(characterClass: ClassDefinition
   return getFieldSources([
     ...characterClass.featureIds,
     ...(subclass?.foundationFeatureIds ?? [])
-  ], catalog);
+  ], catalog, true);
 }
 
 export function getCharacterFieldSources(character: Character, catalog: Catalog): CharacterFieldSource[] {
@@ -57,7 +58,7 @@ export function validateCharacterFieldValues(feature: FeatureDefinition, values:
     if (field.kind === "text" && field.maxLength && value.length > field.maxLength) return `“${field.label}” aceita no máximo ${field.maxLength} caracteres.`;
     if (field.kind === "select" && !field.options.some((option) => option.value === value)) return `Escolha uma opção válida para “${field.label}”.`;
   }
-  return undefined;
+  return feature.characterFields?.some(({ id }) => id === "stance.initial.1") ? validateInitialStances(feature, values) : undefined;
 }
 
 export function getCharacterFieldDisplayValue(field: FeatureCharacterFieldDefinition, value: string | undefined): string {
@@ -66,16 +67,18 @@ export function getCharacterFieldDisplayValue(field: FeatureCharacterFieldDefini
   return value;
 }
 
-function getFieldSources(featureIds: string[], catalog: Catalog): CharacterFieldSource[] {
+function getFieldSources(featureIds: string[], catalog: Catalog, forCreation = false): CharacterFieldSource[] {
   return [...new Set(featureIds)].flatMap((id) => {
     const feature = catalog.features.find((entry) => entry.id === id);
-    if (!feature?.characterFields?.length) return [];
+    if (!feature) return [];
+    const fields = [...(feature.characterFields ?? []), ...(forCreation ? getInitialStanceFields(feature) : [])];
+    if (!fields.length) return [];
     const source = feature.sourceType === "class"
       ? catalog.classes.find((entry) => entry.id === feature.sourceId)
       : feature.sourceType === "subclass"
         ? catalog.subclasses.find((entry) => entry.id === feature.sourceId)
         : undefined;
     const sourceKind = feature.sourceType === "class" ? "Classe" : feature.sourceType === "subclass" ? "Subclasse" : "Feature";
-    return [{ feature, originLabel: `${sourceKind} · ${source?.name ?? feature.name}` }];
+    return [{ feature: { ...feature, characterFields: fields }, originLabel: `${sourceKind} · ${source?.name ?? feature.name}` }];
   });
 }

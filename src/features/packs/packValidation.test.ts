@@ -14,6 +14,33 @@ const feature = {
 };
 
 describe("validação de Packs", () => {
+  it("aceita catálogo de posturas da Fundação e rejeita IDs repetidos e Tier fora do intervalo", () => {
+    const stances = [
+      { id: "one", name: "Primeira", tier: 1, description: "Descrição." },
+      { id: "two", name: "Segunda", tier: 1, description: "Descrição." }
+    ];
+    const validate = (martialStances: unknown) => validatePackBundle({ format: "soulforge-pack-v1", manifest, definitions: [{ ...feature, martialStances }] });
+    expect(validate(stances).definitions[0]).toMatchObject({ martialStances: stances });
+    expect(() => validate([stances[0], stances[0]])).toThrow("posturas marciais inválidas");
+    expect(() => validate([...stances, { id: "three", name: "Terceira", tier: 5, description: "Descrição." }])).toThrow("posturas marciais inválidas");
+  });
+
+  it("valida a arma concedida e a referência ao atributo de teste", () => {
+    const condition = { kind: "no-active-weapons" };
+    const grantedWeapon = { name: "Golpe de teste", category: "primaria", range: "corpo-a-corpo", damageType: "fisico", attackTraitFieldId: "trait", damageDicePerProficiency: [8, 6], condition };
+    const definition = {
+      ...feature,
+      grantedWeapon,
+      characterFields: [{ id: "trait", kind: "select", label: "Atributo", options: [{ value: "for", label: "Força" }] }],
+      sheetModifiers: [{ kind: "defense", field: "evasion", amount: 1, condition }]
+    };
+    const validate = (profile: unknown) => validatePackBundle({ format: "soulforge-pack-v1", manifest, definitions: [{ ...definition, grantedWeapon: profile }] });
+    expect(validate(grantedWeapon).definitions[0]).toMatchObject({ grantedWeapon });
+    for (const patch of [{ attackTraitFieldId: "missing" }, { damageDicePerProficiency: [0] }, { condition: { kind: "equipped-armor" } }]) {
+      expect(() => validate({ ...grantedWeapon, ...patch })).toThrow("arma concedida inválida");
+    }
+  });
+
   it("aceita defesas derivadas declarativas e rejeita divisores inválidos", () => {
     const item = { id: "item.test.robes", type: "item" as const, packId: manifest.id, name: "Vestes", summary: "Vestes mágicas.", category: "armadura" as const, weight: 0, derivedDefenseModifiers: [{ field: "minor" as const, source: { kind: "spellcast-attribute" as const } }] };
     expect(validatePackBundle({ format: "soulforge-pack-v1", manifest, definitions: [item] }).definitions).toHaveLength(1);
@@ -89,6 +116,18 @@ describe("validação de Packs", () => {
       ]
     };
     expect(validatePackBundle({ format: "soulforge-pack-v1", manifest, definitions: [card] }).definitions).toHaveLength(1);
+  });
+
+  it("aceita Evasão por Proficiência condicionada a um mínimo de recurso", () => {
+    const shield = { ...feature, sheetModifiers: [{ kind: "defense-per-proficiency", field: "evasion", amount: 1, condition: { kind: "resource-minimum", resourceId: "hope", minimum: 2 } }] };
+    expect(validatePackBundle({ format: "soulforge-pack-v1", manifest, definitions: [shield] }).definitions).toHaveLength(1);
+    for (const condition of [
+      { kind: "resource-minimum", resourceId: "", minimum: 2 },
+      { kind: "resource-minimum", resourceId: "hope", minimum: 0 },
+      { kind: "resource-minimum", resourceId: "hope", minimum: 1.5 }
+    ]) {
+      expect(() => validatePackBundle({ format: "soulforge-pack-v1", manifest, definitions: [{ ...shield, sheetModifiers: [{ kind: "defense-per-proficiency", field: "evasion", amount: 1, condition }] }] })).toThrow("modificadores de ficha inválidos");
+    }
   });
 
   it("aceita uma reserva de dados criada por rolagem com Esperança", () => {

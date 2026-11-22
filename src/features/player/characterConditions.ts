@@ -68,10 +68,10 @@ export function removeSceneConditionOrigin(character: Character, conditionId: st
   return activeConditions.length === (character.activeConditions ?? []).length && activeConditions.every((condition, index) => condition === character.activeConditions?.[index]) ? character : { ...character, activeConditions };
 }
 
-export function renderSceneStates(character: Character, deps: Pick<CharacterConditionDependencies, "catalog" | "escapeHtml">, effectsMarkup: string, effectCount: number): string {
+export function renderSceneStates(character: Character, deps: Pick<CharacterConditionDependencies, "catalog" | "escapeHtml">, effectsMarkup: string, activeEffectCount: number, inactiveEffectCount = 0): string {
   const conditions = character.activeConditions ?? [];
   const conditionCount = conditions.length;
-  const summary = [conditionCount ? `${conditionCount} ${conditionCount === 1 ? "condição" : "condições"}` : "", effectCount ? `${effectCount} ${effectCount === 1 ? "efeito" : "efeitos"}` : ""].filter(Boolean).join(" · ") || "Sem estados ativos";
+  const summary = [conditionCount ? `${conditionCount} ${conditionCount === 1 ? "condição" : "condições"}` : "", activeEffectCount ? `${activeEffectCount} ${activeEffectCount === 1 ? "efeito ativo" : "efeitos ativos"}` : "", inactiveEffectCount ? `${inactiveEffectCount} ${inactiveEffectCount === 1 ? "efeito inativo" : "efeitos inativos"}` : ""].filter(Boolean).join(" · ") || "Sem estados ativos";
   return `<section class="active-effects-band scene-states-band" aria-labelledby="scene-states-title"><div class="active-effects-heading scene-states-heading"><div><span>Estado atual</span><h2 id="scene-states-title">Estados em cena</h2></div><div class="scene-states-actions"><strong>${deps.escapeHtml(summary)}</strong><button class="sf-action sf-action--secondary sf-action--compact" type="button" data-action="open-character-condition-picker">+ Adicionar condição</button></div></div>${conditionCount ? `<section class="scene-state-group" aria-labelledby="active-conditions-title"><div class="scene-state-group-heading"><h3 id="active-conditions-title">Condições</h3><span>${conditionCount}</span></div><div class="active-condition-list">${conditions.map((condition) => renderConditionToken(condition, deps)).join("")}</div></section>` : ""}${effectsMarkup || (!conditionCount ? '<p class="scene-states-empty">Nenhuma condição ou efeito ativo.</p>' : "")}</section>`;
 }
 

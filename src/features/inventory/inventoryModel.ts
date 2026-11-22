@@ -25,6 +25,21 @@ export function getEntryCompartmentId(entry: Character["inventory"]["entries"][n
   return entry.compartmentId ?? (entry.equipped ? "equipped" : "backpack");
 }
 
+export function getActiveWeaponRequirement(character: Character, catalog: Catalog) {
+  let unresolved = false;
+  for (const entry of character.inventory.entries) {
+    if (entry.quantity <= 0 || getEntryCompartmentId(entry) !== "equipped") continue;
+    const item = catalog.items.find((candidate) => candidate.id === entry.definitionId);
+    if (!item) unresolved = true;
+    else if (item.weaponProfile || item.category === "arma") {
+      return { active: false, reason: `${item.name} em Equipados.` };
+    }
+  }
+  return unresolved
+    ? { active: false, reason: "Há um item equipado cuja definição está indisponível." }
+    : { active: true, reason: "Nenhuma outra arma ativa." };
+}
+
 export function getCompartmentWeight(entries: InventoryItemEntry[], compartmentId: string): number {
   return entries.filter(({ entry }) => getEntryCompartmentId(entry) === compartmentId).reduce((total, { entry, item }) => total + entry.quantity * item.weight, 0);
 }

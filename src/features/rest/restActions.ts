@@ -7,7 +7,7 @@ import { applyDefinitionRestMoveChoice, createDefinitionRestMoveChoice, getActiv
 import { applyRestMoves, getRestMoveLimit, requiresRestRoll, type RestKind, type RestMoveChoice, type RestMoveId } from "./restRules";
 import { addRestLoadoutCard, applyRestLoadout, canContinueRestLoadout, getRestLoadoutDraft, getRestVaultCardIds, moveRestLoadoutCard, removeRestLoadoutCard, type RestLoadoutStage } from "./restLoadout";
 
-export type RestActionState = { character?: Character; restDialogKind?: RestKind; restLoadoutStage?: RestLoadoutStage; restLoadoutDraftIds?: string[]; restLoadoutDetailCardId?: string; restChoices: RestMoveChoice[]; restError?: string };
+export type RestActionState = { character?: Character; restDialogKind?: RestKind; restLoadoutStage?: RestLoadoutStage; restLoadoutDraftIds?: string[]; restLoadoutDetailCardId?: string; restChoices: RestMoveChoice[]; restError?: string; restKindChangePending?: boolean; restSaving?: boolean };
 export type RestActionDependencies = { catalog: Catalog; saveCharacter: (character: Character) => Promise<void>; render: () => void };
 
 /** A ordem preserva o antigo ciclo: regras genéricas primeiro, depois o descanso específico. */
@@ -20,7 +20,29 @@ export function handleRestAction(target: HTMLElement, state: RestActionState, de
   if (target.closest('[data-action="rest-short"]')) { openRestDialog("short", state, dependencies); return true; }
   if (target.closest('[data-action="rest-long"]')) { openRestDialog("long", state, dependencies); return true; }
   const kind = target.closest<HTMLElement>('[data-action="set-rest-kind"]');
-  if (kind) { openRestDialog(kind.dataset.restKind as RestKind, state, dependencies); return true; }
+  if (kind && state.restDialogKind) {
+    const next = kind.dataset.restKind;
+    if (next === "short" && state.restChoices.some(({ id }) => id === "work-project")) state.restKindChangePending = true;
+    else if (next === "short" || next === "long") { state.restDialogKind = next; state.restKindChangePending = false; state.restError = undefined; }
+    dependencies.render();
+    return true;
+  }
+  const confirmKind = target.closest('[data-action="confirm-rest-kind-change"]');
+  if (confirmKind || target.closest('[data-action="cancel-rest-kind-change"]')) {
+    if (confirmKind && state.restKindChangePending) {
+      state.restChoices = state.restChoices.filter(({ id }) => id !== "work-project");
+      state.restDialogKind = "short";
+      state.restError = undefined;
+    }
+    state.restKindChangePending = false;
+    dependencies.render();
+    return true;
+  }
+  if (target.closest('[data-action="back-rest-loadout"]')) {
+    if (state.character && getRestVaultCardIds(state.character, getRestLoadoutDraft(state.character)).length) state.restLoadoutStage = "loadout";
+    dependencies.render();
+    return true;
+  }
   const addLoadoutCard = target.closest<HTMLElement>('[data-action="rest-loadout-add"]');
   if (addLoadoutCard && state.character && state.restLoadoutStage === "loadout") { state.restLoadoutDraftIds = addRestLoadoutCard(state.restLoadoutDraftIds ?? getRestLoadoutDraft(state.character), addLoadoutCard.dataset.cardId ?? ""); dependencies.render(); return true; }
   const removeLoadoutCard = target.closest<HTMLElement>('[data-action="rest-loadout-remove"]');
@@ -75,6 +97,7 @@ export function handleRestDefinitionChoiceInput(target: HTMLSelectElement, state
 
 function openRestDialog(kind: RestKind, state: RestActionState, dependencies: RestActionDependencies): void {
   const character = state.character;
+  state.restKindChangePending = false;
   state.restDialogKind = kind; state.restLoadoutDetailCardId = undefined; state.restChoices = []; state.restError = undefined;
   const draft = character ? getRestLoadoutDraft(character) : undefined;
   state.restLoadoutDraftIds = draft;
@@ -84,7 +107,7 @@ function openRestDialog(kind: RestKind, state: RestActionState, dependencies: Re
 function setRestRoll(index: number, roll: number, state: RestActionState, dependencies: RestActionDependencies): void { if (!Number.isInteger(roll) || roll < 1 || roll > 4) return; state.restChoices = state.restChoices.map((choice, choiceIndex) => choiceIndex === index ? { ...choice, roll } : choice); state.restError = undefined; dependencies.render(); }
 async function confirmRest(state: RestActionState, dependencies: RestActionDependencies): Promise<void> {
   const character = state.character, kind = state.restDialogKind;
-  if (!character || !kind || state.restChoices.length !== getRestMoveLimit(character, dependencies.catalog)) return;
+  if (!character || !kind || state.restSaving || state.restKindChangePending || state.restChoices.length !== getRestMoveLimit(character, dependencies.catalog)) return;
   if (state.restChoices.some((choice) => choice.id !== "definition-action" && requiresRestRoll(kind, choice.id) && !choice.roll)) { state.restError = "Role ou informe o resultado de cada d4 antes de concluir."; dependencies.render(); return; }
   if (state.restChoices.some((choice) => choice.id === "definition-action" && !isDefinitionRestMoveChoiceComplete(choice, dependencies.catalog.transformations.find((entry) => entry.id === choice.sourceDefinitionId)))) { state.restError = "Complete as escolhas do movimento de descanso antes de concluir."; dependencies.render(); return; }
   const activeCardIds = state.restLoadoutDraftIds ?? getRestLoadoutDraft(character);
@@ -97,6 +120,16 @@ async function confirmRest(state: RestActionState, dependencies: RestActionDepen
     updated = endFeatureEffectsForCondition(updated, dependencies.catalog, event);
     updated = applyGameMarkerEvent(updated, dependencies.catalog, event);
   }
-  state.character = updated; state.restDialogKind = undefined; state.restLoadoutStage = undefined; state.restLoadoutDraftIds = undefined; state.restLoadoutDetailCardId = undefined; state.restChoices = []; state.restError = undefined;
-  await dependencies.saveCharacter(updated); dependencies.render();
+  state.restSaving = true;
+  try {
+    await dependencies.saveCharacter(updated);
+    if (state.character?.id === character.id) {
+      state.character = updated; state.restDialogKind = undefined; state.restLoadoutStage = undefined; state.restLoadoutDraftIds = undefined; state.restLoadoutDetailCardId = undefined; state.restChoices = []; state.restError = undefined;
+    }
+  } catch {
+    state.restError = "Não foi possível salvar o descanso. Suas escolhas continuam disponíveis.";
+  } finally {
+    state.restSaving = false;
+    dependencies.render();
+  }
 }

@@ -21,8 +21,8 @@ function moveTarget(move: string): HTMLElement {
   return { closest: (selector: string) => selector.includes("choose-rest-move") ? choice : undefined } as unknown as HTMLElement;
 }
 
-function actionTarget(action: string): HTMLElement {
-  const element = {};
+function actionTarget(action: string, restKind?: "short" | "long"): HTMLElement {
+  const element = { dataset: { restKind } };
   return { closest: (selector: string) => selector.includes(`data-action="${action}"`) ? element : undefined } as unknown as HTMLElement;
 }
 
@@ -70,5 +70,53 @@ describe("rest actions", () => {
     expect(state.restLoadoutStage).toBe("loadout");
     expect(state.restLoadoutDraftIds).toEqual(character.deck.activeCardIds);
     expect(state.character).toBe(character);
+  });
+
+  it("muda o tipo sem perder etapa, ordem, movimentos comuns ou d4", async () => {
+    const character = { ...demoCharacter, deck: { learnedCardIds: ["a", "b", "c"], activeCardIds: ["a", "b"] } };
+    const state: RestActionState = { character, restChoices: [] };
+    const deps = { catalog: createCatalog([], []), saveCharacter: vi.fn(async () => {}), render: vi.fn() };
+    handleRestAction(actionTarget("open-rest"), state, deps);
+    state.restLoadoutDraftIds = ["c", "a"];
+    handleRestAction(actionTarget("continue-rest-moves"), state, deps);
+    handleRestAction(moveTarget("clear-stress"), state, deps);
+    state.restChoices[0] = { id: "clear-stress", roll: 3 };
+    handleRestAction(actionTarget("set-rest-kind", "long"), state, deps);
+    handleRestAction(moveTarget("work-project"), state, deps);
+    handleRestAction(actionTarget("set-rest-kind", "short"), state, deps);
+    expect(state.restKindChangePending).toBe(true);
+    handleRestAction(actionTarget("cancel-rest-kind-change"), state, deps);
+    expect(state.restDialogKind).toBe("long");
+    expect(state.restChoices).toHaveLength(2);
+    handleRestAction(actionTarget("set-rest-kind", "short"), state, deps);
+    handleRestAction(actionTarget("confirm-rest-kind-change"), state, deps);
+    expect(state.restChoices).toEqual([{ id: "clear-stress", roll: 3 }]);
+    expect(state.restLoadoutStage).toBe("moves");
+    handleRestAction(actionTarget("back-rest-loadout"), state, deps);
+    expect(state.restLoadoutStage).toBe("loadout");
+    expect(state.restLoadoutDraftIds).toEqual(["c", "a"]);
+    expect(state.character).toBe(character);
+    expect(deps.saveCharacter).not.toHaveBeenCalled();
+    handleRestAction(actionTarget("continue-rest-moves"), state, deps);
+    handleRestAction(moveTarget("prepare"), state, deps);
+    handleRestAction(actionTarget("confirm-rest"), state, deps);
+    await vi.waitFor(() => expect(state.restDialogKind).toBeUndefined());
+    expect(state.character?.deck.activeCardIds).toEqual(["c", "a"]);
+    expect(deps.saveCharacter).toHaveBeenCalledOnce();
+  });
+
+  it("permanece nos movimentos quando a personagem não tem Vault e preserva o rascunho em falha local", async () => {
+    const character = { ...demoCharacter, deck: { activeCardIds: [], learnedCardIds: [] } };
+    const state: RestActionState = { character, restChoices: [] };
+    const deps = { catalog: createCatalog([], []), saveCharacter: vi.fn().mockRejectedValue(new Error("local")), render: vi.fn() };
+    handleRestAction(actionTarget("open-rest"), state, deps);
+    handleRestAction(actionTarget("set-rest-kind", "long"), state, deps);
+    handleRestAction(actionTarget("set-rest-kind", "short"), state, deps);
+    expect(state.restLoadoutStage).toBe("moves");
+    state.restChoices = [{ id: "prepare" }, { id: "prepare" }];
+    handleRestAction(actionTarget("confirm-rest"), state, deps);
+    await vi.waitFor(() => expect(state.restError).toContain("Não foi possível salvar"));
+    expect(state.character).toBe(character);
+    expect(state.restChoices).toHaveLength(2);
   });
 });

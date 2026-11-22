@@ -92,7 +92,8 @@ import {
   type InventoryDragDependencies
 } from "./features/inventory/bindInventoryDrag";
 import { getEffectiveDefense, synchronizeArmorResource } from "./features/inventory/combatModifiers";
-import { getActiveSheetModifierEffects, synchronizeCharacterSheetModifiers } from "./features/player/sheetModifiers";
+import { getConditionalSheetModifierEffects, synchronizeCharacterSheetModifiers } from "./features/player/sheetModifiers";
+import { readInventoryMove, updateInventoryMovePreview } from "./features/inventory/inventoryMovement";
 import { handleCharacterScarAction, handleCharacterScarEscape, renderCharacterScarDialogs, type CharacterScarDependencies } from "./features/player/characterScars";
 import { getAttributeLabel, handleAttributeDetailAction, handleAttributeDetailEscape, renderAttributeDetailModal } from "./features/player/attributeDetails";
 import { handleCustomResourceAction, handleCustomResourceEscape, renderAddCustomResourceModal, renderRemoveCustomResourceModal } from "./features/player/customResourceActions";
@@ -120,6 +121,7 @@ import {
   type PlayerOverviewDependencies
 } from "./features/player/renderPlayerOverview";
 import { renderTraits as renderTraitsView } from "./features/player/renderTraits";
+import { handleStanceChoices, renderProgressionStances } from "./features/martial-stances/renderMartialStances";
 import { handleCharacterFieldAction } from "./features/feature-fields/characterFieldActions";
 import {
   removeCompendiumDomain as removeCompendiumDomainAction,
@@ -130,7 +132,7 @@ import {
   type DomainFeatureDependencies
 } from "./features/compendium/domains";
 import {
-  removeCompendiumCard as removeCompendiumCardAction,
+  handleCompendiumCardDelete,
   renderCardModal as renderCardModalView,
   renderCompendiumCardFormModal as renderCompendiumCardFormModalView,
   renderCompendiumCardsManager as renderCompendiumCardsManagerView,
@@ -189,7 +191,7 @@ let canonicalItemsById = new Map<string, ItemDefinition>();
 let modalBackdropPointerDown = false;
 let shouldAnimateCharacterCreationModal = false;
 /** Centraliza a persistencia para que todo personagem salvo mantenha os marcadores sincronizados. */
-async function saveCharacter(character: Character): Promise<void> {
+async function saveCharacter(character: Character, onSyncError?: () => void): Promise<void> {
   const withSynchronizedArmor = synchronizeArmorResource(character, getItemDefinition);
   const withSynchronizedSheet = synchronizeCharacterSheetModifiers(withSynchronizedArmor, catalog);
   const withSynchronizedConditions = synchronizeCharacterConditions(withSynchronizedSheet);
@@ -197,7 +199,7 @@ async function saveCharacter(character: Character): Promise<void> {
   if (synchronized !== character) {
     Object.assign(character, synchronized);
   }
-  await saveSyncedCharacter(synchronized);
+  await saveSyncedCharacter(synchronized, onSyncError);
 }
 const state: {
   page: Page;
@@ -217,6 +219,8 @@ const state: {
   transformationState: TransformationFeatureState & CharacterTransformationUiState; conditionState: ConditionFeatureState; characterConditionPickerOpen: boolean; characterConditionPickerSearch: string; characterConditionDetailId?: string;
   lastPlayerPage: Page;
   selectedItemId?: string;
+  inventorySaving?: boolean;
+  inventoryFeedback?: InventoryActionDependencies["state"]["inventoryFeedback"];
   selectedCardId: string;
   featureActivationError?: string;
   featureTokenActivation?: FeatureTokenActivationDialogState;
@@ -232,6 +236,7 @@ const state: {
   progressionDraft: ProgressionDraftChoice[];
   progressionError?: string;
   progressionCompletionLevel?: number;
+  progressionStanceChoices?: Record<string, string>;
   progressionCardPickerMode?: "mandatory" | "advance" | "swap-source" | "swap-target";
   progressionCardTierFilter: "todos" | number; progressionCardDomainFilter?: string;
   progressionCardPickerTier?: ProgressionTierNumber;
@@ -283,7 +288,7 @@ const state: {
   characterIdentityModalSection?: "character" | "class" | "ancestry" | "community";
   gameMarkerDieDialog?: { markerKey: string; dieId: string; mode: "result" | "consume" };
   storedDiceDialog?: StoredDiceDialogState;
-  restDialogKind?: RestKind; restLoadoutStage?: RestLoadoutStage; restLoadoutDraftIds?: string[]; restLoadoutDetailCardId?: string;
+  restDialogKind?: RestKind; restLoadoutStage?: RestLoadoutStage; restLoadoutDraftIds?: string[]; restLoadoutDetailCardId?: string; restKindChangePending?: boolean; restSaving?: boolean;
   restChoices: RestMoveChoice[];
   restError?: string;
   characterCreationOpen: boolean;
@@ -470,7 +475,7 @@ function getPlayerOverviewDependencies(): PlayerOverviewDependencies {
     },
     getAcquiredSubclassTiers: (character) => getProgression(character).acquiredSubclassTiers,
     getActiveFeatureEffects: (character) => getActiveFeatureEffects(character, catalog),
-    getActiveSheetModifierEffects: (character) => getActiveSheetModifierEffects(character, catalog),
+    getConditionalSheetModifierEffects: (character) => getConditionalSheetModifierEffects(character, catalog),
     getFeatureActivation: (character, featureId) => getFeatureActivationForCharacter(character, catalog, featureId),
     featureActivationError: state.featureActivationError,
     getActiveGameMarkers: (character) => getActiveGameMarkers(character, catalog), getSubclassStageSkills: (character, tier) => getSubclassStageSkills(character, catalog, tier), modalCardId: state.modalCardId
@@ -499,6 +504,7 @@ function getCardFeatureDependencies(): CardFeatureDependencies {
     saveCustomDefinition,
     saveCardMarkerOverride,
     deleteCustomDefinition,
+    listCharacters,
     refreshCatalog,
     render
   };
@@ -602,7 +608,7 @@ function getProgressionRenderDependencies(): ProgressionRenderDependencies {
     renderProgressionDomainStep: (character) => renderProgressionDomainStepView(character, getProgressionWorkspaceDependencies()),
     renderProgressionCardSwapStep: (character) => renderProgressionCardSwapStepView(character, getProgressionWorkspaceDependencies()),
     renderTierExperienceStep: (character) => renderTierExperienceStepView(character, getProgressionWorkspaceDependencies()),
-    renderProgressionReview: (character) => renderProgressionReviewView(character, getProgressionWorkspaceDependencies())
+    renderProgressionReview: (character) => renderProgressionReviewView(character, getProgressionWorkspaceDependencies()) + renderProgressionStances(character, catalog, state.progressionDraft.find(({ kind }) => kind === "multiclass")?.multiclass, state.progressionStanceChoices ?? {}, escapeHtml)
   };
 }
 
@@ -671,11 +677,10 @@ function getInventoryRenderDependencies(): InventoryRenderDependencies {
 function getInventoryActionDependencies(): InventoryActionDependencies {
   return {
     state,
+    catalog,
     getItemEntries: (character) => getInventoryItemEntries(character, catalog),
     getInventoryCompartments,
     getEntryCompartmentId,
-    canCompartmentAcceptItem,
-    wouldFitCompartment,
     canAddItemToCompartment,
     findItem: (definitionId) => {
       const definition = findDefinition(catalog, definitionId);
@@ -687,7 +692,7 @@ function getInventoryActionDependencies(): InventoryActionDependencies {
 }
 
 function getInventoryDragDependencies(): InventoryDragDependencies {
-  return { getCharacter: () => state.character, getItemEntries: (character) => getInventoryItemEntries(character, catalog), getInventoryCompartments, getEntryCompartmentId, canCompartmentAcceptItem, wouldFitCompartment, moveItemToCompartment: (entryId, targetCompartmentId) => moveItemToCompartmentAction(entryId, targetCompartmentId, getInventoryActionDependencies()), mergeInventoryStacks: (sourceEntryId, targetEntryId) => mergeInventoryStacksAction(sourceEntryId, targetEntryId, getInventoryActionDependencies()) };
+  return { getCharacter: () => state.character, getCatalog: () => catalog, moveItemToCompartment: (move) => moveItemToCompartmentAction(move, getInventoryActionDependencies()), mergeInventoryStacks: (sourceEntryId, targetEntryId) => mergeInventoryStacksAction(sourceEntryId, targetEntryId, getInventoryActionDependencies()) };
 }
 
 function renderCompendium(): string {
@@ -1015,7 +1020,7 @@ function render(options: { preserveMainScroll?: boolean; resetCreationScroll?: b
     ${renderGameMarkerDiceDialog(state.gameMarkerDieDialog, state.character, catalog, escapeHtml)}
     ${renderStoredDiceDialog({ state, catalog, escapeHtml })}
     ${renderFeatureTokenActivationDialog({ state, catalog, escapeHtml })}
-    ${renderRestModalView(character, state.restDialogKind, state.restChoices, state.restError, { escapeHtml, catalog }, state.restLoadoutStage, state.restLoadoutDraftIds)}${renderRestLoadoutCardDetailModal(state.restLoadoutDetailCardId, { escapeHtml, catalog })}
+    ${renderRestModalView(character, state.restDialogKind, state.restChoices, state.restError, { escapeHtml, catalog }, state.restLoadoutStage, state.restLoadoutDraftIds, state.restKindChangePending)}${renderRestLoadoutCardDetailModal(state.restLoadoutDetailCardId, { escapeHtml, catalog })}
       ${renderPackManagementDialogs(getPackManagementDependencies())}
     ${renderLocalBackupDialogs(state, escapeHtml)}
     ${renderCharacterImportModal({ isOpen: state.characterImportOpen, character: state.pendingCharacterImport, error: state.characterImportError, escapeHtml })}
@@ -1052,7 +1057,7 @@ const renderCharacterCreationInPlace = (options: { resetScroll?: boolean; reveal
     render({ resetCreationScroll: options.resetScroll });
   }
 };
-const renderRestInPlace = (): void => { if (!renderRestModalInPlace(appRoot, state.character, state.restDialogKind, state.restChoices, state.restError, { escapeHtml, catalog }, state.restLoadoutStage, state.restLoadoutDraftIds)) render({ preserveMainScroll: true }); };
+const renderRestInPlace = (): void => { if (!renderRestModalInPlace(appRoot, state.character, state.restDialogKind, state.restChoices, state.restError, { escapeHtml, catalog }, state.restLoadoutStage, state.restLoadoutDraftIds, state.restKindChangePending)) render({ preserveMainScroll: true }); };
 const compendiumSearchSelector = "[data-compendium-card-search],[data-compendium-item-search],[data-compendium-ancestry-search],[data-compendium-community-search],[data-compendium-transformation-search],[data-compendium-condition-search]";
 const compendiumButtonFilterSelector = "[data-compendium-domain-filter],[data-compendium-tier-filter],[data-compendium-item-filter],[data-compendium-item-tier-filter],[data-compendium-ancestry-source]";
 
@@ -1110,6 +1115,7 @@ async function openCharacter(characterId: string | undefined): Promise<void> {
     return;
   }
 
+  if (state.character?.id !== character.id) state.progressionStanceChoices = undefined;
   state.character = character;
   state.characterSelectionOpen = false;
   state.characterCreationOpen = false;
@@ -1272,10 +1278,13 @@ function bindEvents(): void {
       return;
     }
 
-    if (consumeInventoryDragClickSuppression()) { event.preventDefault(); return; }
+    if (consumeInventoryDragClickSuppression(event)) { event.preventDefault(); return; }
     if (consumeRestLoadoutDragClickSuppression()) { event.preventDefault(); return; }
+    if (state.restSaving && target.closest(".rest-modal, [data-modal-backdrop]")) return;
+    if (handleCompendiumCardDelete(target, appRoot, getCardFeatureDependencies, refreshCompendiumResults, modalBackdropPointerDown)) { modalBackdropPointerDown = false; return; }
 
     if (handleCharacterFieldAction(target, { catalog, character: state.character, update: (character) => { state.character = character; void saveCharacter(character).then(() => render({ preserveMainScroll: true })); } })) return;
+    if (handleStanceChoices(target, state.character, catalog, async (character) => { await saveCharacter(character, () => {}); if (state.character?.id === character.id) { state.character = character; render({ preserveMainScroll: true }); } })) return;
     if (handleCharacterScarAction(target, getCharacterScarDependencies())) { event.preventDefault(); return; } if (handleAncestryAction(target, getAncestryFeatureDependencies())) return;
     if (state.character && handleCharacterConditionAction(target, getCharacterConditionDependencies())) return;
     if (handleCommunityAction(target, { state, catalog, escapeHtml, getPackDisplayName: (packId) => getPackDisplayName(packId, catalog.packs), saveCustomDefinition, deleteCustomDefinition, refreshCatalog, render })) return;
@@ -1511,7 +1520,7 @@ function bindEvents(): void {
 
     const restLoadoutDetail = target.closest<HTMLElement>('[data-action="view-rest-loadout-card"]'); if (restLoadoutDetail?.dataset.cardId && state.restLoadoutStage === "loadout") { state.restLoadoutDetailCardId = restLoadoutDetail.dataset.cardId; render({ preserveMainScroll: true }); return; }
 
-    if (handleRestAction(target, state, { catalog, saveCharacter, render: renderRestInPlace })) {
+    if (handleRestAction(target, state, { catalog, saveCharacter: (character) => saveCharacter(character, () => {}), render: renderRestInPlace })) {
       return;
     }
 
@@ -1890,24 +1899,6 @@ function bindEvents(): void {
       return;
     }
 
-    const deleteCompendiumCardButton = target.closest<HTMLElement>('[data-action="delete-compendium-card"]');
-    if (deleteCompendiumCardButton) {
-      state.deletingCompendiumCardId = deleteCompendiumCardButton.dataset.cardId;
-      render();
-      return;
-    }
-
-    if (target.closest('[data-action="cancel-delete-compendium-card"]')) {
-      state.deletingCompendiumCardId = undefined;
-      render();
-      return;
-    }
-
-    if (target.closest('[data-action="confirm-delete-compendium-card"]')) {
-      void removeCompendiumCardAction(getCardFeatureDependencies());
-      return;
-    }
-
     const editDomainButton = target.closest<HTMLElement>('[data-action="edit-compendium-domain"]');
     if (editDomainButton) {
       state.domainModalOpen = true;
@@ -2209,7 +2200,7 @@ function bindEvents(): void {
     }
 
     if (target.closest('[data-action="apply-progression"]')) {
-      void applyProgression({ state, catalog, saveCharacter }).then((updated) => { if (updated) render(); });
+      void applyProgression({ state, catalog, saveCharacter }).then((updated) => { if (updated || state.progressionError) render({ preserveMainScroll: true }); });
       return;
     }
 
@@ -2289,7 +2280,8 @@ function bindEvents(): void {
 
     const moveItemButton = target.closest<HTMLElement>('[data-action="move-item"]');
     if (moveItemButton) {
-      void moveItemToCompartmentAction(moveItemButton.dataset.inventoryEntryId, moveItemButton.dataset.targetCompartmentId, getInventoryActionDependencies());
+      const move = readInventoryMove(moveItemButton);
+      if (move) void moveItemToCompartmentAction(move, getInventoryActionDependencies());
       return;
     }
 
@@ -2308,7 +2300,7 @@ function bindEvents(): void {
 
     const itemButton = target.closest<HTMLElement>("[data-item-id]");
     if (itemButton) {
-      state.selectedItemId = itemButton.dataset.inventoryEntryId;
+      state.selectedItemId = itemButton.dataset.grantedWeaponId ?? itemButton.dataset.inventoryEntryId;
       render({ preserveMainScroll: true });
       return;
     }
@@ -2473,6 +2465,7 @@ function bindEvents(): void {
     }
 
     if (target.closest("[data-item-derived-row]")) updateItemDerivedModifierPreview(target);
+    if (target.matches("[data-item-managed-quantity]")) updateInventoryMovePreview(target, state.character, catalog);
 
     if (target.matches("[data-inventory-search]")) {
       state.inventorySearch = target.value;
@@ -2509,7 +2502,9 @@ function bindEvents(): void {
 
   document.addEventListener("change", (event) => {
     const target = event.target;
+    if (target instanceof HTMLSelectElement && target.dataset.progressionStance) { (state.progressionStanceChoices ??= {})[target.dataset.progressionStance] = target.value; state.progressionError = undefined; }
     if (target instanceof HTMLElement && target.closest("[data-item-derived-row]")) updateItemDerivedModifierPreview(target);
+    if (target instanceof HTMLElement && target.matches("[data-item-move-destination], [data-item-managed-quantity]")) updateInventoryMovePreview(target, state.character, catalog);
     if (target instanceof HTMLInputElement && target.matches("[data-recall-swap-card]")) {
       syncCardActivationDialog(appRoot);
       return;

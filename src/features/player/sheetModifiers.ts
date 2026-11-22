@@ -1,12 +1,15 @@
 import type { Catalog } from "../../domain/catalog";
 import type { Attribute, CardDefinition, Character, CharacterSheetModifier, Defense, FeatureDefinition, SheetModifierCondition } from "../../domain/types";
-import { isCardUnavailable } from "./cardAvailability";
+import { cardReactivationLabels, getUnavailableCard, isCardUnavailable } from "./cardAvailability";
+import { getActiveWeaponRequirement } from "../inventory/inventoryModel";
 
 /** Um bônus condicional que está valendo agora e merece ser explicado na ficha. */
-export type ActiveSheetModifierEffect = {
-  card: CardDefinition;
-  condition: SheetModifierCondition;
+export type ConditionalSheetModifierEffect = {
+  source: CardDefinition | FeatureDefinition;
+  condition?: SheetModifierCondition;
   modifiers: CharacterSheetModifier[];
+  active: boolean;
+  reason?: string;
 };
 
 /**
@@ -55,19 +58,32 @@ export function getActiveSheetModifiers(character: Character, catalog: Catalog):
   ].flatMap((definition) => (definition.sheetModifiers ?? []).filter((modifier) => isSheetModifierConditionMet(character, catalog, modifier.condition)));
 }
 
-/**
- * Lista somente efeitos de carta cujo requisito já é verdadeiro. A ficha usa
- * esta lista para dar contexto aos valores alterados, sem gravar estado extra.
- */
-export function getActiveSheetModifierEffects(character: Character, catalog: Catalog): ActiveSheetModifierEffect[] {
-  const grouped = new Map<string, ActiveSheetModifierEffect>();
-  for (const card of getActiveCards(character, catalog)) {
-    for (const modifier of card.sheetModifiers ?? []) {
-      if (!modifier.condition || !isSheetModifierConditionMet(character, catalog, modifier.condition)) continue;
-      const key = `${card.id}:${JSON.stringify(modifier.condition)}`;
+/** Lista efeitos condicionais ativos ou inativos para explicar o cálculo sem persistir estado extra. */
+export function getConditionalSheetModifierEffects(character: Character, catalog: Catalog): ConditionalSheetModifierEffect[] {
+  const grouped = new Map<string, ConditionalSheetModifierEffect>();
+  const sources: Array<CardDefinition | FeatureDefinition> = [
+    ...getActiveClassFeatures(character, catalog),
+    ...getActiveMulticlassFeatures(character, catalog),
+    ...getActiveAncestryFeatures(character, catalog),
+    ...getLoadoutCards(character, catalog)
+  ];
+  for (const source of sources) {
+    const unavailable = source.type === "card" ? getUnavailableCard(character, source.id) : undefined;
+    for (const modifier of source.sheetModifiers ?? []) {
+      const cardEvasion = source.type === "card" && isEvasionSheetModifier(modifier);
+      if (!modifier.condition && !cardEvasion) continue;
+      if (unavailable && !cardEvasion) continue;
+      const key = `${source.id}:${JSON.stringify(modifier.condition)}`;
       const effect = grouped.get(key);
       if (effect) effect.modifiers.push(modifier);
-      else grouped.set(key, { card, condition: modifier.condition, modifiers: [modifier] });
+      else {
+        const weaponRequirement = modifier.condition?.kind === "no-active-weapons" ? getActiveWeaponRequirement(character, catalog) : undefined;
+        grouped.set(key, {
+          source, condition: modifier.condition, modifiers: [modifier],
+          active: !unavailable && (weaponRequirement?.active ?? isSheetModifierConditionMet(character, catalog, modifier.condition)),
+          reason: unavailable ? `Carta desativada. Reativa ${cardReactivationLabels[unavailable.reactivation]}.` : weaponRequirement?.reason
+        });
+      }
     }
   }
   return [...grouped.values()];
@@ -75,6 +91,7 @@ export function getActiveSheetModifierEffects(character: Character, catalog: Cat
 
 export function isSheetModifierConditionMet(character: Character, catalog: Catalog, condition?: SheetModifierCondition): boolean {
   if (!condition) return true;
+  if (condition.kind === "no-active-weapons") return getActiveWeaponRequirement(character, catalog).active;
   if (condition.kind === "equipped-armor") {
     return character.inventory.entries.some((entry) => {
       const compartmentId = entry.compartmentId ?? (entry.equipped ? "equipped" : "backpack");
@@ -85,14 +102,24 @@ export function isSheetModifierConditionMet(character: Character, catalog: Catal
     const amount = getActiveCards(character, catalog).filter((card) => card.domainId === condition.domainId).length;
     return amount >= condition.minimum;
   }
+  if (condition.kind === "resource-minimum") {
+    return (character.resources.find((resource) => resource.id === condition.resourceId)?.value ?? 0) >= condition.minimum;
+  }
   return false;
 }
 
 function getActiveCards(character: Character, catalog: Catalog): CardDefinition[] {
-  return character.deck.activeCardIds
-    .filter((id) => !isCardUnavailable(character, id))
+  return getLoadoutCards(character, catalog).filter(({ id }) => !isCardUnavailable(character, id));
+}
+
+function getLoadoutCards(character: Character, catalog: Catalog): CardDefinition[] {
+  return [...new Set(character.deck.activeCardIds)]
     .flatMap((id) => [catalog.cards.find((card) => card.id === id)])
     .filter((card): card is CardDefinition => Boolean(card));
+}
+
+export function isEvasionSheetModifier(modifier: CharacterSheetModifier): boolean {
+  return "field" in modifier && modifier.field === "evasion";
 }
 
 function getActiveAncestryFeatures(character: Character, catalog: Catalog): FeatureDefinition[] {
@@ -103,7 +130,7 @@ function getActiveAncestryFeatures(character: Character, catalog: Catalog): Feat
     .filter((feature): feature is FeatureDefinition => Boolean(feature && feature.sourceType === "ancestry"));
 }
 
-function getActiveClassFeatures(character: Character, catalog: Catalog): FeatureDefinition[] {
+export function getActiveClassFeatures(character: Character, catalog: Catalog): FeatureDefinition[] {
   const characterClass = catalog.classes.find((entry) => entry.id === character.identity.primaryClassId);
   if (!characterClass) return [];
   const featureIds = new Set([...characterClass.featureIds, characterClass.hopeFeatureId]);
@@ -120,7 +147,7 @@ function getActiveClassFeatures(character: Character, catalog: Catalog): Feature
 }
 
 /** A Multiclasse concede uma Feature de classe e uma Fundação adicionais. */
-function getActiveMulticlassFeatures(character: Character, catalog: Catalog): FeatureDefinition[] {
+export function getActiveMulticlassFeatures(character: Character, catalog: Catalog): FeatureDefinition[] {
   const multiclass = character.progression?.multiclass;
   if (!multiclass) return [];
   return [multiclass.featureId, multiclass.foundationFeatureId]
@@ -148,15 +175,15 @@ function getModifiedDefense(character: Character, attributes: Attribute[], modif
   const base = getProgressionBaseDefense(character);
   return modifiers.reduce<Defense>((defense, modifier) => {
     if (modifier.kind === "defense") return { ...defense, [modifier.field]: defense[modifier.field] + modifier.amount };
-    if (modifier.kind === "defense-per-attribute") {
-      const attribute = attributes.find((entry) => entry.id === modifier.attributeId)?.value ?? 0;
-      const multiplier = modifier.multiplier ?? 1;
-      const divisor = modifier.divisor ?? 1;
-      return { ...defense, [modifier.field]: defense[modifier.field] + Math.ceil((attribute * multiplier) / divisor) };
-    }
+    if (modifier.kind === "defense-per-attribute") return { ...defense, [modifier.field]: defense[modifier.field] + getDefensePerAttributeAmount(modifier, attributes) };
     if (modifier.kind === "defense-per-proficiency") return { ...defense, [modifier.field]: defense[modifier.field] + character.proficiency * modifier.amount };
     return defense;
   }, { ...base });
+}
+
+export function getDefensePerAttributeAmount(modifier: Extract<CharacterSheetModifier, { kind: "defense-per-attribute" }>, attributes: Attribute[]): number {
+  const value = attributes.find((attribute) => attribute.id === modifier.attributeId)?.value ?? 0;
+  return Math.ceil(value * (modifier.multiplier ?? 1) / (modifier.divisor ?? 1));
 }
 
 /** Reconstitui bônus permanentes de Evasão, inclusive em fichas salvas antes da correção. */

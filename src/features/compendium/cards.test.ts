@@ -59,6 +59,12 @@ function activeDependencies(definition: CardDefinition, reactivation?: "rest" | 
 }
 
 describe("renderCardModal", () => {
+  it("informa no Vault que o bônus declarativo depende do Loadout", () => {
+    const passive: CardDefinition = { ...card, sheetModifiers: [{ kind: "defense", field: "evasion", amount: 1 }] };
+    const deps = activeDependencies(passive);
+    deps.state.character!.deck.activeCardIds = [];
+    expect(renderCardModal(card.id, deps)).toContain("Bônus disponível no Loadout.");
+  });
   it("mantém os resultados em uma superfície separada da pesquisa", () => {
     const html = renderCompendiumCardsManager(dependencies(card));
     expect(html).toContain("data-compendium-card-search");

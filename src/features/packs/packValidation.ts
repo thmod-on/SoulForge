@@ -1,4 +1,4 @@
-import type { Definition, PackBundle, PackManifest } from "../../domain/types";
+import type { Definition, GrantedWeaponProfile, FeatureDefinition, MartialStance, PackBundle, PackManifest } from "../../domain/types";
 import { normalizeDefinitionRestTimings } from "../../domain/restTimingMigration";
 
 /** Valida a estrutura mínima de um pack antes de qualquer escrita no IndexedDB. */
@@ -28,6 +28,8 @@ export function validatePackBundle(value: unknown): PackBundle {
     if (feature.type === "feature" && !isFeatureActivationValid(feature.activation)) throw new Error(`A Feature “${feature.name}” possui metadados de ativação inválidos.`);
     if (feature.type === "feature" && feature.startingDomainCardBonus !== undefined && (!Number.isInteger(feature.startingDomainCardBonus) || feature.startingDomainCardBonus < 0)) throw new Error(`A Feature “${feature.name}” possui bônus inicial de cartas inválido.`);
     if (feature.type === "feature" && !isFeatureCharacterFieldsValid(feature.characterFields)) throw new Error(`A Feature “${feature.name}” possui campos de personagem inválidos.`);
+    if (feature.type === "feature" && !isGrantedWeaponValid(feature)) throw new Error(`A Feature “${feature.name}” possui arma concedida inválida.`);
+    if (feature.type === "feature" && feature.martialStances !== undefined && !isMartialStancesValid(feature)) throw new Error(`A Feature “${feature.name}” possui posturas marciais inválidas.`);
   }
   for (const item of definitions.filter((definition) => definition.type === "item")) {
     if (!isItemDerivedDefenseModifierListValid(item.derivedDefenseModifiers)) throw new Error(`O item “${item.name}” possui modificadores derivados de defesa inválidos.`);
@@ -114,7 +116,7 @@ export function validatePackBundle(value: unknown): PackBundle {
       if (candidate.kind === "defense-per-attribute") return ["evasion", "armor", "minor", "major"].includes(String(candidate.field)) && ["for", "dex", "con", "int", "wil", "cha"].includes(String(candidate.attributeId)) && (candidate.multiplier === undefined || Number.isFinite(candidate.multiplier)) && (candidate.divisor === undefined || Number.isFinite(candidate.divisor) && Number(candidate.divisor) > 0);
       if (!Number.isFinite(candidate.amount)) return false;
       if (candidate.kind === "defense") return typeof candidate.field === "string" && ["evasion", "armor", "minor", "major"].includes(candidate.field);
-      return candidate.kind === "defense-per-proficiency" && (candidate.field === "minor" || candidate.field === "major");
+      return candidate.kind === "defense-per-proficiency" && (candidate.field === "evasion" || candidate.field === "minor" || candidate.field === "major");
     });
   }
 
@@ -137,9 +139,43 @@ export function validatePackBundle(value: unknown): PackBundle {
   function isSheetModifierConditionValid(value: unknown): boolean {
     if (value === undefined) return true;
     if (!value || typeof value !== "object") return false;
-    const condition = value as { kind?: unknown; domainId?: unknown; minimum?: unknown };
-    if (condition.kind === "equipped-armor") return true;
-    return condition.kind === "active-domain-cards" && typeof condition.domainId === "string" && Boolean(condition.domainId) && Number.isInteger(condition.minimum) && Number(condition.minimum) > 0;
+    const condition = value as { kind?: unknown; domainId?: unknown; resourceId?: unknown; minimum?: unknown };
+    if (condition.kind === "equipped-armor" || condition.kind === "no-active-weapons") return true;
+    if (!Number.isInteger(condition.minimum) || Number(condition.minimum) <= 0) return false;
+    if (condition.kind === "active-domain-cards") return typeof condition.domainId === "string" && Boolean(condition.domainId);
+    return condition.kind === "resource-minimum" && typeof condition.resourceId === "string" && Boolean(condition.resourceId);
+  }
+
+  function isMartialStancesValid(feature: FeatureDefinition): boolean {
+    const stances = feature.martialStances;
+    const ids = new Set<string>();
+    if (feature.sourceType !== "subclass" || feature.tier !== "foundation" || !Array.isArray(stances)) return false;
+    if (feature.characterFields?.some(({ id }) => id.startsWith("stance."))) return false;
+    return stances.every((value: unknown) => {
+      if (!value || typeof value !== "object") return false;
+      const stance = value as Partial<MartialStance>;
+      if (typeof stance.id !== "string" || !/^[a-z0-9][a-z0-9.-]*$/.test(stance.id) || ids.has(stance.id)) return false;
+      ids.add(stance.id);
+      return typeof stance.name === "string" && Boolean(stance.name.trim()) && typeof stance.description === "string" && Boolean(stance.description.trim()) && [1, 2, 3, 4].includes(stance.tier ?? 0);
+    }) && stances.filter(({ tier }) => tier === 1).length >= 2;
+  }
+
+  function isGrantedWeaponValid(feature: FeatureDefinition): boolean {
+    const value: unknown = feature.grantedWeapon;
+    if (value === undefined) return true;
+    if (!value || typeof value !== "object") return false;
+    const profile = value as Partial<GrantedWeaponProfile>;
+    const field = feature.characterFields?.find((candidate) => candidate.id === profile.attackTraitFieldId);
+    return (feature.sourceType === "class" || feature.sourceType === "subclass")
+      && typeof profile.name === "string" && Boolean(profile.name.trim())
+      && (profile.category === "primaria" || profile.category === "secundaria")
+      && ["corpo-a-corpo", "muito-proximo", "proximo", "longe", "muito-longe"].includes(String(profile.range))
+      && ["fisico", "magico", "fisico-ou-magico"].includes(String(profile.damageType))
+      && profile.condition?.kind === "no-active-weapons"
+      && Array.isArray(profile.damageDicePerProficiency) && profile.damageDicePerProficiency.length > 0
+      && profile.damageDicePerProficiency.every((die) => [4, 6, 8, 10, 12, 20].includes(die))
+      && field?.kind === "select"
+      && field.options.every(({ value }) => ["for", "dex", "con", "int", "wil", "cha"].includes(value));
   }
 
   function isFeatureActivationValid(value: unknown): boolean {

@@ -4,6 +4,34 @@ Todas as mudanças relevantes do SoulForge serão registradas neste arquivo.
 
 O formato segue, de maneira simplificada, a convenção de *Keep a Changelog* e as versões seguem o Versionamento Semântico.
 
+## [0.46.0]
+
+### Adicionado
+
+- Artistas Marciais podem escolher duas posturas iniciais, aprender uma a
+  cada nível posterior e completar escolhas anteriores em **Aptidões**.
+- O Golpe do Brigão aparece em **Equipados** e concede +1 de Evasão quando
+  nenhuma outra arma está ativa. O movimento de itens mostra o impacto antes
+  da confirmação.
+- Conjurar Escudo soma a Proficiência à Evasão a partir de 2 Esperanças.
+  **Estados em cena** explica quando esse bônus e outros efeitos passivos,
+  como Intocável, contribuem para a defesa.
+
+### Alterado
+
+- As 13 classes, 26 subclasses e 154 Features foram revisadas contra o SRD 2.0.
+  As novas automações usam os Packs privados Core `2.0.0-local` e Hope & Fear
+  `2.0.1-local`, importados separadamente em Configurações.
+
+### Corrigido
+
+- Excluir cartas locais no Compendium abre a confirmação com qualquer
+  combinação de filtros e preserva busca e rolagem. Cartas usadas em fichas
+  recebem proteção contra exclusão.
+- Alternar entre descanso breve e longo mantém a etapa, o rascunho do Loadout
+  e os movimentos compatíveis. A ficha pede confirmação antes de remover uma
+  escolha exclusiva do descanso longo.
+
 ## [0.45.0]
 
 ### Adicionado

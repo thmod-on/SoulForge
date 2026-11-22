@@ -2,7 +2,7 @@
 
 SoulForge é uma PWA *offline-first* para acompanhar personagens de Daggerheart sem depender de servidor durante a mesa.
 
-Versão atual: `0.45.0`.
+Versão atual: `0.46.0`.
 
 ## Recursos principais
 
@@ -17,6 +17,9 @@ Versão atual: `0.45.0`.
   distinguem claramente selecionar uma carta de consultar seu efeito completo,
   e a progressão permite a troca opcional de uma carta de Domínio por outra
   elegível;
+- escolhas de posturas do Artista Marcial na criação, na progressão e na ficha;
+  efeitos como Golpe do Brigão, Conjurar Escudo e Intocável explicam seus
+  bônus de Evasão em **Estados em cena**;
 - Compendium pesquisável para cartas, domínios, itens, classes,
   ancestralidades, comunidades, transformações e condições, com atualização
   incremental das buscas para preservar foco, cursor e teclado virtual em
@@ -36,7 +39,7 @@ Versão atual: `0.45.0`.
 - descansos curtos e longos com movimentos declarativos, incluindo bônus
   concedidos por Features como Transe Celestial; antes dos movimentos, o
   Loadout pode ser reorganizado gratuitamente entre Vault e as cinco cartas
-  ativas;
+  ativas; o rascunho é preservado ao alternar entre descanso breve e longo;
 - funcionamento *offline-first* após a instalação da PWA;
 - Configurações focadas em utilitários reais: sincronização, Packs, backup e
   compartilhamento de conteúdo; a exportação individual fica no menu da ficha
@@ -116,6 +119,7 @@ Cloudflare.
 - [Arquitetura](docs/ARCHITECTURE.md)
 - [Modelo de domínio](docs/DOMAIN_MODEL.md)
 - [Classes e progressão](docs/CLASS_AND_PROGRESSION.md)
+- [Auditoria integral de classes](docs/CLASS_AUDIT.md)
 - [Implementação da progressão](docs/PROGRESSION_IMPLEMENTATION.md)
 - [Ancestralidades](docs/ANCESTRY.md)
 - [Compendium](docs/COMPENDIUM.md)

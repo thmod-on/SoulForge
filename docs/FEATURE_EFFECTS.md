@@ -53,14 +53,53 @@ Condições suportadas de término:
 
 ## Interface
 
-- A faixa **Efeitos ativos** aparece acima de Recursos apenas quando houver algum efeito.
-- Ela mostra bônus, lembretes, condições de término e o botão **Encerrar**.
+- A região **Estados em cena → Efeitos de habilidade** reúne ativações temporárias
+  e efeitos passivos condicionais sem criar avisos paralelos.
+- Ativações temporárias mostram bônus, lembretes, condições de término e o
+  botão **Encerrar**.
+- Efeitos passivos condicionais permanecem na mesma posição tanto ativos quanto
+  inativos. O cartão informa o bônus aplicado ou potencial, o requisito e o
+  motivo do estado com `aria-live="polite"`; eles não possuem encerramento manual.
 - A Feature oferece seu botão de ativação somente quando declarar `activation`.
 - ativações com `target: "self-or-ally"` solicitam o alvo; um efeito destinado a
   aliado é mantido como lembrete e não altera a defesa do personagem local.
 
-## Exemplo atual
+### Condições de modificadores passivos
+
+Um `sheetModifier` pode declarar uma condição estruturada. O cálculo considera
+somente modificadores atendidos, mas a interface também recebe os inativos para
+explicar por que o bônus não foi aplicado.
+
+Cartas do Loadout com modificador declarativo de Evasão aparecem nessa região,
+incluindo as passivas sem condição adicional. A ficha exibe o mesmo valor
+calculado para a defesa. Uma carta desativada explica quando volta a contribuir.
+No Vault, o detalhe indica que o bônus depende do Loadout.
+
+- `resource-minimum`: exige que o valor atual de `resourceId` seja igual ou
+  superior a um inteiro positivo `minimum`;
+- `equipped-armor`: exige uma armadura equipada;
+- `no-active-weapons`: exige que não haja outra arma ativa em Equipados.
+  Golpe do Brigão usa essa condição para conceder a arma e o bônus de Evasão.
+  Mover um item mostra a mudança prevista, e o efeito explica o estado atual;
+- `active-domain-cards`: exige a quantidade declarada de cartas ativas do
+  Domínio indicado no Loadout.
+
+`defense-per-proficiency` pode afetar Evasão ou limiares. O resultado é sempre
+recalculado em memória e nunca gravado como defesa-base.
+
+## Exemplos atuais
 
 O Pack privado *Hope & Fear - Classes e Subclasses* declara **Favor** como um contador de classe iniciado em 3 e **Manto do Patrono** como uma Feature ativável que consome 1 Favor, concede `+Tier` aos limiares Menor e Maior e termina por dano severo ou fim da cena.
+
+Os Packs `2.0.0-local` também usam o contrato para efeitos pessoais como
+**Esquiva do Ladino**, **Nêmesis**, **Sem Piedade** e **Fúria do Patrono**, além
+de ativações com fichas em **Misturas Tóxicas**, **Talismã Encantado**,
+**Caminhar Entre Mundos** e **Círculo de Poder**. Quando um benefício afeta
+alvos, aliados ou uma área e ainda não existe contrato seguro, a ativação guarda
+somente fichas e lembretes; ela não altera outras fichas automaticamente.
+
+**Conjurar Escudo**, da Escola da Guerra, é o primeiro efeito passivo com
+`resource-minimum`: com ao menos 2 Esperanças, soma a Proficiência atual à
+Evasão; abaixo do limite, o cartão permanece visível e explica a perda do bônus.
 
 Após gerar uma nova versão do Pack, o arquivo em `local-packs/imports/` deve ser reimportado no navegador para atualizar as Definitions instaladas.

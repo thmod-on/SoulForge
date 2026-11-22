@@ -162,7 +162,10 @@ export type SheetModifierCondition =
   /** Exige ao menos uma armadura equipada; escudos e acessórios não contam. */
   | { kind: "equipped-armor" }
   /** Exige uma quantidade mínima de cartas de um domínio no Loadout. */
-  | { kind: "active-domain-cards"; domainId: string; minimum: number };
+  | { kind: "active-domain-cards"; domainId: string; minimum: number }
+  /** Exige que o valor atual de um recurso alcance o mínimo declarado. */
+  | { kind: "resource-minimum"; resourceId: string; minimum: number }
+  | { kind: "no-active-weapons" };
 
 type ConditionalSheetModifier = { condition?: SheetModifierCondition };
 
@@ -172,7 +175,7 @@ export type CharacterSheetModifier =
   | ({ kind: "attribute"; attributeId: Attribute["id"]; amount: number } & ConditionalSheetModifier)
   | ({ kind: "defense"; field: keyof Defense; amount: number } & ConditionalSheetModifier)
   | ({ kind: "defense-per-attribute"; field: keyof Defense; attributeId: Attribute["id"]; multiplier?: number; divisor?: number } & ConditionalSheetModifier)
-  | ({ kind: "defense-per-proficiency"; field: "minor" | "major"; amount: number } & ConditionalSheetModifier);
+  | ({ kind: "defense-per-proficiency"; field: "evasion" | "minor" | "major"; amount: number } & ConditionalSheetModifier);
 
 /** Custo declarativo de uma Feature que permanece ativa na ficha. */
 export type FeatureActivationCost =
@@ -488,6 +491,18 @@ export type FeatureCharacterFieldDefinition =
       options: Array<{ value: string; label: string }>;
     };
 
+export type GrantedWeaponProfile = {
+  name: string;
+  category: WeaponProfile["category"];
+  range: WeaponProfile["range"];
+  damageType: WeaponProfile["damageType"];
+  attackTraitFieldId: string;
+  damageDicePerProficiency: Array<4 | 6 | 8 | 10 | 12 | 20>;
+  condition: { kind: "no-active-weapons" };
+};
+
+export type MartialStance = { id: string; name: string; tier: 1 | 2 | 3 | 4; description: string };
+
 export type FeatureDefinition = BaseDefinition & {
   type: "feature";
   sourceType: "class" | "subclass" | "ancestry" | "community";
@@ -501,6 +516,8 @@ export type FeatureDefinition = BaseDefinition & {
   startingDomainCardBonus?: number;
   /** Campos persistentes pedidos por esta Feature, sem criar propriedades específicas por classe. */
   characterFields?: FeatureCharacterFieldDefinition[];
+  grantedWeapon?: GrantedWeaponProfile;
+  martialStances?: MartialStance[];
 };
 
 export type Definition = DomainDefinition | CardDefinition | ItemDefinition | ClassDefinition | SubclassDefinition | AncestryDefinition | CommunityDefinition | TransformationDefinition | ConditionDefinition | FeatureDefinition;

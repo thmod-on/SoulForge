@@ -3,6 +3,7 @@ import type { CardDefinition, Character, CharacterProgression, CharacterProgress
 import type { ProgressionDraftChoice, ProgressionFlowStep, ProgressionTierNumber } from "../../app/types";
 import { canLearnMulticlassDomainCard, isMulticlassBlockedBySubclass, isSubclassAdvanceBlockedByMulticlass } from "./multiclassRules";
 import { getProgressionChoiceCost as getProgressionChoiceCostForKind } from "./progressionRules";
+import { getProgressionStanceSlots, getStanceValues, hasPendingStanceHistory, stanceAcquisitionField, storeStanceChoices, validateStanceSlots } from "../martial-stances/martialStances";
 
 export type ProgressionActionState = {
   character?: Character;
@@ -15,6 +16,7 @@ export type ProgressionActionState = {
   progressionTierExperienceError?: string;
   progressionStep: ProgressionFlowStep;
   progressionCompletionLevel?: number;
+  progressionStanceChoices?: Record<string, string>;
 };
 
 export type ApplyProgressionDependencies = {
@@ -115,6 +117,18 @@ export async function applyProgression(deps: ApplyProgressionDependencies): Prom
   if (subclassChoice && !subclassAdvance) return undefined;
   if (multiclassChoice && (!multiclassChoice.multiclass || progression.multiclass || isMulticlassBlockedBySubclass(character, multiclassChoice.tier, choices))) return undefined;
 
+  const stanceModel = getProgressionStanceSlots(character, catalog, multiclassChoice?.multiclass);
+  const stanceDraft = state.progressionStanceChoices ?? {};
+  if (stanceModel) {
+    if (!stanceModel.initial && hasPendingStanceHistory(character, stanceModel.feature)) {
+      state.progressionError = "Complete as posturas anteriores em Aptidões antes de aplicar a evolução.";
+      return undefined;
+    }
+    const error = validateStanceSlots(stanceModel.feature, stanceModel.slots, stanceDraft, getStanceValues(character, stanceModel.feature));
+    if (error) { state.progressionError = error; return undefined; }
+  }
+  const stanceChoices = stanceModel?.slots.map(({ id }) => stanceModel.feature.martialStances?.find((stance) => stance.id === stanceDraft[id])?.name).filter(Boolean) ?? [];
+
   const historyEntry: CharacterProgressionEntry = {
     level: nextLevel,
     appliedAt: deps.now?.() ?? new Date().toISOString(),
@@ -123,6 +137,7 @@ export async function applyProgression(deps: ApplyProgressionDependencies): Prom
     cardSwap: swappedOutCard && swappedInCard ? { fromCardId: swappedOutCard.id, toCardId: swappedInCard.id } : undefined,
     tierAchievement
   };
+  if (stanceChoices.length) historyEntry.choices.push(`Posturas: ${stanceChoices.join(", ")}`);
   const resources = character.resources.map((resource) => resource.id === "hp"
     ? { ...resource, baseMax: (resource.baseMax ?? resource.max) + hpSlots, max: resource.max + hpSlots }
     : resource.id === "stress"
@@ -134,7 +149,7 @@ export async function applyProgression(deps: ApplyProgressionDependencies): Prom
     attributeMarks[String(choice.tier)] = [...new Set([...existing, ...(choice.attributeIds ?? [])])];
   });
 
-  const updatedCharacter: Character = {
+  let updatedCharacter: Character = {
     ...character,
     identity: { ...character.identity, level: nextLevel },
     attributes: character.attributes.map((attribute) => {
@@ -160,10 +175,16 @@ export async function applyProgression(deps: ApplyProgressionDependencies): Prom
       history: [...progression.history, historyEntry]
     }
   };
+  if (stanceModel) {
+    const values = Object.fromEntries(stanceModel.slots.map(({ id }) => [id, stanceDraft[id]]));
+    if (stanceModel.initial) values[stanceAcquisitionField] = String(nextLevel);
+    updatedCharacter = storeStanceChoices(updatedCharacter, stanceModel.feature, values);
+  }
 
   await deps.saveCharacter(updatedCharacter);
   state.character = updatedCharacter;
   state.progressionDraft = [];
+  state.progressionStanceChoices = undefined;
   state.progressionError = undefined;
   state.progressionCardId = undefined;
   state.progressionSwapFromCardId = undefined;

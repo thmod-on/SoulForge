@@ -8,22 +8,25 @@ Ele descreve padrões confirmados do SRD oficial, sem reproduzir o livro-base. C
 
 ## Fontes de regra
 
-- [Daggerheart SRD 1.0 — setembro de 2025](https://www.daggerheart.com/wp-content/uploads/2025/09/Daggerheart-SRD-9-09-25.pdf): criação de personagem, classes, Evasão, progressão e multiclasses.
+- [Daggerheart SRD 2.0 — 25 de agosto de 2026](https://www.daggerheart.com/wp-content/uploads/2026/08/DH_SRD_2_2026_08_25.pdf): criação de personagem, classes Core e Hope & Fear, Evasão, progressão e multiclasses.
 - [Character Sheets and Guides — maio de 2025](https://www.daggerheart.com/wp-content/uploads/2025/05/Character-Sheets-and-Guides-Daggerheart-May212025.pdf): representação visual dos tiers e avanços.
-- [Hope & Fear — página oficial](https://www.daggerheart.com/pre-order/): escopo anunciado da primeira expansão.
 
 Quando houver atualização oficial, este documento deve ser revisado antes de mudar validações ou dados de Packs.
 
 ## Hope & Fear
 
-Em 31 de julho de 2026, *Hope & Fear* está anunciado para lançamento em 25 de agosto de 2026. A divulgação oficial confirma quatro novas classes — Witch, Warlock, Brawler e Assassin —, o Domínio Dread, transformações, ancestralidades, comunidades, itens e conteúdo para GM.
+O SRD 2.0 incorpora as quatro classes de *Hope & Fear* — Assassino, Brigão,
+Bruxo e Bruxa — e confirma que elas usam o mesmo fluxo-base de tiers e
+progressão. O conteúdo permanece em Pack adicional, mas já foi auditado contra
+a mesma fonte oficial usada pelo Core. Exceções específicas continuam sendo
+declaradas pelas Definitions, nunca presumidas pelo nome da expansão.
 
-Até a data desta documentação, o livro final não disponibiliza publicamente uma alteração confirmada nos tiers ou no fluxo-base de progressão. Portanto:
-
-- as regras deste documento representam o Core e são a fonte de verdade inicial do SoulForge;
-- *Hope & Fear* deve entrar como Pack de conteúdo adicional;
-- nenhuma exceção de progressão da expansão deve ser implementada por suposição;
-- quando o livro final estiver disponível, comparar suas regras com este documento e registrar qualquer diferença em um ADR ou em uma versão atualizada deste contrato.
+| Classe | Domínios | Evasão base | HP inicial |
+| --- | --- | ---: | ---: |
+| Assassino | Blade, Midnight | 12 | 5 |
+| Brigão | Valor, Bone | 10 | 6 |
+| Bruxo | Dread, Grace | 11 | 5 |
+| Bruxa | Sage, Dread | 10 | 6 |
 
 ## Padrões das classes do Core
 
@@ -128,7 +131,9 @@ interface SubclassDefinition {
 }
 ```
 
-As interfaces acima são contrato de produto, não uma exigência de implementação imediata. Os tipos reais devem ser introduzidos no domínio quando o CRUD de Classes for implementado.
+As interfaces acima resumem o contrato de produto. Os tipos efetivos usam
+`summary`, `spellcastAttributeId` e referências por ID; qualquer extensão deve
+preservar a compatibilidade dessas Definitions.
 
 Regras de validação:
 
@@ -239,3 +244,13 @@ de dados verificável.
 O SoulForge não deve tentar executar automaticamente, neste momento, textos livres de características ou cartas. O motor deve primeiro registrar escolhas e aplicar efeitos estruturados seguros, como bônus de Evasão, espaços de HP/Stress, Proficiência, atributos e acesso a cartas.
 
 Efeitos específicos de classe, recurso próprio, duração, gatilho narrativo ou comportamento de combate devem ser introduzidos de forma declarativa por Features e Behaviors, conforme `DOMAIN_BEHAVIORS.md`.
+
+## Escolhas de postura do Artista Marcial
+
+O Pack Hope & Fear `2.0.1-local` oferece duas posturas de Tier 1 ao adquirir
+Lutador de Posturas. Cada nível ganho depois disso concede uma postura de até
+o Tier alcançado. As escolhas fazem parte da criação ou do rascunho de avanço
+e são registradas junto com a ficha. Personagens existentes podem preencher
+as vagas anteriores em **Aptidões → Posturas marciais → Completar escolhas**
+antes de registrar a postura de um novo nível. O uso das posturas durante o
+jogo e a recuperação de Foco seguem na CLS-004.

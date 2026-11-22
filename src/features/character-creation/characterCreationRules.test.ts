@@ -17,6 +17,26 @@ const cards: CardDefinition[] = ["one", "two"].map((id) => ({ id: `card.${id}`, 
 const catalog = createCatalog([], [ancestry, topFeature, bottomFeature, community, communityFeature, characterClass, subclass, hopeFeature, classChoiceFeature, ...cards]);
 
 describe("criação de personagem", () => {
+  it("salva duas posturas distintas com a ficha nova e calcula a Evasão inicial", () => {
+    const stance: FeatureDefinition = { id: "feature.test.stances", type: "feature", packId, name: "Posturas", summary: "", sourceType: "subclass", sourceId: subclass.id, tier: "foundation", martialStances: [
+      { id: "first", name: "Primeira", tier: 1, description: "Descrição." },
+      { id: "second", name: "Segunda", tier: 1, description: "Descrição." }
+    ] };
+    const weapon: FeatureDefinition = { ...classChoiceFeature, sheetModifiers: [{ kind: "defense", field: "evasion", amount: 1, condition: { kind: "no-active-weapons" } }] };
+    const localCatalog = createCatalog([], [...catalog.definitions.filter(({ id }) => id !== subclass.id && id !== weapon.id), { ...subclass, foundationFeatureIds: [stance.id] }, stance, weapon]);
+    const build = (second: string) => buildCharacterFromDraft({
+      name: "Ficha nova", community: "", communityId: community.id, classId: characterClass.id, subclassId: subclass.id,
+      ancestryIds: [ancestry.id], topFeatureId: topFeature.id, bottomFeatureId: bottomFeature.id,
+      cardIds: cards.map(({ id }) => id), attributeValues: { dex: 2, for: 1, cha: 1, wil: 0, con: 0, int: -1 },
+      experiences: [{ name: "A", description: "" }, { name: "B", description: "" }],
+      definitionSelections: { [weapon.id]: { name: "Escolha" }, [stance.id]: { "stance.initial.1": "first", "stance.initial.2": second } }
+    }, localCatalog);
+
+    expect(build("first")).toBeInstanceOf(Error);
+    const created = build("second");
+    expect(created).toMatchObject({ defense: { evasion: 11 }, baseDefense: { evasion: 10 }, definitionSelections: expect.arrayContaining([{ sourceDefinitionId: stance.id, values: { "stance.initial.1": "first", "stance.initial.2": "second" } }]) });
+  });
+
   it("inicia os recursos-base sem marcas, inclusive após aplicar bônus de ancestralidade", () => {
     const created = buildCharacterFromDraft({
       name: "Nova ficha", community: "", communityId: community.id, classId: characterClass.id, subclassId: subclass.id,

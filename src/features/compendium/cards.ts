@@ -3,6 +3,7 @@ import type { CardDefinition, Character, GameMarkerDefinition } from "../../doma
 import { readLocalImage } from "../../app/media";
 import { readGameMarker, renderGameMarkerFields } from "./gameMarkerForm";
 import { cardReactivationLabels, getUnavailableCard } from "../player/cardAvailability";
+import { isEvasionSheetModifier } from "../player/sheetModifiers";
 
 export type CardFeatureState = {
   compendiumCardSearch: string;
@@ -13,6 +14,7 @@ export type CardFeatureState = {
   deletingCompendiumCardId?: string;
   modalCardId?: string;
   character?: Character;
+  characters?: Character[];
 };
 
 export type CardFeatureDependencies = {
@@ -25,6 +27,7 @@ export type CardFeatureDependencies = {
   deleteCustomDefinition: (definitionId: string) => Promise<void>;
   refreshCatalog: () => Promise<void>;
   render: () => void;
+  listCharacters?: () => Promise<Character[]>;
 };
 
 export function renderCompendiumCardsManager(dependencies: CardFeatureDependencies): string {
@@ -46,11 +49,20 @@ export function renderCompendiumCardFormModal(dependencies: CardFeatureDependenc
 }
 
 export function renderDeleteCompendiumCardModal(dependencies: CardFeatureDependencies): string {
+  return `<div data-card-delete-host>${renderCardDeleteDialog(dependencies)}</div>`;
+}
+
+function isCardInUse(state: CardFeatureState, cardId: string, saved = state.characters ?? []): boolean {
+  const characters = state.character ? [...saved, state.character] : saved;
+  return characters.some(({ deck }) => deck.learnedCardIds.includes(cardId) || deck.activeCardIds.includes(cardId));
+}
+
+function renderCardDeleteDialog(dependencies: CardFeatureDependencies): string {
   const { state, catalog, escapeHtml } = dependencies;
   const card = state.deletingCompendiumCardId ? catalog.cards.find((entry) => entry.id === state.deletingCompendiumCardId) : undefined;
-  if (!card) return "";
-  const isInDeck = state.character?.deck.learnedCardIds.includes(card.id) || state.character?.deck.activeCardIds.includes(card.id);
-  return `<div class="modal-backdrop" data-modal-backdrop><section class="container-modal danger-modal" role="dialog" aria-modal="true" aria-labelledby="delete-card-title"><button class="modal-close" type="button" data-action="cancel-delete-compendium-card" aria-label="Cancelar exclusão">×</button><span class="resource-modal-label">Compendium</span><h2 id="delete-card-title">Excluir carta?</h2><p>A carta <strong>${escapeHtml(card.name)}</strong> ${isInDeck ? "está vinculada ao personagem atual." : "será removida deste dispositivo."}</p><div class="danger-summary"><strong>!</strong><span>${isInDeck ? "Remova a carta do deck antes de excluí-la." : "Esta ação não pode ser desfeita."}</span></div><div class="confirmation-actions"><button class="sf-action sf-action--secondary secondary-action" type="button" data-action="cancel-delete-compendium-card">Cancelar</button>${isInDeck ? "" : '<button class="sf-action sf-action--danger danger-action" type="button" data-action="confirm-delete-compendium-card">Excluir carta</button>'}</div></section></div>`;
+  if (!card || card.packId !== "local") return "";
+  const isInDeck = isCardInUse(state, card.id);
+  return `<div class="modal-backdrop" data-modal-backdrop data-card-delete-backdrop><section class="container-modal danger-modal" role="dialog" aria-modal="true" aria-labelledby="delete-card-title"><button class="modal-close" type="button" data-action="cancel-delete-compendium-card" aria-label="Cancelar exclusão">×</button><span class="resource-modal-label">Compendium</span><h2 id="delete-card-title">Excluir carta?</h2><p>A carta <strong>${escapeHtml(card.name)}</strong> ${isInDeck ? "está vinculada a uma ficha neste dispositivo." : "será removida deste dispositivo."}</p><div class="danger-summary"><strong>!</strong><span>${isInDeck ? "Remova a carta do deck antes de excluí-la." : "Esta ação não pode ser desfeita."}</span></div><div class="confirmation-actions"><button class="sf-action sf-action--secondary secondary-action" type="button" data-action="cancel-delete-compendium-card">Cancelar</button><p class="form-error" data-card-delete-error role="alert" hidden></p>${isInDeck ? "" : '<button class="sf-action sf-action--danger danger-action" type="button" data-action="confirm-delete-compendium-card">Excluir carta</button>'}</div></section></div>`;
 }
 
 export function renderCardModal(cardId: string | undefined, dependencies: CardFeatureDependencies): string {
@@ -66,7 +78,10 @@ export function renderCardModal(cardId: string | undefined, dependencies: CardFe
 
 function renderCardAvailabilityControls(card: CardDefinition, dependencies: CardFeatureDependencies): string {
   const character = dependencies.state.character;
-  if (!character?.deck.activeCardIds.includes(card.id)) return "";
+  if (!character?.deck.activeCardIds.includes(card.id)) {
+    return character?.deck.learnedCardIds.includes(card.id) && card.sheetModifiers?.some(isEvasionSheetModifier)
+      ? '<p class="card-availability-status">Bônus disponível no Loadout.</p>' : "";
+  }
   const unavailable = getUnavailableCard(character, card.id);
   if (unavailable) {
     const manualAction = unavailable.reactivation === "manual" ? `<button class="sf-action sf-action--primary" type="button" data-action="reactivate-loadout-card" data-card-id="${dependencies.escapeHtml(card.id)}">Reativar carta</button>` : "";
@@ -125,16 +140,70 @@ export async function savePackCardMarkerOverride(dependencies: CardFeatureDepend
   render();
 }
 
-export async function removeCompendiumCard(dependencies: CardFeatureDependencies): Promise<void> {
-  const { state, catalog, deleteCustomDefinition, refreshCatalog, render } = dependencies;
-  const card = state.deletingCompendiumCardId ? catalog.cards.find((entry) => entry.id === state.deletingCompendiumCardId) : undefined;
-  const isInDeck = card && (state.character?.deck.learnedCardIds.includes(card.id) || state.character?.deck.activeCardIds.includes(card.id));
-  if (!card || card.packId !== "local" || isInDeck) return;
-  await deleteCustomDefinition(card.id);
-  await refreshCatalog();
-  state.deletingCompendiumCardId = undefined;
-  if (state.compendiumDomainFilter === card.domainId) state.compendiumDomainFilter = "todos";
-  render();
+export function handleCompendiumCardDelete(target: HTMLElement, root: HTMLElement, getDependencies: () => CardFeatureDependencies, refreshResults: () => void, backdropPointerDown = false): boolean {
+  const button = target.closest<HTMLButtonElement>("[data-action]");
+  const action = target.matches("[data-card-delete-backdrop]") && backdropPointerDown ? "cancel-delete-compendium-card" : button?.dataset.action;
+  if (!["delete-compendium-card", "cancel-delete-compendium-card", "confirm-delete-compendium-card"].includes(action ?? "")) return false;
+  const host = root.querySelector<HTMLElement>("[data-card-delete-host]");
+  if (!host) return true;
+  const deps = getDependencies();
+  const state = deps.state;
+  const focusSearch = () => root.querySelector<HTMLElement>("[data-compendium-card-search]")?.focus({ preventScroll: true });
+  const close = (restoreButton: boolean) => {
+    const id = state.deletingCompendiumCardId;
+    state.deletingCompendiumCardId = undefined;
+    host.replaceChildren();
+    if (!root.querySelector("[data-modal-backdrop]")) document.body.classList.remove("has-modal");
+    const trigger = restoreButton && id ? root.querySelector<HTMLElement>(`[data-action="delete-compendium-card"][data-card-id="${CSS.escape(id)}"]`) : undefined;
+    if (trigger) trigger.focus({ preventScroll: true }); else focusSearch();
+  };
+  if (action === "delete-compendium-card") {
+    const card = deps.catalog.cards.find(({ id, packId }) => id === button?.dataset.cardId && packId === "local");
+    if (!card) return true;
+    state.deletingCompendiumCardId = card.id;
+    host.innerHTML = renderCardDeleteDialog(deps);
+    document.body.classList.add("has-modal");
+    host.querySelector<HTMLElement>(".confirmation-actions button")?.focus({ preventScroll: true });
+    host.onkeydown = (event) => {
+      if (event.key === "Escape" && !host.querySelector('[data-action="confirm-delete-compendium-card"]:disabled')) {
+        event.stopPropagation();
+        close(true);
+      }
+      if (event.key === "Tab") {
+        const controls = [...host.querySelectorAll<HTMLButtonElement>("button:not(:disabled)")];
+        if (event.shiftKey && document.activeElement === controls[0]) { event.preventDefault(); controls.at(-1)?.focus(); }
+        else if (!event.shiftKey && document.activeElement === controls.at(-1)) { event.preventDefault(); controls[0]?.focus(); }
+      }
+    };
+  } else if (action === "cancel-delete-compendium-card") {
+    if (!host.querySelector('[data-action="confirm-delete-compendium-card"]:disabled')) close(true);
+  } else if (button && !button.disabled) {
+    const card = deps.catalog.cards.find(({ id, packId }) => id === state.deletingCompendiumCardId && packId === "local");
+    if (!card) return true;
+    button.disabled = true;
+    const showError = (message: string) => {
+      const error = host.querySelector<HTMLElement>("[data-card-delete-error]");
+      if (error) { error.hidden = false; error.textContent = message; }
+    };
+    void (async () => {
+      try {
+        if (isCardInUse(state, card.id, await deps.listCharacters?.())) {
+          showError("Esta carta está vinculada a uma ficha. Remova-a do deck antes de excluir.");
+          return;
+        }
+        await deps.deleteCustomDefinition(card.id);
+        await deps.refreshCatalog();
+        refreshResults();
+        const count = root.querySelector<HTMLElement>(".compendium-index-count");
+        const total = getDependencies().catalog.cards.length;
+        if (count) count.textContent = `${total} ${total === 1 ? "carta" : "cartas"}`;
+        close(false);
+      } catch {
+        showError("Não foi possível concluir a exclusão. Confira a lista de cartas antes de tentar novamente.");
+      } finally { button.disabled = false; }
+    })();
+  }
+  return true;
 }
 
 function getFilteredCompendiumCards(dependencies: CardFeatureDependencies): CardDefinition[] {

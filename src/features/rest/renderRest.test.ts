@@ -29,6 +29,8 @@ describe("renderRestModal", () => {
     const html = renderRestModal(character, "short", [], undefined, { escapeHtml: (value) => value, catalog }, "loadout", activeCardIds);
 
     expect(html).toContain("Organizar Loadout");
+    expect(html).toContain("1 de 2 · Loadout");
+    expect(html).toContain('data-rest-kind="long"');
     expect(html).toContain("Arraste as cartas entre o Vault e o Loadout");
     expect(html).toContain('data-action="continue-rest-moves"');
     expect(html).toContain('data-action="rest-loadout-add"');

@@ -73,8 +73,20 @@ importação; textos em `summary` nunca geram efeitos automáticos.
 
 - `resource-max`: aumenta o máximo de um recurso (`resourceId` e `amount`);
 - `defense`: altera uma defesa fixa (`field` e `amount`);
-- `defense-per-proficiency`: altera Limiar menor ou maior proporcionalmente à
-  Proficiência.
+- `defense-per-proficiency`: altera Evasão, Limiar menor ou Limiar maior
+  proporcionalmente à Proficiência.
+
+Modificadores passivos podem declarar condições estruturadas. `resource-minimum`
+exige um `resourceId` não vazio e um `minimum` inteiro positivo; o bônus só é
+calculado quando o valor atual atende ao limite. A condição não cria estado
+persistido nem autoriza inferência a partir do texto da Feature.
+
+`no-active-weapons` exige que nenhuma arma primária ou secundária esteja em
+Equipados. Uma entrada equipada com Definition indisponível suspende o efeito
+até que o item possa ser identificado. A mesma condição pode ser usada em
+`grantedWeapon`, que declara o nome, a categoria, o alcance, o tipo de dano,
+os dados por ponto de Proficiência e o campo de escolha do atributo de teste.
+A arma concedida é derivada da Feature ativa e fica fora do inventário salvo.
 
 O estado variável — por exemplo, quantos espaços de Estresse estão marcados —
 continua pertencendo ao personagem. O Pack declara somente a regra reutilizável.
@@ -172,3 +184,20 @@ local-packs/
 ```
 
 Os arquivos em `imports/` devem permanecer em uma única pasta, com nomes completos e estáveis. Os geradores locais escrevem suas fontes em `sources/` e os bundles importáveis em `imports/`.
+
+### Conferir Brigão, Mago e posturas no servidor local
+
+Abra o endereço usado no teste, por exemplo `http://127.0.0.1:5173/`, e
+use **Configurações → Importar Pack local** para atualizar estas instalações
+pelos arquivos atuais de `local-packs/imports/`:
+
+- `daggerheart-core-classes-and-subclasses.soulforge-pack.json` (`2.0.0-local`)
+  contém o modificador de Conjurar Escudo;
+- `daggerheart-hope-and-fear-classes-and-subclasses.soulforge-pack.json`
+  (`2.0.1-local`) contém Eu Sou a Arma e o catálogo de posturas.
+
+O navegador conserva os Packs instalados por origem. Um Core de teste com a
+mesma versão pode ter sido instalado antes da inclusão do modificador. A
+reimportação pelo ID atualiza as Definitions e preserva as fichas e escolhas.
+Depois da confirmação, verifique Golpe do Brigão sem armas em Equipados,
+Conjurar Escudo com a Especialização e as escolhas do Artista Marcial.

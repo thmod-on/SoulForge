@@ -3,7 +3,7 @@ import type { ActiveGameMarker } from "../game-markers/gameMarkerSync";
 import { renderGameMarkers } from "../game-markers/renderGameMarkers";
 import type { ActiveFeatureEffect } from "../feature-effects/featureEffects";
 import { renderActiveFeatureEffectsContent } from "../feature-effects/renderActiveFeatureEffects";
-import type { ActiveSheetModifierEffect } from "./sheetModifiers";
+import type { ConditionalSheetModifierEffect } from "./sheetModifiers";
 import { cardReactivationLabels, getUnavailableCard, hasCardsAwaitingReactivation } from "./cardAvailability";
 import type { Catalog } from "../../domain/catalog";
 import { renderSceneStates } from "./characterConditions";
@@ -21,7 +21,7 @@ export type PlayerOverviewDependencies = {
   getAcquiredSubclassTiers: (character: Character) => Array<NonNullable<CharacterSkill["tier"]>>;
   getActiveGameMarkers: (character: Character) => ActiveGameMarker[];
   getActiveFeatureEffects: (character: Character) => ActiveFeatureEffect[];
-  getActiveSheetModifierEffects: (character: Character) => ActiveSheetModifierEffect[];
+  getConditionalSheetModifierEffects: (character: Character) => ConditionalSheetModifierEffect[];
   getFeatureActivation: (character: Character, featureId: string) => FeatureActivationDefinition | undefined;
   featureActivationError?: string;
   getSubclassStageSkills: (character: Character, tier: NonNullable<CharacterSkill["tier"]>) => CharacterSkill[];
@@ -33,10 +33,12 @@ export function renderOverview(character: Character, dependencies: PlayerOvervie
   const inactiveCards = dependencies.getInactiveCardCount(character);
   const gameMarkers = dependencies.getActiveGameMarkers(character);
   const activeFeatureEffects = dependencies.getActiveFeatureEffects(character);
-  const activeSheetModifierEffects = dependencies.getActiveSheetModifierEffects(character);
+  const conditionalSheetModifierEffects = dependencies.getConditionalSheetModifierEffects(character);
   const hasSessionReset = gameMarkers.some((marker) => marker.definition.reset === "session") || hasCardsAwaitingReactivation(character, "session");
-  const effectsMarkup = renderActiveFeatureEffectsContent(character, activeFeatureEffects, activeSheetModifierEffects, dependencies.escapeHtml);
-  return `<main class="content">${renderSceneStates(character, dependencies, effectsMarkup, activeFeatureEffects.length + activeSheetModifierEffects.length)}${dependencies.renderResources(character)}${renderGameMarkers(gameMarkers, dependencies.escapeHtml)}${dependencies.renderTransformation(character)}<section class="band active-card-band"><div class="section-heading"><h2>Cartas ativas</h2><span>${activeCards.length} / 5 ativas</span></div><div class="active-card-rail"><button class="active-card-carousel-control is-previous" type="button" data-action="scroll-active-card-carousel" data-active-card-direction="-1" aria-label="Ver cartas anteriores" title="Cartas anteriores" hidden>‹</button><div class="card-row active-card-track" data-active-card-carousel tabindex="0" aria-label="Cartas ativas no Loadout">${activeCards.map((card) => renderCardTile(card, dependencies, character)).join("")}</div><button class="active-card-carousel-control is-next" type="button" data-action="scroll-active-card-carousel" data-active-card-direction="1" aria-label="Ver próximas cartas" title="Próximas cartas" hidden>›</button></div><button class="sf-action sf-action--secondary deck-drawer-button" data-action="open-stored-cards">Ver Vault (${inactiveCards})</button></section>${renderSubclassTrack(character, dependencies)}${renderMulticlassTrack(character, dependencies)}<section class="quick-actions"><button class="sf-action sf-action--secondary" data-action="open-rest" aria-label="Abrir descanso" title="Descanso"><span aria-hidden="true">🛏</span> Descanso</button>${hasSessionReset ? '<button class="sf-action sf-action--secondary" data-action="reset-game-markers-session"><span>NEW</span> Nova sessao</button>' : ""}<button class="sf-action sf-action--secondary" data-page="skills"><span>XP</span> Registrar experiencia</button></section></main>${renderSubclassFeatureModal(character, dependencies)}`;
+  const effectsMarkup = renderActiveFeatureEffectsContent(character, activeFeatureEffects, conditionalSheetModifierEffects, dependencies.escapeHtml);
+  const activeEffectCount = activeFeatureEffects.length + conditionalSheetModifierEffects.filter((effect) => effect.active).length;
+  const inactiveEffectCount = conditionalSheetModifierEffects.length - conditionalSheetModifierEffects.filter((effect) => effect.active).length;
+  return `<main class="content">${renderSceneStates(character, dependencies, effectsMarkup, activeEffectCount, inactiveEffectCount)}${dependencies.renderResources(character)}${renderGameMarkers(gameMarkers, dependencies.escapeHtml)}${dependencies.renderTransformation(character)}<section class="band active-card-band"><div class="section-heading"><h2>Cartas ativas</h2><span>${activeCards.length} / 5 ativas</span></div><div class="active-card-rail"><button class="active-card-carousel-control is-previous" type="button" data-action="scroll-active-card-carousel" data-active-card-direction="-1" aria-label="Ver cartas anteriores" title="Cartas anteriores" hidden>‹</button><div class="card-row active-card-track" data-active-card-carousel tabindex="0" aria-label="Cartas ativas no Loadout">${activeCards.map((card) => renderCardTile(card, dependencies, character)).join("")}</div><button class="active-card-carousel-control is-next" type="button" data-action="scroll-active-card-carousel" data-active-card-direction="1" aria-label="Ver próximas cartas" title="Próximas cartas" hidden>›</button></div><button class="sf-action sf-action--secondary deck-drawer-button" data-action="open-stored-cards">Ver Vault (${inactiveCards})</button></section>${renderSubclassTrack(character, dependencies)}${renderMulticlassTrack(character, dependencies)}<section class="quick-actions"><button class="sf-action sf-action--secondary" data-action="open-rest" aria-label="Abrir descanso" title="Descanso"><span aria-hidden="true">🛏</span> Descanso</button>${hasSessionReset ? '<button class="sf-action sf-action--secondary" data-action="reset-game-markers-session"><span>NEW</span> Nova sessao</button>' : ""}<button class="sf-action sf-action--secondary" data-page="skills"><span>XP</span> Registrar experiencia</button></section></main>${renderSubclassFeatureModal(character, dependencies)}`;
 }
 
 export function renderStoredCards(character: Character, dependencies: PlayerOverviewDependencies): string {

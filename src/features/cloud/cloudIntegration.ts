@@ -7,9 +7,14 @@ import { dismissSessionExpiredNotice, getSyncViewModel, grantPrivateAccess, init
 export { getSyncViewModel, mountGoogleSignIn, queueLocalSnapshot };
 export { mountCloudSignInIfPresent, renderCloudSessionNotice, updateCloudSessionNotice } from "./renderCloudSessionNotice";
 
-export async function saveSyncedCharacter(character: Character): Promise<void> {
+export async function saveSyncedCharacter(character: Character, onSyncError?: () => void): Promise<void> {
   await saveCharacter(character);
-  await markForSync("character", character.id, character);
+  try {
+    await markForSync("character", character.id, character);
+  } catch (error) {
+    if (!onSyncError) throw error;
+    onSyncError();
+  }
 }
 
 export async function deleteSyncedCharacter(id: string): Promise<void> {
