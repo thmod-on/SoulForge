@@ -137,10 +137,9 @@ Salvar uma comunidade local cria/atualiza sua Definition e a Feature vinculada d
 
 ## Packs
 
-1. Estender validação e importação para `CommunityDefinition` e Features de origem `community`.
-2. Gerar `Core - Comunidades` com as nove comunidades do material oficial e suas Features, mantendo-o local/ignorado conforme `CONTENT_POLICY.md`.
-3. Acompanhar Features com marcadores ou escolhas declaradas; exemplos como tokens de Seaborne devem usar o mesmo modelo de game markers já existente.
-4. Não embutir conteúdo oficial no código ou no build público.
+- **Core – Comunidades `1.0.0-local`** reúne nove comunidades e suas Features. A Feature de Seaborne usa o marcador declarativo de Cargas da Maré.
+- **Hope & Fear – Comunidades `1.0.0-local`** reúne seis comunidades e suas Features para consulta e uso manual. O SRD 2.0 descreve o conteúdo nas páginas 38–41, e a errata oficial da expansão foi conferida. A recuperação no descanso de Frostborne e o uso de Experiência de aliado e a troca de comunidade de Reborne estão no backlog como COM-005 e COM-006. [SRD 2.0](https://www.daggerheart.com/wp-content/uploads/2026/08/DH_SRD_2_2026_08_25.pdf#page=38) · [Errata oficial](https://www.daggerheart.com/wp-content/uploads/2026/08/Daggerheart-Hope-and-Fear-08-25-2026.pdf) · [Backlog](BACKLOG.md)
+- Com os dois Packs instalados, o Compendium e a etapa Comunidade da criação oferecem 15 opções e permitem filtrar por Pack. Os bundles ficam no acervo privado, conforme a política do projeto. [Guia de Packs](PACKS.md) · [Política de conteúdo](CONTENT_POLICY.md)
 
 ## Ordem de implementação
 

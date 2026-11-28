@@ -42,7 +42,19 @@ Para alterar livremente identidade, categoria ou demais campos, deve-se usar
 
 ## Conteúdo privado revisado
 
-O Pack privado *Hope & Fear - Itens* `1.2.0-local` declara mecanicamente as
-quatro Vestes de Mago, o Traje de Granminster e o Exotraje Forjado em Runas. O
-ledger privado registra fonte e decisão sem transformar busca textual em regra.
-Fórmulas de armas, ataques e dano permanecem fora deste contrato.
+A revisão de atributos de *Hope & Fear – Itens* `1.2.1-local` corrige 100
+perfis. A conferência cobriu as 120 armas do Pack. O Rifle Arcano usa Agilidade
+nos quatro níveis e aparece nos filtros de Agilidade, Muito Longe e dano mágico.
+Packs antigos e cópias personalizadas com valores desconhecidos exibem
+**Sem informação** no campo correspondente.
+
+A auditoria integral cobre os 633 itens de *Core – Itens* `1.2.0-local` e
+*Hope & Fear – Itens* `1.3.0-local`. Os Packs incluem regras descritivas
+revisadas e bônus fixos de limiar do Manto de Combate e de Armadura do Escudo
+Rúnico. O Exotraje Forjado em Runas soma o Tier da personagem aos limiares.
+A redução de capacidade do Loadout permanece descritiva. Fórmulas de ataque
+e dano, modos alternativos e gatilhos de combate seguem na ITM-005.
+
+O registro privado documenta a evidência por ID. Nove armas Core de Tier 3
+conservam a referência oficial anterior porque a tabela equivalente do SRD 2.0
+omite essas linhas. [SRD 2.0, pp. 55–84](https://www.daggerheart.com/wp-content/uploads/2026/08/DH_SRD_2_2026_08_25.pdf#page=55) · [SRD de setembro de 2025, p. 49](https://www.daggerheart.com/wp-content/uploads/2025/09/Daggerheart-SRD-9-09-25.pdf#page=49)

@@ -1,5 +1,6 @@
-import type { Catalog } from "../../domain/catalog";
+import { createCatalog, type Catalog } from "../../domain/catalog";
 import type { Character, PackBundle } from "../../domain/types";
+import { getActiveClassFeatures } from "../player/sheetModifiers";
 
 export type PackUsageReference = { characterId: string; characterName: string; packId: string; definitionId: string; definitionName: string; kind: string };
 export type PackUsageImpact = { removedDefinitionIds: string[]; changedDefinitionIds: string[]; references: PackUsageReference[] };
@@ -13,26 +14,38 @@ export function analyzePackUpdate(characters: Character[], catalog: Catalog, bun
   const byPack = new Map(bundles.map((bundle) => [bundle.manifest.id, bundle]));
   const current = catalog.definitions.filter((definition) => byPack.has(definition.packId));
   const incoming = new Map(bundles.flatMap((bundle) => bundle.definitions.map((definition) => [definition.id, definition] as const)));
-  const removed = current.filter((definition) => !incoming.has(definition.id)).map((definition) => definition.id);
+  const removed = current.filter((definition) => incoming.get(definition.id)?.type !== definition.type).map((definition) => definition.id);
   const changed = current.filter((definition) => {
     const next = incoming.get(definition.id);
-    return next && JSON.stringify(definition) !== JSON.stringify(next);
+    return next?.type === definition.type && JSON.stringify(definition) !== JSON.stringify(next);
   }).map((definition) => definition.id);
-  return analyzeReferences(characters, catalog, removed, changed);
+  const next = createCatalog(catalog.packs, [...catalog.definitions.filter(({ packId }) => !byPack.has(packId)), ...incoming.values()]);
+  return analyzeReferences(characters, catalog, removed, changed, next);
 }
 
 export function hasPackUsageImpact(impact: PackUsageImpact | undefined): boolean {
   return Boolean(impact?.references.length);
 }
 
-function analyzeReferences(characters: Character[], catalog: Catalog, removedDefinitionIds: string[], changedDefinitionIds: string[]): PackUsageImpact {
+function analyzeReferences(characters: Character[], catalog: Catalog, removedDefinitionIds: string[], changedDefinitionIds: string[], next?: Catalog): PackUsageImpact {
   const affected = new Set(removedDefinitionIds);
   const definitions = new Map(catalog.definitions.map((definition) => [definition.id, definition]));
-  const references = characters.flatMap((character) => collectCharacterReferences(character).flatMap(({ definitionId, kind }) => {
-    if (!affected.has(definitionId)) return [];
-    const definition = definitions.get(definitionId);
-    return [{ characterId: character.id, characterName: character.identity.name || "Personagem sem nome", packId: definition?.packId ?? "indisponível", definitionId, definitionName: definition?.name ?? definitionId, kind }];
-  }));
+  const references = characters.flatMap((character) => {
+    const active = getActiveClassFeatures(character, catalog).map(({ id: definitionId }) => ({ definitionId, kind: "Feature de classe ou subclasse" }));
+    const retained = next ? new Set(getActiveClassFeatures(character, next).map(({ id }) => id)) : undefined;
+    const lost = new Set(active.filter(({ definitionId }) => retained && !retained.has(definitionId)).map(({ definitionId }) => definitionId));
+    if (next) for (const choice of character.definitionSelections ?? []) {
+      const previousStances = catalog.features.find(({ id }) => id === choice.sourceDefinitionId)?.martialStances;
+      const nextStances = next.features.find(({ id }) => id === choice.sourceDefinitionId)?.martialStances;
+      const selected = new Set(Object.values(choice.values));
+      if (previousStances?.some(({ id }) => selected.has(id) && !nextStances?.some((stance) => stance.id === id))) lost.add(choice.sourceDefinitionId);
+    }
+    return [...collectCharacterReferences(character), ...active].flatMap(({ definitionId, kind }) => {
+      if (!affected.has(definitionId) && !lost.has(definitionId)) return [];
+      const definition = definitions.get(definitionId);
+      return [{ characterId: character.id, characterName: character.identity.name || "Personagem sem nome", packId: definition?.packId ?? "indisponível", definitionId, definitionName: definition?.name ?? definitionId, kind }];
+    });
+  });
   return { removedDefinitionIds, changedDefinitionIds, references: deduplicate(references) };
 }
 
@@ -51,6 +64,8 @@ function collectCharacterReferences(character: Character): Array<{ definitionId:
     ...character.deck.activeCardIds.map((definitionId) => ({ definitionId, kind: "Carta no Loadout" })),
     ...(character.deck.unavailableCards ?? []).map(({ cardId: definitionId }) => ({ definitionId, kind: "Carta indisponível" })),
     ...character.inventory.entries.map(({ definitionId }) => ({ definitionId, kind: "Item no inventário" })),
+    ...(character.skills ?? []).map(({ id: definitionId }) => ({ definitionId, kind: "Aptidão" })),
+    ...(character.definitionSelections ?? []).flatMap(({ values }) => Object.values(values).map((definitionId) => ({ definitionId, kind: "Referência em escolha de Feature" }))),
     ...(character.activeConditions ?? []).map(({ conditionId: definitionId }) => ({ definitionId, kind: "Condição ativa" })),
     ...(character.activeFeatureEffects ?? []).map(({ featureId: definitionId }) => ({ definitionId, kind: "Feature ativa" })),
     ...(character.gameMarkers ?? []).map(({ sourceDefinitionId: definitionId }) => ({ definitionId, kind: "Marcador" })),

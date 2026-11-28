@@ -41,7 +41,7 @@ Não deve existir uma segunda constante de versão no código.
 
 ## O comando `versione`
 
-`versione` é uma instrução de fechamento e publicação. Quando solicitado, autoriza a execução ordenada do processo abaixo, incluindo commit e push, desde que todas as validações passem.
+`versione` é uma instrução de fechamento e publicação. Quando solicitado, autoriza a execução ordenada do processo abaixo, incluindo commit, push e publicação dos Packs privados alterados que façam parte da entrega, desde que todas as validações passem.
 
 ### 1. Revisar o escopo
 
@@ -49,6 +49,7 @@ Não deve existir uma segunda constante de versão no código.
 - separar resíduos gerados de arquivos que pertencem à entrega;
 - interromper em caso de mudanças sem relação clara com o lote ou pertencentes a outra pessoa;
 - identificar o maior impacto semântico presente.
+- identificar os Packs privados da entrega e conferir os arquivos gerados e suas notas em `local-packs/library-release.json`.
 
 ### 2. Executar o preflight
 
@@ -103,6 +104,7 @@ Após as alterações de release:
 2. executar novamente `pnpm run build`;
 3. executar `git diff --check`;
 4. revisar exatamente os arquivos que entrarão no commit.
+5. Se houver Packs na entrega, executar `pnpm run packs:publish --dry-run` com `--pack ID` para cada Pack selecionado. Informar IDs e versões do lote antes de fazer o push e resolver qualquer divergência antes de prosseguir.
 
 Se uma alteração de documentação ou release tocar código executável, os testes completos devem ser repetidos antes do commit.
 
@@ -133,6 +135,15 @@ Quando as ferramentas permitirem:
 
 O GitHub Actions publica automaticamente a branch `main` no Cloudflare Worker.
 Não é necessário manter um servidor próprio em execução.
+
+### 10. Publicar os Packs privados da entrega
+
+Após confirmar que a versão compatível do app entrou em produção, executar
+`pnpm run packs:publish --app-version X.Y.Z` com a mesma seleção do dry-run.
+Confirmar as versões no catálogo. Os arquivos são mantidos no R2 privado
+fora do Git e do build público. Se o envio falhar, relatar separadamente o
+estado do app e o da Biblioteca. Repetir somente o envio dos Packs, usando a
+mesma versão do app já publicada.
 
 ## Condições de interrupção
 

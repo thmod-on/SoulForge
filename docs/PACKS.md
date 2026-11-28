@@ -107,6 +107,8 @@ Um pack de itens pode declarar, além dos campos comuns, `weaponProfile` e `armo
 
 O Core e *Hope & Fear* não recebem um peso universal nem uma capacidade geral de mochila no SoulForge. Por isso, seus itens oficiais usam `weight: 0`: o aplicativo não impõe limite de armas, poções ou itens similares. A carga em mãos das armas continua declarada em `weaponProfile.burden`; limites narrativos e de quantidade ficam a critério da mesa.
 
+O publicador exige perfis de arma e armadura válidos para os bundles oficiais de itens Core e Hope & Fear. A importação local continua aceitando perfis legados. As revisões da ITM-006 preservam os IDs e os ajustes pessoais existentes. [Mecânicas de itens](ITEM_MECHANICS.md)
+
 Quando um Pack acrescentar Classes, Subclasses, Features ou conteúdo de progressão, ele deve ser compatível com o ruleset ativo. As regras comuns do Core são definidas em [PROGRESSION_IMPLEMENTATION.md](PROGRESSION_IMPLEMENTATION.md); um Pack não deve sobrescrevê-las implicitamente.
 
 ## Ciclo de vida
@@ -132,31 +134,50 @@ campo sobreposto; consulte [Mecânicas de itens](ITEM_MECHANICS.md).
 
 ### Biblioteca privada
 
-Durante o período privado de testes, os 11 Packs do grupo podem ser
+Durante o período privado de testes, os Packs do grupo podem ser
 disponibilizados pela **Biblioteca privada**. Os bundles continuam fora do Git,
 do build, do Service Worker e de URLs públicas: o Worker os lê de um bucket R2
 privado somente depois de validar uma sessão de uma conta autorizada.
 
 Em um dispositivo novo, a biblioteca é instalada uma única vez após o login.
-Depois disso, a consulta remota apenas informa atualizações. Cada atualização
-exibe versão, nota e quantidade de Definitions; baixar, validar checksum e
-aplicar o novo bundle depende de confirmação explícita. Um Pack importado por
-arquivo permanece `local` e nunca é convertido ou sobrescrito pela biblioteca
-sem essa ação da pessoa usuária.
+Depois disso, o SoulForge consulta a Biblioteca após o login, quando recupera
+a conexão e ao voltar ao primeiro plano. É possível consultar imediatamente
+em **Configurações → Conteúdo e Packs → Verificar agora**. Ali aparecem as
+versões instalada e disponível, a última consulta bem-sucedida e os Packs
+atualizados.
+
+Packs gerenciados pela Biblioteca recebem versões mais novas automaticamente
+após validação de integridade e impacto. Se houver uma edição, criação ou
+progressão em andamento, a aplicação aguarda a saída desse fluxo. Mudanças
+que eliminam referências em uso exibem **Revisão necessária** com as fichas
+afetadas. Para um Pack de arquivo, use **Usar versão da Biblioteca** no Pack
+escolhido e confirme a comparação e o impacto. Para um Pack novo ou removido,
+use **Instalar** na entrada correspondente. Os Packs existentes permanecem disponíveis offline ou durante
+falhas de autenticação, rede e validação.
+
+O bundle privado **Hope & Fear – Comunidades** reúne seis comunidades e as
+Features correspondentes. Para testar antes da publicação, importe
+`daggerheart-hope-and-fear-communities.soulforge-pack.json` ao lado de
+**Core – Comunidades**. Os dois Packs oferecem 15 opções. [Guia de Comunidades](COMMUNITIES.md)
 
 Para publicar uma revisão, mantenha os bundles em `local-packs/imports/`, crie
 `local-packs/library-release.json` a partir de
 `docs/PACK_LIBRARY_RELEASE.example.json` e execute primeiro:
 
 ```bash
-pnpm run packs:publish -- --dry-run
-pnpm run packs:publish
+pnpm run packs:publish --dry-run
+pnpm run packs:publish --app-version X.Y.Z
 ```
 
-O publicador exige exatamente 11 bundles, manifestos de distribuição privada,
-fonte declarada, notas de atualização, checksum SHA-256 e uma declaração de
-que as artes são originais ou licenciadas. Ele envia versões imutáveis para o
-bucket privado e publica o catálogo somente ao final.
+Use `--pack ID` para limitar o lote, repetindo a opção para cada Pack. O
+publicador utiliza o validador do app e exige distribuição privada, fonte,
+nota de atualização e a declaração de que as artes são originais ou licenciadas.
+O dry-run compara o catálogo remoto, informa os uploads e pula artefatos
+idênticos. Se o SHA-256 mudou, incremente a versão do Pack. Execute um lote
+por vez. O envio real confere a versão compatível do app em produção, envia
+e verifica os arquivos do lote e troca o catálogo por último. As demais
+entradas são preservadas. Em caso de falha, repita apenas a publicação do
+lote com a mesma versão do app. Consulte o [fluxo de release](RELEASES.md).
 
 ## Validação antes de instalar ou publicar
 

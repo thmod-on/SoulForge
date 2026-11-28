@@ -13,7 +13,7 @@ import { renderGameMarkerDiceDialog } from "./features/game-markers/renderDiceDi
 import { handleStoredDiceAction, renderStoredDiceDialog, type StoredDiceDialogState } from "./features/game-markers/storedDice";
 import type { CardMarkerOverride, DefinitionOverride, ItemPersonalOverride } from "./storage/compendiumRepository";
 import { loadInstalledPacks, removeAllLocalPacks } from "./storage/packRepository";
-import { cancelPrivateLibraryUpdate, confirmPrivateLibraryUpdate, getPrivateLibraryBootstrapComplete, installMissingPrivateLibrary, markPrivateLibraryBootstrapComplete, preparePrivateLibraryUpdate, refreshPrivateLibraryState, reinstallPrivateLibrary } from "./features/packs/privateLibrary";
+import { getInitialPrivateLibraryView, getPrivateLibraryBootstrapComplete, handlePrivateLibraryAction, markPrivateLibraryBootstrapComplete, refreshPrivateLibraryState, resumePrivateLibraryUpdate } from "./features/packs/privateLibrary";
 import type { PrivateLibraryView } from "./features/packs/privateLibrary";
 import type { PackUsageImpact } from "./features/packs/packUsage";
 import { applyLocalDataCompatibility, loadLocalDataSnapshot, type LocalDataSnapshot } from "./storage/localDataRepository";
@@ -143,7 +143,10 @@ import {
 } from "./features/compendium/cards";
 import { readGameMarker, renderGameMarkerFields } from "./features/compendium/gameMarkerForm";
 import {
+  defaultAdditionalItemFilters,
   handleCompendiumItemAction,
+  handleCompendiumItemFilterAction,
+  handleCompendiumItemFilterChange,
   renderCompendiumItemFormModal as renderCompendiumItemFormModalView,
   renderCompendiumItemPreviewModal as renderCompendiumItemPreviewModalView,
   renderCompendiumItemsManager as renderCompendiumItemsManagerView,
@@ -212,6 +215,7 @@ const state: {
   compendiumTierFilter: string;
   compendiumItemSearch: string;
   compendiumItemFilter: InventoryFilter; compendiumItemTierFilter: string;
+  compendiumItemAdditionalFilters: typeof defaultAdditionalItemFilters;
   compendiumAncestrySearch: string;
   compendiumAncestrySource: AncestrySourceFilter;
   compendiumCommunitySearch: string;
@@ -344,6 +348,7 @@ const state: {
   compendiumTierFilter: "todos",
   compendiumItemSearch: "",
   compendiumItemFilter: "todos", compendiumItemTierFilter: "todos",
+  compendiumItemAdditionalFilters: { ...defaultAdditionalItemFilters },
   compendiumAncestrySearch: "",
   compendiumAncestrySource: "todos",
   compendiumCommunitySearch: "",
@@ -390,7 +395,7 @@ const state: {
   installedPacks: [],
   packImportOpen: false,
   removeAllInstalledPacksOpen: false,
-  privateLibrary: { loading: false, bootstrapComplete: getPrivateLibraryBootstrapComplete() },
+  privateLibrary: getInitialPrivateLibraryView(),
   characterImportOpen: false, characterScarsOpen: false,
   backupRestoreOpen: false, contentImportOpen: false, acceptedContentConflictIds: [],
   bootReady: false
@@ -515,6 +520,7 @@ function getItemFeatureDependencies(): ItemFeatureDependencies {
     state,
     catalog,
     itemFilterLabels,
+    getPackDisplayName: (packId) => getPackDisplayName(packId, catalog.packs),
     escapeHtml,
     renderEmptyInline,
     renderItemVisual: (item, variant) => renderItemVisualView(item, variant, escapeHtml),
@@ -587,10 +593,24 @@ function getCharacterTransformationDependencies(): CharacterTransformationDepend
     refreshCatalog,
     escapeHtml,
     render: () => render({ preserveMainScroll: true }),
-    afterImport: async () => undefined,
+    afterImport: async () => markPrivateLibraryBootstrapComplete(),
+    afterRemove: markPrivateLibraryBootstrapComplete,
     removeAllPacks: async () => { await removeAllLocalPacks(); markPrivateLibraryBootstrapComplete(); state.privateLibrary = { ...state.privateLibrary, bootstrapComplete: true }; }
   };
-} function getPrivateLibraryDependencies() { return { authenticated: () => getSyncViewModel().session.authenticated, installedPacks: () => state.installedPacks, catalog: () => catalog, characters: () => state.characters, view: () => state.privateLibrary, setView: (view: PrivateLibraryView) => { state.privateLibrary = view; if (state.bootReady && state.page === "settings") render({ preserveMainScroll: true }); }, refreshCatalog }; }
+}
+function canApplyPrivateLibraryUpdate(): boolean {
+  return !state.characterCreationOpen && state.page !== "progression" && !state.inventorySaving &&
+    !appRoot.querySelector("[data-modal-backdrop], .class-choice-editor:not([hidden]), [data-known-stances] details[open]") &&
+    !document.activeElement?.matches("input, textarea, select, [contenteditable='true']");
+}
+function getPrivateLibraryDependencies() {
+  return {
+    authenticated: () => getSyncViewModel().session.authenticated, accountId: () => getSyncViewModel().session.user?.id, online: () => navigator.onLine,
+    canApply: canApplyPrivateLibraryUpdate, installedPacks: () => state.installedPacks, catalog: () => catalog, characters: listCharacters,
+    view: () => state.privateLibrary, setView: (view: PrivateLibraryView) => { state.privateLibrary = view; if (state.bootReady && state.page === "settings" && canApplyPrivateLibraryUpdate()) render({ preserveMainScroll: true }); },
+    refreshCatalog, afterInstall: () => { if (state.bootReady && state.page !== "settings") render({ preserveMainScroll: true }); }
+  };
+}
 function getLocalBackupDependencies() { return { state, appVersion, loadCharacter, listCharacters, availableDefinitions: () => catalog.definitions, refreshCatalog, render: () => render({ preserveMainScroll: true }), showError: (message: string) => window.alert(message), afterLocalDataChange: queueLocalSnapshot }; }
 function renderEmptyInline(message: string): string { return `<p class="empty-inline sf-state sf-state--empty sf-state--inline">${escapeHtml(message)}</p>`; }
 
@@ -889,6 +909,7 @@ function updateGameMarkerAuthoringForm(target: HTMLSelectElement): void {
 
 function render(options: { preserveMainScroll?: boolean; resetCreationScroll?: boolean; restoreActiveCardFocus?: boolean } = {}): void {
   if (!state.bootReady) { appRoot.innerHTML = `<div class="boot-screen sf-state sf-state--loading" role="status"><i aria-hidden="true"></i><span>Preparando dados locais...</span></div>`; return; }
+  if (state.privateLibrary.deferred) queueMicrotask(() => void resumePrivateLibraryUpdate(getPrivateLibraryDependencies()));
   if (state.character) rememberActiveCardCarousel(appRoot, state.character.id);
   const previousCharacterCreationScrollTop = !options.resetCreationScroll && state.characterSelectionOpen && state.characterCreationOpen
     ? appRoot.querySelector<HTMLElement>(".character-creation-scroll")?.scrollTop
@@ -1059,7 +1080,7 @@ const renderCharacterCreationInPlace = (options: { resetScroll?: boolean; reveal
 };
 const renderRestInPlace = (): void => { if (!renderRestModalInPlace(appRoot, state.character, state.restDialogKind, state.restChoices, state.restError, { escapeHtml, catalog }, state.restLoadoutStage, state.restLoadoutDraftIds, state.restKindChangePending)) render({ preserveMainScroll: true }); };
 const compendiumSearchSelector = "[data-compendium-card-search],[data-compendium-item-search],[data-compendium-ancestry-search],[data-compendium-community-search],[data-compendium-transformation-search],[data-compendium-condition-search]";
-const compendiumButtonFilterSelector = "[data-compendium-domain-filter],[data-compendium-tier-filter],[data-compendium-item-filter],[data-compendium-item-tier-filter],[data-compendium-ancestry-source]";
+const compendiumButtonFilterSelector = "[data-compendium-domain-filter],[data-compendium-tier-filter],[data-compendium-item-filter],[data-compendium-item-tier-filter],[data-compendium-ancestry-source],[data-action='clear-compendium-item-filters']";
 
 function refreshCompendiumResults(): void {
   if (!renderCompendiumInPlace(appRoot, renderCompendium())) render({ preserveMainScroll: true });
@@ -1261,6 +1282,9 @@ function bindEvents(): void {
     modalBackdropPointerDown = event.button === 0 && target instanceof HTMLElement && target.matches("[data-modal-backdrop]");
   });
 
+  const resumeLibrary = () => { if (state.privateLibrary.deferred) queueMicrotask(() => void resumePrivateLibraryUpdate(getPrivateLibraryDependencies())); };
+  appRoot.addEventListener("focusout", resumeLibrary);
+  appRoot.addEventListener("toggle", resumeLibrary, true);
   document.addEventListener("click", (event) => {
     const nextPage = getPageFromEventTarget(event.target);
     if (nextPage) {
@@ -1278,6 +1302,7 @@ function bindEvents(): void {
       return;
     }
 
+    resumeLibrary();
     if (consumeInventoryDragClickSuppression(event)) { event.preventDefault(); return; }
     if (consumeRestLoadoutDragClickSuppression()) { event.preventDefault(); return; }
     if (state.restSaving && target.closest(".rest-modal, [data-modal-backdrop]")) return;
@@ -1536,16 +1561,7 @@ function bindEvents(): void {
 
     if (handleCloudAction(target)) return;
 
-    if (target.closest('[data-action="refresh-private-library"]')) { void refreshPrivateLibraryState(getPrivateLibraryDependencies()).then(() => render({ preserveMainScroll: true })); return; }
-    if (target.closest('[data-action="install-private-library"]')) { void installMissingPrivateLibrary(getPrivateLibraryDependencies()).then(() => render({ preserveMainScroll: true })); return; }
-    if (target.closest('[data-action="reinstall-private-library"]')) { void reinstallPrivateLibrary(getPrivateLibraryDependencies()).then(() => render({ preserveMainScroll: true })); return; }
-    const privateLibraryUpdate = target.closest<HTMLElement>('[data-action="update-private-library-pack"]');
-    if (privateLibraryUpdate?.dataset.packId) {
-      void preparePrivateLibraryUpdate(getPrivateLibraryDependencies(), privateLibraryUpdate.dataset.packId).then(() => render({ preserveMainScroll: true }));
-      return;
-    }
-    if (target.closest('[data-action="confirm-private-library-update"]')) { void confirmPrivateLibraryUpdate(getPrivateLibraryDependencies()).then(() => render({ preserveMainScroll: true })); return; }
-    if (target.closest('[data-action="cancel-private-library-update"]')) { cancelPrivateLibraryUpdate(getPrivateLibraryDependencies()); render({ preserveMainScroll: true }); return; }
+    if (handlePrivateLibraryAction(target, getPrivateLibraryDependencies())) return;
 
     if (target.closest('[data-action="open-character-import"]')) {
       state.characterImportOpen = true;
@@ -1870,8 +1886,7 @@ function bindEvents(): void {
       return;
     }
 
-    const compendiumItemFilterButton = target.closest<HTMLElement>("[data-compendium-item-filter],[data-compendium-item-tier-filter]");
-    if (compendiumItemFilterButton) { const tier = compendiumItemFilterButton.dataset.compendiumItemTierFilter; if (tier) state.compendiumItemTierFilter = tier; else state.compendiumItemFilter = compendiumItemFilterButton.dataset.compendiumItemFilter as InventoryFilter; refreshCompendiumResults(); return; }
+    if (handleCompendiumItemFilterAction(target, state, refreshCompendiumResults)) return;
 
     const editCompendiumCardButton = target.closest<HTMLElement>('[data-action="edit-compendium-card"]');
     if (editCompendiumCardButton) {
@@ -2514,6 +2529,7 @@ function bindEvents(): void {
       return;
     }
     if (target instanceof HTMLSelectElement && target.matches("[data-rest-definition-choice-index]")) { handleRestDefinitionChoiceInput(target, state, catalog); renderRestInPlace(); return; }
+    if (target instanceof HTMLSelectElement && handleCompendiumItemFilterChange(target, state, refreshCompendiumResults)) return;
     if (target instanceof HTMLSelectElement && target.matches("[data-compendium-community-pack-filter]")) {
       state.compendiumCommunityPackId = target.value;
       refreshCompendiumResults();
@@ -2629,7 +2645,7 @@ async function boot(): Promise<void> {
   state.character = undefined;
   state.characterSelectionOpen = true;
   const initializeBackgroundServices = async (): Promise<void> => {
-    await initializeCloudIntegration({ afterRemoteChange: async () => { const applied = await refreshCloudAppliedState(state.character?.id, refreshCatalog); state.characters = applied.characters; state.character = applied.character; if (state.bootReady) render({ preserveMainScroll: true }); }, afterAuthenticated: async () => { await refreshPrivateLibraryState(getPrivateLibraryDependencies(), true); if (state.bootReady && state.page === "settings") render({ preserveMainScroll: true }); }, stateChanged: () => { if (!state.bootReady) return; if (state.page === "settings") render({ preserveMainScroll: true }); else updateCloudSessionNotice(appRoot, getSyncViewModel(), mountGoogleSignIn); } });
+    await initializeCloudIntegration({ afterRemoteChange: async () => { const applied = await refreshCloudAppliedState(state.character?.id, refreshCatalog); state.characters = applied.characters; state.character = applied.character; if (state.bootReady) render({ preserveMainScroll: true }); }, afterAuthenticated: () => refreshPrivateLibraryState(getPrivateLibraryDependencies(), "login"), afterSessionRevalidated: (trigger) => refreshPrivateLibraryState(getPrivateLibraryDependencies(), trigger), stateChanged: () => { if (!state.bootReady) return; if (state.page === "settings" && canApplyPrivateLibraryUpdate()) render({ preserveMainScroll: true }); else updateCloudSessionNotice(appRoot, getSyncViewModel(), mountGoogleSignIn); } });
   };
   const requiresInitialLibrary = navigator.onLine && !snapshot.installedPacks.length && !snapshot.characters.length && !getPrivateLibraryBootstrapComplete();
   if (requiresInitialLibrary) { await initializeBackgroundServices(); state.bootReady = true; render(); return; }

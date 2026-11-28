@@ -1,6 +1,6 @@
 {
   "name": "soulforge",
-  "version": "0.46.0",
+  "version": "0.47.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.11.2",
@@ -16,7 +16,7 @@
     "db:migrate:local": "wrangler d1 migrations apply soulforge --local",
     "db:migrate:remote": "wrangler d1 migrations apply soulforge --remote",
     "test": "pnpm run test:app && pnpm run test:worker",
-    "test:app": "vitest run --config vitest.config.ts",
+    "test:app": "vitest run --config vitest.config.ts && node --test scripts/pack-library-publication.test.mjs",
     "test:worker": "vitest run --config vitest.worker.config.ts",
     "artwork:derive": "python scripts/process-artwork.py",
     "packs:publish": "node scripts/publish-pack-library.mjs",

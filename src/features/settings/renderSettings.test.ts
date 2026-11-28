@@ -68,4 +68,32 @@ describe("renderSettings", () => {
     expect(html).toContain("2 alterações continuam salvas");
     expect(html).toContain("data-google-signin");
   });
+
+  it("mostra versões, resultado da consulta e ações por Pack", () => {
+    const html = renderSettings({
+      appVersion: "0.46.0",
+      state: {
+        installedPacks: [
+          { id: "core", name: "Core", description: "Core", version: "1.0.0-local" },
+          { id: "hope", name: "Hope", description: "Hope", version: "1.0.0-local", installationSource: "library" }
+        ],
+        packImportOpen: false,
+        removeAllInstalledPacksOpen: false,
+        privateLibrary: {
+          loading: false, bootstrapComplete: true, lastCheckedAt: "2026-11-28T12:00:00Z", reviewIds: ["hope"],
+          catalog: { format: "soulforge-private-library-v1", publishedAt: "2026-11-28T12:00:00Z", packs: ["core", "hope"].map((id) => ({ id, name: id, version: "2.0.0-local", checksum: "a".repeat(64), changes: "Revisão", definitionCount: 1 })) }
+        }
+      },
+      escapeHtml: (value) => value,
+      getPackDisplayName: (packId) => packId,
+      getPackDisplayDescription: () => "",
+      sync: { session: { authenticated: true, user: { id: "member", email: "member@example.invalid", name: "Member" } }, status: "synced", conflicts: [], syncEnabled: true, pendingChanges: 0, sessionNoticeDismissed: false }
+    });
+    expect(html).toContain("Verificar agora");
+    expect(html).toContain("Última verificação bem-sucedida");
+    expect(html).toContain("Pack local · Instalada v1.0.0-local · Disponível v2.0.0-local");
+    expect(html).toContain('data-pack-id="core" >Usar versão da Biblioteca');
+    expect(html).toContain("Revisão necessária");
+    expect(html).toContain('data-pack-id="hope" >Revisar atualização');
+  });
 });

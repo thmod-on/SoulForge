@@ -2,7 +2,8 @@ import type { Definition, PackManifest } from "../../domain/types";
 import type { SettingsViewState } from "../../app/types";
 import { hasPackUsageImpact, type PackUsageImpact } from "../packs/packUsage";
 import type { SyncViewModel } from "../../sync/syncCoordinator";
-import { getLibraryUpdates, getMissingLibraryEntries } from "../packs/privateLibrary";
+import { canAdoptLibraryPack } from "../packs/privateLibrary";
+import { comparePackVersions } from "../packs/packVersion";
 
 type RenderSettingsOptions = {
   appVersion: string;
@@ -27,30 +28,45 @@ export function renderSettings(options: RenderSettingsOptions): string {
 }
 
 function renderPrivateLibrary(state: SettingsViewState, sync: SyncViewModel, escapeHtml: (value: string) => string): string {
-  if (!sync.session.authenticated) return '<section class="private-library"><div><h3>Biblioteca privada</h3><p>Entre com uma conta autorizada para instalar o conteúdo disponibilizado para o grupo.</p></div></section>';
   const library = state.privateLibrary;
-  if (library.loading) return '<section class="private-library"><div><h3>Biblioteca privada</h3><p>Consultando conteúdo disponível…</p></div></section>';
-  if (library.error) return `<section class="private-library"><div><h3>Biblioteca privada</h3><p class="form-error">${escapeHtml(library.error)}</p></div><button class="sf-action sf-action--secondary" type="button" data-action="refresh-private-library">Tentar novamente</button></section>`;
-  if (!library.catalog) return '<section class="private-library"><div><h3>Biblioteca privada</h3><p>Entre novamente para consultar o conteúdo autorizado.</p></div></section>';
-  const missing = getMissingLibraryEntries(library.catalog, state.installedPacks);
-  const updates = getLibraryUpdates(library.catalog, state.installedPacks);
-  const local = state.installedPacks.filter((pack) => pack.installationSource !== "library").length;
-  const managed = state.installedPacks.filter((pack) => pack.installationSource === "library").length;
-  const updateCards = updates.map((entry) => `<article class="private-library-update"><div><strong>${escapeHtml(entry.name)}</strong><span>v${escapeHtml(entry.version)} · ${escapeHtml(entry.changes)}</span><small>${entry.definitionCount} Definitions serão conferidas antes da instalação.</small></div><button class="sf-action sf-action--primary" type="button" data-action="update-private-library-pack" data-pack-id="${escapeHtml(entry.id)}">Atualizar</button></article>`).join("");
-  const installAction = missing.length
-    ? `<button class="sf-action sf-action--primary" type="button" data-action="install-private-library">${state.installedPacks.length ? "Completar biblioteca" : "Instalar biblioteca"}</button>`
-    : managed < library.catalog.packs.length
-      ? '<button class="sf-action sf-action--primary" type="button" data-action="reinstall-private-library">Usar versão da biblioteca</button>'
-      : '<span class="private-library-ready">Biblioteca instalada</span>';
-  const pending = library.pendingUpdate;
-  const pendingUpdate = pending ? `<section class="pack-update-impact"><h3>Confirmar atualização</h3><p><strong>${escapeHtml(pending.entry.name)}</strong> será atualizado para v${escapeHtml(pending.entry.version)}.</p>${renderUpdateImpact(pending.impact, escapeHtml)}<div class="settings-actions"><button class="sf-action sf-action--secondary" type="button" data-action="cancel-private-library-update">Cancelar</button><button class="sf-action ${hasPackUsageImpact(pending.impact) ? "sf-action--danger danger-action" : "sf-action--primary primary-action"}" type="button" data-action="confirm-private-library-update">${hasPackUsageImpact(pending.impact) ? "Atualizar mesmo assim" : "Confirmar atualização"}</button></div></section>` : "";
-  return `<section class="private-library"><div><h3>Biblioteca privada</h3><p>${library.catalog.packs.length} Packs autorizados${local ? ` · ${local} local${local === 1 ? "" : "is"} preservado${local === 1 ? "" : "s"}` : ""}.</p></div><div class="private-library-actions">${installAction}<button class="sf-action sf-action--secondary" type="button" data-action="refresh-private-library">Verificar atualizações</button></div>${pendingUpdate}${updates.length && !pending ? `<div class="private-library-updates"><strong>${updates.length} ${updates.length === 1 ? "atualização disponível" : "atualizações disponíveis"}</strong>${updateCards}</div>` : ""}</section>`;
+  const authenticated = sync.session.authenticated;
+  const installed = new Map(state.installedPacks.map((pack) => [pack.id, pack]));
+  const available = authenticated ? library.catalog?.packs ?? [] : [];
+  const missing = available.filter((entry) => !installed.has(entry.id));
+  const status = library.status === "sign-in" || sync.status === "session-expired" ? "Entre novamente para acessar a Biblioteca." :
+    library.status === "offline" || sync.status === "offline" ? "Sem conexão. Os Packs instalados continuam disponíveis." :
+    !authenticated ? "Entre com uma conta autorizada para acessar a Biblioteca." :
+    library.loading ? "Verificando a Biblioteca…" :
+    library.error ?? (library.deferred ? "Atualização aguardando o fim da edição." : library.catalog ? "Consulta concluída." : "Biblioteca ainda não consultada.");
+  const disabled = library.loading || library.status === "sign-in" ? "disabled" : "";
+  const buttons = authenticated ? `<div class="private-library-actions"><button class="sf-action sf-action--secondary" type="button" data-library-action="refresh" ${disabled}>Verificar agora</button>${missing.length && !state.installedPacks.length ? `<button class="sf-action sf-action--primary" type="button" data-library-action="install" ${disabled}>Instalar biblioteca</button>` : ""}</div>` : "";
+  const rows = available.map((entry) => {
+    const local = installed.get(entry.id);
+    const order = local ? comparePackVersions(entry.version, local.version) : undefined;
+    const review = library.reviewIds?.includes(entry.id);
+    const managed = local?.installationSource === "library";
+    const label = !local ? "Disponível para instalar" : !managed ? "Pack local" :
+      order === 0 && local.libraryChecksum === entry.checksum ? "Atualizado" :
+      order === -1 ? "Instalada é mais recente" :
+      order === 1 && !review ? "Atualização disponível" : "Revisão necessária";
+    const action = !local ? "Instalar" : canAdoptLibraryPack(entry, local) ? "Usar versão da Biblioteca" : managed && order === 1 && review ? "Revisar atualização" : "";
+    return `<article class="private-library-update"><div><strong>${escapeHtml(entry.name)}</strong><span>${label} · ${local ? `Instalada v${escapeHtml(local.version)} · ` : ""}Disponível v${escapeHtml(entry.version)}</span>${order === 1 ? `<small>${escapeHtml(entry.changes)}</small>` : ""}</div>${action ? `<button class="sf-action sf-action--secondary" type="button" data-library-action="${local ? "review" : "install"}" data-pack-id="${escapeHtml(entry.id)}" ${disabled}>${action}</button>` : ""}</article>`;
+  }).join("");
+  const pending = authenticated ? library.pendingUpdate : undefined;
+  const pendingUpdate = pending ? `<section class="pack-update-impact"><h3>${pending.previous?.installationSource === "library" ? "Confirmar atualização" : "Usar versão da Biblioteca"}</h3><p><strong>${escapeHtml(pending.entry.name)}</strong> · instalada v${escapeHtml(pending.previous?.version ?? "")} · disponível v${escapeHtml(pending.entry.version)}.</p>${renderUpdateImpact(pending.impact, escapeHtml)}<div class="settings-actions"><button class="sf-action sf-action--secondary" type="button" data-library-action="cancel" ${disabled}>Cancelar</button><button class="sf-action ${hasPackUsageImpact(pending.impact) ? "sf-action--danger danger-action" : "sf-action--primary primary-action"}" type="button" data-library-action="confirm" ${disabled}>${hasPackUsageImpact(pending.impact) ? "Atualizar mesmo assim" : "Confirmar"}</button></div></section>` : "";
+  const updated = authenticated && library.recentUpdates?.length ? `<p>Atualizados neste dispositivo: ${library.recentUpdates.map(({ name, version }) => escapeHtml(`${name} v${version}`)).join(", ")}.</p>` : "";
+  const lastChecked = library.lastCheckedAt ? `<p>Última verificação bem-sucedida: ${escapeHtml(new Date(library.lastCheckedAt).toLocaleString("pt-BR"))}</p>` : "";
+  return `<section class="private-library"><div><h3>Biblioteca privada</h3><div role="status"><p>${escapeHtml(status)}</p>${updated}</div>${lastChecked}</div>${buttons}${pendingUpdate}${rows ? `<div class="private-library-updates">${rows}</div>` : ""}</section>`;
 }
 
 function renderUpdateImpact(impact: PackUsageImpact, escapeHtml: (value: string) => string): string {
-  if (!hasPackUsageImpact(impact)) return `<p class="settings-panel-copy">${impact.changedDefinitionIds.length ? `${impact.changedDefinitionIds.length} Definition${impact.changedDefinitionIds.length === 1 ? " será alterada" : "s serão alteradas"}; nenhuma referência de ficha será perdida.` : "Nenhuma referência de ficha será removida."}</p>`;
-  const characters = [...new Map(impact.references.map((reference) => [reference.characterId, reference.characterName])).values()];
-  return `<div class="pack-usage-impact"><strong>${characters.length} ${characters.length === 1 ? "ficha afetada" : "fichas afetadas"}</strong><p>As fichas não serão alteradas; suas referências voltam a funcionar quando o conteúdo for reinstalado.</p><ul>${characters.map((name) => `<li>${escapeHtml(name)}</li>`).join("")}</ul></div>`;
+  if (!hasPackUsageImpact(impact)) return `<p class="settings-panel-copy">${impact.changedDefinitionIds.length ? `${impact.changedDefinitionIds.length} Definition${impact.changedDefinitionIds.length === 1 ? " será alterada." : "s serão alteradas."} ` : ""}As referências das fichas serão preservadas.</p>`;
+  const characters = new Map(impact.references.map(({ characterId, characterName }) => [characterId, characterName]));
+  const rows = [...characters].map(([id, name]) => {
+    const definitions = new Set(impact.references.filter(({ characterId }) => characterId === id).map(({ definitionName }) => definitionName));
+    return `<li><strong>${escapeHtml(name)}</strong> · ${escapeHtml([...definitions].join(", "))}</li>`;
+  }).join("");
+  return `<div class="pack-usage-impact"><strong>${characters.size} ${characters.size === 1 ? "ficha afetada" : "fichas afetadas"}</strong><p>As fichas mantêm seus dados salvos. As referências abaixo podem ficar indisponíveis com esta versão.</p><ul>${rows}</ul></div>`;
 }
 
 function renderCloudSettings(sync: SyncViewModel, escapeHtml: (value: string) => string): string {

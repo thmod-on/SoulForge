@@ -44,7 +44,9 @@ describe("local-first sync lifecycle", () => {
   it("keeps offline edits queued and resumes them on the online event", async () => {
     const harness = createHarness(false, authenticatedSession());
     const coordinator = await loadCoordinator();
-    await coordinator.initializeSyncCoordinator(createDependencies());
+    const dependencies = createDependencies();
+    dependencies.afterSessionRevalidated = vi.fn(async () => undefined);
+    await coordinator.initializeSyncCoordinator(dependencies);
     harness.timers.length = 0;
 
     await coordinator.markForSync("character", "hero", { id: "hero" });
@@ -54,6 +56,7 @@ describe("local-first sync lifecycle", () => {
 
     harness.setOnline(true);
     harness.fire("online");
+    await vi.waitFor(() => expect(dependencies.afterSessionRevalidated).toHaveBeenCalledWith("online"));
     expect(harness.timers.at(-1)?.delay).toBe(0);
     harness.runLastTimer();
     await coordinator.runSync();
@@ -339,6 +342,24 @@ describe("media, logout and account removal", () => {
 
     expect(await listQueuedSyncChanges()).toHaveLength(1);
     expect(coordinator.getSyncViewModel().pendingChanges).toBe(1);
+  });
+
+  it("resumes Library checks after opening offline with a known account", async () => {
+    const harness = createHarness(false, authenticatedSession());
+    localStorage.setItem("soulforge.sync.user", "account-a");
+    harness.cloud.getSession.mockRejectedValueOnce(new Error("offline"));
+    const coordinator = await loadCoordinator();
+    const dependencies = createDependencies();
+    dependencies.afterSessionRevalidated = vi.fn(async () => undefined);
+    await coordinator.initializeSyncCoordinator(dependencies);
+    expect(coordinator.getSyncViewModel().status).toBe("offline");
+
+    harness.setOnline(true);
+    harness.fire("online");
+    await vi.waitFor(() => expect(dependencies.afterSessionRevalidated).toHaveBeenCalledWith("online"));
+    expect(coordinator.getSyncViewModel()).toMatchObject({ session: { authenticated: true }, syncEnabled: true });
+    harness.fireVisibility();
+    await vi.waitFor(() => expect(dependencies.afterSessionRevalidated).toHaveBeenCalledWith("foreground"));
   });
 
   it("clears sync tracking but preserves local records when cloud data is deleted", async () => {

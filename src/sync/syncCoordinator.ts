@@ -46,6 +46,7 @@ export type SyncCoordinatorDependencies = {
   afterRemoteChange(): Promise<void>;
   /** Executado quando uma sessão autorizada fica disponível no boot ou após login. */
   afterAuthenticated?(): Promise<void>;
+  afterSessionRevalidated?(trigger: "foreground" | "online"): Promise<void>;
   stateChanged(): void;
 };
 
@@ -87,10 +88,10 @@ export function getSyncViewModel(): SyncViewModel {
 
 export async function initializeSyncCoordinator(nextDependencies: SyncCoordinatorDependencies): Promise<void> {
   dependencies = nextDependencies;
-  window.addEventListener("online", () => { if (view.session.authenticated) scheduleSync(0); });
+  window.addEventListener("online", () => { void revalidateCloudSession("online"); });
   window.addEventListener("offline", () => updateView({ status: "offline", message: "Alterações continuam salvas neste dispositivo." }));
   window.addEventListener(cloudSessionInvalidEvent, () => { void expireCloudSession(); });
-  if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") void revalidateCloudSession(); });
+  if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") void revalidateCloudSession("foreground"); });
   try {
     const [config, session] = await Promise.all([getCloudConfig(), getCloudSession()]);
     if (session.user) await prepareAccountTracking(session.user.id);
@@ -400,17 +401,23 @@ function scheduleSync(delay: number): void {
   syncTimer = window.setTimeout(() => { syncTimer = undefined; void runSync(); }, delay);
 }
 
-async function revalidateCloudSession(): Promise<void> {
-  if (!view.session.authenticated || !navigator.onLine) return;
+async function revalidateCloudSession(trigger: "foreground" | "online"): Promise<void> {
+  const previous = view.session;
+  const recoveringOfflineSession = !previous.authenticated && (view.status === "offline" || view.status === "error") &&
+    Boolean(localStorage.getItem(syncUserKey)) && localStorage.getItem(intentionalSignOutKey) !== "true";
+  if (!navigator.onLine || (!previous.authenticated && !recoveringOfflineSession)) return;
   try {
-    const session = await getCloudSession();
+    const [session, config] = await Promise.all([getCloudSession(), recoveringOfflineSession && !view.syncEnabled ? getCloudConfig() : undefined]);
+    if (view.session !== previous) return;
     if (!session.authenticated || !session.user) {
       await expireCloudSession();
       return;
     }
     await prepareAccountTracking(session.user.id);
-    updateView({ session });
+    if (view.session !== previous) return;
+    updateView({ ...config, session });
     scheduleSync(0);
+    void dependencies?.afterSessionRevalidated?.(trigger);
   } catch (error) {
     if (isCloudAuthenticationError(error)) await expireCloudSession();
     else updateView({ status: navigator.onLine ? "error" : "offline", message: errorMessage(error) });

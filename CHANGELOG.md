@@ -4,6 +4,26 @@ Todas as mudanças relevantes do SoulForge serão registradas neste arquivo.
 
 O formato segue, de maneira simplificada, a convenção de *Keep a Changelog* e as versões seguem o Versionamento Semântico.
 
+## [0.47.0]
+
+### Adicionado
+
+- A Biblioteca privada verifica atualizações ao entrar, retomar a PWA ou
+  recuperar a conexão. Packs gerenciados recebem atualizações seguras
+  automaticamente, e mudanças que removem referências em uso pedem revisão.
+  Packs importados por arquivo podem ser adotados individualmente.
+- Em **Compendium → Itens**, a busca combina origem, atributo de teste,
+  alcance e tipo de dano com categoria e nível. Limpar os filtros preserva
+  o texto digitado.
+- O Pack privado **Hope & Fear – Comunidades** oferece seis comunidades e
+  suas Features para consulta e uso manual na mesa.
+
+### Corrigido
+
+- O Pack privado **Hope & Fear – Itens `1.2.1-local`** corrige os atributos
+  de teste de 100 armas, incluindo os quatro níveis do Rifle Arcano, que
+  usam Agilidade.
+
 ## [0.46.0]
 
 ### Adicionado

@@ -1,8 +1,8 @@
 import type { Definition, GrantedWeaponProfile, FeatureDefinition, MartialStance, PackBundle, PackManifest } from "../../domain/types";
-import { normalizeDefinitionRestTimings } from "../../domain/restTimingMigration";
+import { normalizeDefinitionRestTimings } from "../../domain/restTimingMigration.ts";
 
 /** Valida a estrutura mínima de um pack antes de qualquer escrita no IndexedDB. */
-export function validatePackBundle(value: unknown): PackBundle {
+export function validatePackBundle(value: unknown, options: { strictItemProfiles?: boolean } = {}): PackBundle {
   if (!value || typeof value !== "object") throw new Error("O arquivo não contém um Pack válido.");
   const bundle = value as Partial<PackBundle>;
   const manifest = bundle.manifest;
@@ -33,6 +33,25 @@ export function validatePackBundle(value: unknown): PackBundle {
   }
   for (const item of definitions.filter((definition) => definition.type === "item")) {
     if (!isItemDerivedDefenseModifierListValid(item.derivedDefenseModifiers)) throw new Error(`O item “${item.name}” possui modificadores derivados de defesa inválidos.`);
+    if (options.strictItemProfiles) {
+      const weapon = item.weaponProfile;
+      const armor = item.armorProfile;
+      if (item.category === "arma" || weapon !== undefined) {
+        if (!weapon || item.category !== "arma" || !["primaria", "secundaria"].includes(weapon.category) ||
+          !["dex", "for", "cha", "wil", "con", "int", "conjuracao"].includes(weapon.attackTrait) ||
+          !["corpo-a-corpo", "muito-proximo", "proximo", "longe", "muito-longe"].includes(weapon.range) ||
+          !["fisico", "magico", "fisico-ou-magico"].includes(weapon.damageType) ||
+          typeof weapon.damage !== "string" || !weapon.damage.trim() || ![1, 2].includes(weapon.burden)) {
+          throw new Error(`O item “${item.name}” possui perfil de arma inválido.`);
+        }
+      }
+      if (item.category === "armadura" || armor !== undefined) {
+        if (!armor || item.category !== "armadura" || ![armor.armor, armor.minorThreshold, armor.majorThreshold].every(Number.isFinite) ||
+          armor.armor < 0 || armor.minorThreshold < 0 || armor.majorThreshold < armor.minorThreshold) {
+          throw new Error(`O item “${item.name}” possui perfil de armadura inválido.`);
+        }
+      }
+    }
   }
 
   function isGameMarkerListValid(value: unknown): boolean {

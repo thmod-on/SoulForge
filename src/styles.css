@@ -8539,6 +8539,37 @@ body:has(.modal-backdrop) {
   text-transform: uppercase;
 }
 
+.compendium-item-additional-filters {
+  display: grid;
+  min-inline-size: 0;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0.65rem 0.75rem 0.75rem;
+  border: 1px solid rgba(244, 234, 219, 0.12);
+  border-radius: 0.5rem;
+}
+
+.compendium-item-additional-filters legend {
+  padding-inline: 0.3rem;
+  color: var(--color-muted);
+  font-size: 0.78rem;
+}
+
+.compendium-item-filter-selects {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 0.65rem;
+}
+
+.compendium-item-filter-selects .form-field,
+.compendium-item-filter-selects select {
+  min-width: 0;
+}
+
+.compendium-item-additional-filters > button {
+  justify-self: start;
+}
+
 .compendium-results-heading {
   display: flex;
   align-items: baseline;

@@ -2,7 +2,7 @@
 
 SoulForge é uma PWA *offline-first* para acompanhar personagens de Daggerheart sem depender de servidor durante a mesa.
 
-Versão atual: `0.46.0`.
+Versão atual: `0.47.0`.
 
 ## Recursos principais
 
@@ -24,8 +24,11 @@ Versão atual: `0.46.0`.
   ancestralidades, comunidades, transformações e condições, com atualização
   incremental das buscas para preservar foco, cursor e teclado virtual em
   telas de toque;
+- filtros de itens por origem, atributo de teste, alcance e tipo de dano,
+  combináveis com a busca por texto, categoria e nível;
 - comunidades mecânicas persistidas por ID, com compatibilidade para fichas
-  legadas e indicação explícita quando o Pack de origem não está instalado;
+  legadas e indicação explícita quando o Pack de origem está indisponível.
+  Os Packs privados de Core e Hope & Fear oferecem 15 opções juntas;
 - conteúdo extensível por Packs locais, preservando a origem das Definitions e
   permitindo conteúdo customizado sem alterar o catálogo público; as 210 cartas
   Core e Hope & Fear foram revisadas com resumo para listagens e efeito integral
@@ -44,11 +47,11 @@ Versão atual: `0.46.0`.
 - Configurações focadas em utilitários reais: sincronização, Packs, backup e
   compartilhamento de conteúdo; a exportação individual fica no menu da ficha
   correspondente no seletor de personagens; contas autorizadas também recebem
-  uma biblioteca privada de Packs, instalada em dispositivo novo — inclusive
-  quando o login ocorre depois da abertura — e atualizada somente mediante
-  confirmação; contas administradoras configuradas no Worker podem autorizar ou
-  revogar o acesso privado de participantes; remoções e atualizações de Packs usados
-  apresentam o impacto nas fichas, mas preservam suas referências;
+  uma Biblioteca privada de Packs, instalada no primeiro login em um
+  dispositivo novo. Os Packs gerenciados recebem atualizações compatíveis
+  automaticamente. A adoção de Packs de arquivo e mudanças que removem
+  referências em uso pedem confirmação. Contas administradoras configuradas
+  no Worker podem autorizar ou revogar o acesso privado de participantes;
 - login Google opcional para sincronizar fichas, criações locais e imagens sem
   tornar a mesa dependente da conexão; sessões próximas do vencimento são
   renovadas durante o uso e, quando expiram, o SoulForge preserva a fila local,

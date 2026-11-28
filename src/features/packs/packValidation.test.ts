@@ -14,6 +14,16 @@ const feature = {
 };
 
 describe("validação de Packs", () => {
+  it("exige perfis canônicos dos bundles oficiais e preserva a leitura de versões legadas", () => {
+    const item = { id: "item.test.weapon", type: "item", packId: manifest.id, name: "Arma de teste", summary: "Teste", category: "arma", weight: 0 };
+    const profile = { category: "primaria", range: "muito-longe", damage: "d10+3", damageType: "magico", burden: 2 };
+    const bundle = (attackTrait: string) => ({ format: "soulforge-pack-v1", manifest, definitions: [{ ...item, weaponProfile: { ...profile, attackTrait } }] });
+    expect(validatePackBundle(bundle("dex"), { strictItemProfiles: true }).definitions).toHaveLength(1);
+    expect(() => validatePackBundle(bundle("agi"), { strictItemProfiles: true })).toThrow("perfil de arma inválido");
+    expect(validatePackBundle(bundle("agi")).definitions).toHaveLength(1);
+    expect(() => validatePackBundle({ ...bundle("dex"), definitions: [item] }, { strictItemProfiles: true })).toThrow("perfil de arma inválido");
+  });
+
   it("aceita catálogo de posturas da Fundação e rejeita IDs repetidos e Tier fora do intervalo", () => {
     const stances = [
       { id: "one", name: "Primeira", tier: 1, description: "Descrição." },

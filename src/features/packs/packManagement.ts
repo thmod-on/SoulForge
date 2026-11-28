@@ -12,6 +12,7 @@ export type PackManagementDependencies = {
   getCharacters(): Character[];
   refreshCatalog(): Promise<void>;
   afterImport?(): Promise<void>;
+  afterRemove?(): void;
   escapeHtml(value: string): string;
   render(): void;
   removeAllPacks?(): Promise<void>;
@@ -125,6 +126,7 @@ export async function confirmPackImport(deps: PackManagementDependencies): Promi
 export async function confirmRemoveInstalledPack(deps: PackManagementDependencies): Promise<boolean> {
   if (!deps.state.deletingInstalledPackId) return false;
   await removeLocalPack(deps.state.deletingInstalledPackId);
+  deps.afterRemove?.();
   deps.state.deletingInstalledPackId = undefined;
   deps.state.deletingInstalledPackImpact = undefined;
   deps.state.deletingInstalledPackError = undefined;

@@ -119,7 +119,8 @@ silenciosamente quando faltam até sete dias para expirar. A renovação nunca
 ultrapassa 90 dias desde o login interativo; depois desse limite, a pessoa deve
 comprovar novamente sua identidade com Google.
 
-O aplicativo revalida a sessão quando a PWA volta ao primeiro plano. Uma
+O aplicativo revalida a sessão quando a PWA volta ao primeiro plano ou
+recupera a conexão. Uma
 resposta `401` interrompe os retries automáticos, mantém a fila no IndexedDB e
 entra no estado **Sessão expirada**. O aviso global informa quantas alterações
 aguardam envio, oferece novo login sem fechar a PWA e permite continuar
@@ -131,8 +132,9 @@ permanece isolada na ação **Excluir dados da nuvem**, com confirmação própr
 Nenhuma migração é necessária para a sessão deslizante; `created_at` define o
 limite absoluto e `expires_at` registra a janela de inatividade.
 
-Os bundles não são sincronizados entre contas nem expostos por R2 público. A
-publicação local usa `pnpm run packs:publish`; ela não integra o deploy da PWA.
+Os bundles ficam no R2 privado. A PWA consulta a Biblioteca com a sessão
+autorizada, e a instalação permanece por dispositivo. O comando
+[`versione`](RELEASES.md) publica os Packs selecionados após o deploy do app.
 
 ## Desenvolvimento e publicação
 

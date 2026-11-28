@@ -1,6 +1,6 @@
 import type { Catalog } from "../../domain/catalog";
 import { renderItemCardBody } from "../inventory/renderItemCard";
-import type { Character, ItemDefinition, ItemDerivedDefenseModifier } from "../../domain/types";
+import type { Character, ItemDefinition, ItemDerivedDefenseModifier, WeaponProfile } from "../../domain/types";
 import type { ItemPersonalOverride } from "../../storage/compendiumRepository";
 import { readLocalImage } from "../../app/media";
 import type { InventoryFilter } from "../../app/types";
@@ -8,10 +8,21 @@ import { getItemTierFilterOptions, matchesItemTierFilter } from "../items/itemTi
 import { createItemPersonalOverride, getStaleItemOverrideFields, rebaseItemPersonalOverride } from "../items/itemPersonalOverrides";
 import { describeDerivedDefenseModifier, sumDerivedDefense } from "../items/derivedDefense";
 
+const weaponFilterLabels = {
+  attackTrait: { dex: "Agilidade", for: "Força", cha: "Finesse", wil: "Instinto", con: "Presença", int: "Conhecimento", conjuracao: "Conjuração" },
+  range: { "corpo-a-corpo": "Corpo a corpo", "muito-proximo": "Muito próximo", proximo: "Próximo", longe: "Longe", "muito-longe": "Muito longe" },
+  damageType: { fisico: "Físico", magico: "Mágico", "fisico-ou-magico": "Físico ou mágico" }
+} satisfies { [Key in "attackTrait" | "range" | "damageType"]: Record<WeaponProfile[Key], string> };
+
+const weaponFilterFields = ["attackTrait", "range", "damageType"] as const;
+type WeaponFilterField = typeof weaponFilterFields[number];
+export const defaultAdditionalItemFilters = { packId: "todos", attackTrait: "todos", range: "todos", damageType: "todos" };
+
 export type ItemFeatureState = {
   compendiumItemSearch: string;
   compendiumItemFilter: InventoryFilter;
   compendiumItemTierFilter: string;
+  compendiumItemAdditionalFilters: typeof defaultAdditionalItemFilters;
   itemDefinitionModalOpen: boolean;
   editingCompendiumItemId?: string;
   duplicatingCompendiumItemId?: string;
@@ -24,6 +35,7 @@ export type ItemFeatureDependencies = {
   state: ItemFeatureState;
   catalog: Catalog;
   itemFilterLabels: Record<InventoryFilter, string>;
+  getPackDisplayName: (packId: string) => string;
   escapeHtml: (value: string) => string;
   renderEmptyInline: (message: string) => string;
   renderItemVisual: (item: ItemDefinition, variant: "tile" | "detail") => string;
@@ -61,9 +73,77 @@ export function handleCompendiumItemAction(target: HTMLElement, dependencies: It
 
 export function renderCompendiumItemsManager(dependencies: ItemFeatureDependencies): string {
   const { state, itemFilterLabels, escapeHtml, renderEmptyInline } = dependencies;
+
+  const additionalFilters = state.compendiumItemAdditionalFilters;
+  const packs = new Set(dependencies.catalog.items.map(({ packId }) => packId));
+  if (additionalFilters.packId !== "todos" && !packs.has(additionalFilters.packId)) additionalFilters.packId = "todos";
   const items = getFilteredItems(dependencies);
   const tierOptions = getItemTierFilterOptions(dependencies.catalog.items);
-    return `<main class="content compendium-content"><div class="screen-title compendium-index-heading"><div><div class="compendium-index-title-row"><h1>Itens</h1><span class="compendium-index-count">${dependencies.catalog.items.length} ${dependencies.catalog.items.length === 1 ? "item" : "itens"}</span></div><p>Crie e organize os itens que poderao ser usados nos inventarios.</p></div><div class="compendium-index-heading-actions"><button class="sf-action sf-action--primary primary-action" type="button" data-action="new-compendium-item">Novo item</button><button class="sf-action sf-action--secondary secondary-action screen-title-action" type="button" data-action="back-compendium-index">Voltar ao indice</button></div></div><section class="compendium-book-index compendium-item-index"><label class="sf-search-field search-box compendium-index-search"><span>BUSCA</span><input type="search" placeholder="Procurar item..." aria-label="Procurar item" data-compendium-item-search value="${escapeHtml(state.compendiumItemSearch)}" /></label><div class="compendium-dynamic" data-compendium-dynamic><div class="compendium-filter-block"><span>Categoria</span><div class="filter-row compendium-filter-row">${(Object.keys(itemFilterLabels) as InventoryFilter[]).map((category) => `<button class="chip sf-filter-option ${state.compendiumItemFilter === category ? "is-active" : ""}" type="button" data-compendium-item-filter="${category}">${itemFilterLabels[category]}</button>`).join("")}</div><span>Nível</span><div class="filter-row compendium-filter-row">${tierOptions.map((option) => `<button class="chip sf-filter-option ${state.compendiumItemTierFilter === option.value ? "is-active" : ""}" type="button" data-compendium-item-tier-filter="${option.value}">${option.label}</button>`).join("")}</div></div><div class="compendium-results-heading"><strong>${items.length}</strong><span>${items.length === 1 ? "item encontrado" : "itens encontrados"}</span></div>${items.length ? `<div class="item-grid compendium-item-results">${items.map((item) => renderItemResult(item, dependencies)).join("")}</div>` : renderEmptyInline("Nenhum item encontrado com os filtros atuais.")}</div></section></main>`;
+  const categories = Object.entries(itemFilterLabels).map(([value, label]) => renderItemFilterButton("category", value, label, state.compendiumItemFilter));
+  const tiers = tierOptions.map(({ value, label }) => renderItemFilterButton("tier", value, label, state.compendiumItemTierFilter));
+  const packOptions = [...packs].map((packId): [string, string] => [packId, packId === "local" ? "Customizado" : dependencies.getPackDisplayName(packId)]);
+  packOptions.sort((left, right) => left[1].localeCompare(right[1], "pt-BR"));
+  const select = (field: keyof typeof additionalFilters, label: string, options: [string, string][]) => {
+    const choices = [["todos", "Todos"], ...options].map(([value, name]) =>
+      `<option value="${escapeHtml(value)}"${additionalFilters[field] === value ? " selected" : ""}>${escapeHtml(name)}</option>`).join("");
+    return `<label class="form-field"><span>${label}</span><select data-compendium-item-select="${field}">${choices}</select></label>`;
+  };
+  const combatOptions = (field: WeaponFilterField): [string, string][] => [
+    ...Object.entries(weaponFilterLabels[field]), ["sem-informacao", "Sem informação"]
+  ];
+  return `<main class="content compendium-content">
+    <div class="screen-title compendium-index-heading"><div><div class="compendium-index-title-row"><h1>Itens</h1><span class="compendium-index-count">${dependencies.catalog.items.length} ${dependencies.catalog.items.length === 1 ? "item" : "itens"}</span></div><p>Crie e organize os itens que poderao ser usados nos inventarios.</p></div><div class="compendium-index-heading-actions"><button class="sf-action sf-action--primary primary-action" type="button" data-action="new-compendium-item">Novo item</button><button class="sf-action sf-action--secondary secondary-action screen-title-action" type="button" data-action="back-compendium-index">Voltar ao indice</button></div></div>
+    <section class="compendium-book-index compendium-item-index">
+      <label class="sf-search-field search-box compendium-index-search"><span>BUSCA</span><input type="search" placeholder="Procurar item..." aria-label="Procurar item" data-compendium-item-search value="${escapeHtml(state.compendiumItemSearch)}" /></label>
+      <div class="compendium-filter-block"><span>Categoria</span><div class="filter-row compendium-filter-row">${categories.join("")}</div><span>Nível</span><div class="filter-row compendium-filter-row">${tiers.join("")}</div></div>
+      <fieldset class="compendium-item-additional-filters"><legend>Filtros adicionais</legend><div class="compendium-item-filter-selects">
+        ${select("packId", "Origem", packOptions)}
+        ${select("attackTrait", "Atributo de teste", combatOptions("attackTrait"))}
+        ${select("range", "Alcance", combatOptions("range"))}
+        ${select("damageType", "Tipo de dano", combatOptions("damageType"))}
+      </div><button class="sf-action sf-action--secondary sf-action--compact" type="button" data-action="clear-compendium-item-filters">Limpar filtros</button></fieldset>
+      <div class="compendium-dynamic" data-compendium-dynamic>
+        <div class="compendium-results-heading" role="status"><strong>${items.length}</strong><span>${items.length === 1 ? "item encontrado" : "itens encontrados"}</span></div>
+        ${items.length ? `<div class="item-grid compendium-item-results">${items.map((item) => renderItemResult(item, dependencies)).join("")}</div>` : renderEmptyInline("Nenhum item encontrado com os filtros atuais.")}
+      </div>
+    </section>
+  </main>`;
+}
+
+function renderItemFilterButton(field: "category" | "tier", value: string, label: string, selected: string): string {
+  const active = value === selected;
+  const attribute = field === "category" ? "data-compendium-item-filter" : "data-compendium-item-tier-filter";
+  return `<button class="chip sf-filter-option${active ? " is-active" : ""}" type="button" ${attribute}="${value}" aria-pressed="${active}">${label}</button>`;
+}
+
+export function handleCompendiumItemFilterAction(target: HTMLElement, state: ItemFeatureState, refreshResults: () => void): boolean {
+  const button = target.closest<HTMLButtonElement>("button[data-compendium-item-filter], button[data-compendium-item-tier-filter], button[data-action='clear-compendium-item-filters']");
+  const index = button?.closest(".compendium-item-index");
+  if (!button || !index) return false;
+  const { compendiumItemFilter, compendiumItemTierFilter } = button.dataset;
+  if (compendiumItemFilter) state.compendiumItemFilter = compendiumItemFilter as InventoryFilter;
+  else if (compendiumItemTierFilter) state.compendiumItemTierFilter = compendiumItemTierFilter;
+  else {
+    state.compendiumItemFilter = "todos";
+    state.compendiumItemTierFilter = "todos";
+    state.compendiumItemAdditionalFilters = { ...defaultAdditionalItemFilters };
+    index.querySelectorAll<HTMLSelectElement>("[data-compendium-item-select]").forEach((select) => { select.value = "todos"; });
+  }
+  index.querySelectorAll<HTMLButtonElement>("[data-compendium-item-filter], [data-compendium-item-tier-filter]").forEach((filter) => {
+    const active = filter.dataset.compendiumItemFilter === state.compendiumItemFilter || filter.dataset.compendiumItemTierFilter === state.compendiumItemTierFilter;
+    filter.classList.toggle("is-active", active);
+    filter.setAttribute("aria-pressed", String(active));
+  });
+  refreshResults();
+  return true;
+}
+
+export function handleCompendiumItemFilterChange(target: HTMLSelectElement, state: ItemFeatureState, refreshResults: () => void): boolean {
+  const field = target.dataset.compendiumItemSelect;
+  if (!field || !Object.hasOwn(defaultAdditionalItemFilters, field)) return false;
+  state.compendiumItemAdditionalFilters[field as keyof typeof defaultAdditionalItemFilters] = target.value;
+  refreshResults();
+  return true;
 }
 
 export function renderCompendiumItemFormModal(dependencies: ItemFeatureDependencies): string {
@@ -183,8 +263,26 @@ export async function removeCompendiumItem(dependencies: ItemFeatureDependencies
 }
 
 function getFilteredItems(dependencies: ItemFeatureDependencies): ItemDefinition[] {
-  const { state, catalog, itemFilterLabels } = dependencies; const search = state.compendiumItemSearch.trim().toLowerCase();
-  return catalog.items.filter((item) => (state.compendiumItemFilter === "todos" || item.category === state.compendiumItemFilter) && matchesItemTierFilter(item, state.compendiumItemTierFilter) && (!search || [item.name, item.summary, itemFilterLabels[item.category], item.tier ?? "", item.weight, item.value ?? "", ...(item.traits ?? [])].join(" ").toLowerCase().includes(search)));
+  const { state, catalog, itemFilterLabels } = dependencies;
+  const filters = state.compendiumItemAdditionalFilters;
+  const search = state.compendiumItemSearch.trim().toLowerCase();
+  return catalog.items.filter((item) =>
+    (state.compendiumItemFilter === "todos" || item.category === state.compendiumItemFilter) &&
+    matchesItemTierFilter(item, state.compendiumItemTierFilter) &&
+    (filters.packId === "todos" || filters.packId === item.packId) &&
+    weaponFilterFields.every((field) => matchesWeaponFilter(item.weaponProfile, field, filters[field])) &&
+    (!search || [item.name, item.summary, itemFilterLabels[item.category], item.tier ?? "", item.weight, item.value ?? "", ...(item.traits ?? [])].join(" ").toLowerCase().includes(search))
+  );
+}
+
+function matchesWeaponFilter(profile: WeaponProfile | undefined, field: WeaponFilterField, selected: string): boolean {
+  if (selected === "todos") return true;
+  const value = profile?.[field];
+  if (selected === "sem-informacao") return !value || !Object.hasOwn(weaponFilterLabels[field], value);
+  if (field === "damageType" && value === "fisico-ou-magico") {
+    return selected === "fisico" || selected === "magico" || selected === value;
+  }
+  return value === selected;
 }
 
 function renderItemResult(item: ItemDefinition, dependencies: ItemFeatureDependencies): string {
@@ -212,9 +310,9 @@ export function renderDerivedCombatModifiers(item: ItemDefinition, escapeHtml: (
 export function renderWeaponProfile(item: ItemDefinition, escapeHtml: (value: string) => string): string {
   const profile = item.weaponProfile;
   if (!profile) return "";
-  const attackTrait = { dex: "Agilidade", for: "Força", cha: "Finesse", wil: "Instinto", con: "Presença", int: "Conhecimento", conjuracao: "Conjuração" }[profile.attackTrait];
-  const range = { "corpo-a-corpo": "Corpo a corpo", "muito-proximo": "Muito próximo", proximo: "Próximo", longe: "Longe", "muito-longe": "Muito longe" }[profile.range];
-  const damageType = { fisico: "Físico", magico: "Mágico", "fisico-ou-magico": "Físico ou mágico" }[profile.damageType];
+  const attackTrait = Object.hasOwn(weaponFilterLabels.attackTrait, profile.attackTrait) ? weaponFilterLabels.attackTrait[profile.attackTrait] : "Sem informação";
+  const range = Object.hasOwn(weaponFilterLabels.range, profile.range) ? weaponFilterLabels.range[profile.range] : "Sem informação";
+  const damageType = Object.hasOwn(weaponFilterLabels.damageType, profile.damageType) ? weaponFilterLabels.damageType[profile.damageType] : "Sem informação";
   const category = profile.category === "primaria" ? "Arma primária" : "Arma secundária";
   return `<section class="item-weapon-profile" aria-label="Perfil de combate"><div class="item-weapon-profile-heading"><span>Perfil de arma</span><small>${category}</small></div><div class="item-weapon-damage"><span>Dano</span><strong>${escapeHtml(profile.damage)}</strong><small>${damageType}</small></div><dl class="detail-list item-weapon-details"><div><dt>Teste</dt><dd>${attackTrait}</dd></div><div><dt>Alcance</dt><dd>${range}</dd></div><div><dt>Empunhadura</dt><dd>${profile.burden === 1 ? "Uma mão" : "Duas mãos"}</dd></div></dl></section>`;
 }

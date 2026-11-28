@@ -204,19 +204,26 @@ describe("private Pack library", () => {
   const catalog = {
     format: "soulforge-private-library-v1",
     publishedAt: "2026-10-25T12:00:00.000Z",
-    packs: [{ id: "pack.private.core", name: "Core privado", version: "1.0.0", checksum: "a".repeat(64), changes: "Versão inicial.", definitionCount: 1 }]
+    packs: [
+      { id: "pack.private.core", name: "Core privado", version: "2.0.0-local", checksum: "a".repeat(64), changes: "Revisão.", definitionCount: 1 },
+      { id: "pack.private.hope", name: "Hope privado", version: "2.0.1-local", checksum: "b".repeat(64), changes: "Revisão.", definitionCount: 1 }
+    ]
   } as const;
 
   it("requires an authorized session and never exposes the R2 object by URL", async () => {
     await env.PACK_LIBRARY.put("catalog.json", JSON.stringify(catalog));
-    await env.PACK_LIBRARY.put("packs/pack.private.core/1.0.0.soulforge-pack.json", "{\"format\":\"soulforge-pack-v1\"}");
     expect((await request("/api/library/catalog")).status).toBe(401);
     const { cookie } = await login(signingKey.privateKey);
     await expect((await request("/api/library/catalog", {}, cookie)).json()).resolves.toEqual(catalog);
-    const pack = await request("/api/library/packs/pack.private.core/1.0.0", {}, cookie);
-    expect(pack.status).toBe(200);
-    expect(pack.headers.get("Cache-Control")).toBe("private, no-store");
-    expect(pack.headers.get("Content-Type")).toContain("application/json");
+    for (const { id, version } of catalog.packs) {
+      await env.PACK_LIBRARY.put(`packs/${id}/${version}.soulforge-pack.json`, '{"format":"soulforge-pack-v1"}');
+      const path = `/api/library/packs/${id}/${version}`;
+      expect((await request(path)).status).toBe(401);
+      const pack = await request(path, {}, cookie);
+      expect(pack.status).toBe(200);
+      expect(pack.headers.get("Cache-Control")).toBe("private, no-store");
+      expect(pack.headers.get("Content-Type")).toContain("application/json");
+    }
   });
 
   it("rejects unpublished paths and malformed catalog data safely", async () => {
