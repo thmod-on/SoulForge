@@ -2,6 +2,7 @@ import type { Catalog } from "../../domain/catalog";
 import type { Character, ResourceTrack } from "../../domain/types";
 import { getActiveSheetModifiers } from "../player/sheetModifiers";
 import { getArmorResource } from "../inventory/combatModifiers";
+import { setArmorMarks } from "../inventory/armorTracking";
 
 export type RestKind = "short" | "long";
 export type RestMoveId = "tend-wounds" | "clear-stress" | "repair-armor" | "prepare" | "group-prepare" | "work-project";
@@ -33,7 +34,13 @@ export function applyRestMoves(character: Character, kind: RestKind, moves: Rest
       : getRestResource(resources, move.id);
     if (!resource) continue;
     const amount = move.id === "prepare" ? 1 : move.id === "group-prepare" ? 2 : kind === "long" ? resource.value : Math.max(0, Math.min(4, move.roll ?? 0)) + tier;
-    resources = resources.map((entry) => entry.id === resource.id ? { ...entry, value: Math.max(0, entry.value - amount) } : entry);
+    const value = Math.max(0, resource.value - amount);
+    if (move.id === "repair-armor" && resource === getArmorResource({ resources })) {
+      character = setArmorMarks({ ...character, resources }, value);
+      resources = character.resources;
+    } else {
+      resources = resources.map((entry) => entry.id === resource.id ? { ...entry, value } : entry);
+    }
   }
   return resources === character.resources ? character : { ...character, resources };
 }

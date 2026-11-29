@@ -76,6 +76,7 @@ import {
 } from "./features/inventory/renderInventory";
 import {
   addItemToContainer as addItemToContainerAction,
+  cancelArmorReplacement, handleArmorReplacementAction,
   createInventoryContainer as createInventoryContainerAction,
   deleteInventoryContainer as deleteInventoryContainerAction,
   deleteInventoryItem as deleteInventoryItemAction,
@@ -93,6 +94,7 @@ import {
   type InventoryDragDependencies
 } from "./features/inventory/bindInventoryDrag";
 import { getArmorResource } from "./features/inventory/combatModifiers";
+import { setArmorMarks } from "./features/inventory/armorTracking";
 import { getConditionalSheetModifierEffects, resolveCharacterSheet } from "./features/player/sheetModifiers";
 import { readInventoryMove, updateInventoryMovePreview } from "./features/inventory/inventoryMovement";
 import { handleCharacterScarAction, handleCharacterScarEscape, renderCharacterScarDialogs, type CharacterScarDependencies } from "./features/player/characterScars";
@@ -225,6 +227,7 @@ const state: {
   selectedItemId?: string;
   inventorySaving?: boolean;
   inventoryFeedback?: InventoryActionDependencies["state"]["inventoryFeedback"];
+  armorReplacement?: InventoryActionDependencies["state"]["armorReplacement"];
   selectedCardId: string;
   featureActivationError?: string;
   featureTokenActivation?: FeatureTokenActivationDialogState;
@@ -1263,7 +1266,9 @@ async function adjustResource(resourceId: string | undefined, delta: number): Pr
     };
   });
 
-  const updatedCharacter = { ...character, resources };
+  const adjusted = { ...character, resources };
+  const armor = getArmorResource(adjusted);
+  const updatedCharacter = armor?.id === resourceId ? setArmorMarks(character, armor.value) : adjusted;
   state.character = updatedCharacter;
   await saveCharacter(updatedCharacter);
   render({ preserveMainScroll: true });
@@ -1291,7 +1296,7 @@ function bindEvents(): void {
       if (state.page === "progression" && nextPage !== "progression") state.progressionCompletionLevel = undefined;
       if (!isEditorPage(state.page)) state.lastPlayerPage = state.page;
       state.page = nextPage;
-      state.selectedItemId = undefined;
+      state.selectedItemId = undefined; state.armorReplacement = undefined;
       state.deletingItemId = undefined;
       render();
       return;
@@ -1304,6 +1309,7 @@ function bindEvents(): void {
 
     resumeLibrary();
     if (consumeInventoryDragClickSuppression(event)) { event.preventDefault(); return; }
+    if ((state.armorReplacement && handleArmorReplacementAction(target, getInventoryActionDependencies())) || (modalBackdropPointerDown && target.matches("[data-armor-replacement-backdrop]") && cancelArmorReplacement(getInventoryActionDependencies()))) { modalBackdropPointerDown = false; return; }
     if (consumeRestLoadoutDragClickSuppression()) { event.preventDefault(); return; }
     if (state.restSaving && target.closest(".rest-modal, [data-modal-backdrop]")) return;
     if (handleCompendiumCardDelete(target, appRoot, getCardFeatureDependencies, refreshCompendiumResults, modalBackdropPointerDown)) { modalBackdropPointerDown = false; return; }
@@ -2359,6 +2365,7 @@ function bindEvents(): void {
   });
 
   document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && state.armorReplacement && cancelArmorReplacement(getInventoryActionDependencies())) return;
     if (handleSettingsKeydown(event) || appRoot.querySelector("[data-pack-review][open]")) return;
     if (handleCharacterAttributeAllocationEscape(event, state, appRoot, renderCharacterCreationInPlace)) return;
     if (handleCharacterConditionEscape(event, getCharacterConditionDependencies())) return;

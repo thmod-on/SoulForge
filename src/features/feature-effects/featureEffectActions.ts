@@ -2,6 +2,8 @@ import type { Catalog } from "../../domain/catalog";
 import type { Character, FeatureActivationDefinition } from "../../domain/types";
 import { getGameMarkerKey, synchronizeGameMarkers } from "../game-markers/gameMarkerSync";
 import { getFeatureActivationForCharacter } from "./featureEffects";
+import { getArmorResource, getEffectiveCombat } from "../inventory/combatModifiers";
+import { setArmorMarks } from "../inventory/armorTracking";
 
 export type FeatureEffectActionDependencies = {
   state: { character?: Character; featureActivationError?: string };
@@ -37,12 +39,17 @@ export async function activateFeatureEffect(featureId: string | undefined, deps:
     const resource = synchronizedCharacter.resources.find((entry) => entry.id === resourceId);
     if (!resource || resource.value + amount > resource.max) return showError("Não há espaços disponíveis neste recurso para ativar esta Feature.", deps);
   }
+  const armor = getArmorResource(synchronizedCharacter);
+  const armorCost = armor ? resourceCosts.get(armor.id) : undefined;
+  if (armorCost && getEffectiveCombat(synchronizedCharacter, (id) => deps.catalog.items.find((item) => item.id === id)).armorPending) {
+    return showError("Confira os itens em Equipados antes de marcar Armadura.", deps);
+  }
   for (const [markerKey, amount] of markerCosts) {
     const marker = synchronizedCharacter.gameMarkers?.find((entry) => entry.key === markerKey && entry.kind === "counter");
     if (!marker || marker.kind !== "counter" || marker.value < amount) return showError("Não há marcadores suficientes para ativar esta Feature.", deps);
   }
 
-  const updatedCharacter: Character = {
+  const paidCharacter: Character = {
     ...synchronizedCharacter,
     resources: synchronizedCharacter.resources.map((resource) => resourceCosts.has(resource.id) ? { ...resource, value: resource.value + (resourceCosts.get(resource.id) ?? 0) } : resource),
     gameMarkers: synchronizedCharacter.gameMarkers?.map((marker) => {
@@ -56,6 +63,7 @@ export async function activateFeatureEffect(featureId: string | undefined, deps:
       ...(activation.tokens ? { tokens: { label: activation.tokens.label, value: initialTokens ?? 0 } } : {})
     }]
   };
+  const updatedCharacter = armor && armorCost ? setArmorMarks(paidCharacter, armor.value + armorCost) : paidCharacter;
   deps.state.character = updatedCharacter;
   deps.state.featureActivationError = undefined;
   await deps.saveCharacter(updatedCharacter);

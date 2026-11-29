@@ -45,6 +45,7 @@ export function getCompartmentWeight(entries: InventoryItemEntry[], compartmentI
 }
 
 export function canCompartmentAcceptItem(compartment: InventoryCompartment, item: ItemDefinition): boolean {
+  if (compartment.id === "backpack" && item.category === "armadura") return false;
   return !compartment.accepts?.length || compartment.accepts.includes(item.category);
 }
 

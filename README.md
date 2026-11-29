@@ -2,7 +2,7 @@
 
 SoulForge é uma PWA *offline-first* para acompanhar personagens de Daggerheart sem depender de servidor durante a mesa.
 
-Versão atual `0.47.1`.
+Versão atual `0.48.0`.
 
 ## Recursos principais
 
@@ -40,7 +40,10 @@ Versão atual `0.47.1`.
   atributo, Conjuração, nível ou tier, e itens de Pack podem receber ajustes
   pessoais sincronizados dentro da mesma conta e separados da fonte do Pack.
   A Armadura efetiva define a capacidade base da trilha, com teto de 12 e
-  preservação das marcas que ainda cabem;
+  preservação das marcas que ainda cabem. Cada peça de armadura guarda suas
+  próprias marcas, que reaparecem quando ela volta a ficar ativa. Reservas
+  podem ficar em compartimentos separados, e **Reparar armadura** atua na
+  peça ativa. [Guia de mecânicas de itens](docs/ITEM_MECHANICS.md#armadura-e-espaços-marcados)
 - descansos curtos e longos com movimentos declarativos, incluindo bônus
   concedidos por Features como Transe Celestial; antes dos movimentos, o
   Loadout pode ser reorganizado gratuitamente entre Vault e as cinco cartas

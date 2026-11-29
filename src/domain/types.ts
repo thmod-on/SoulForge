@@ -529,6 +529,8 @@ export type InventoryEntry = {
   quantity: number;
   compartmentId?: string;
   equipped?: boolean;
+  /** Espaços marcados desta peça individual de armadura. */
+  armorSlotsMarked?: number;
 };
 
 export type InventoryCompartment = {
@@ -603,5 +605,7 @@ export type Character = {
     capacity: number;
     compartments: InventoryCompartment[];
     entries: InventoryEntry[];
+    /** Presença indica que a trilha legada já foi migrada. */
+    armorTracking?: { unarmoredSlotsMarked: number };
   };
 };

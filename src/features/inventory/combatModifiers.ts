@@ -9,16 +9,19 @@ export function getArmorResource(character: Pick<Character, "resources">) {
 }
 
 export function limitArmor(value: number): number {
-  return Math.min(12, Math.max(0, value));
+  return Math.floor(Math.min(12, Math.max(0, value)));
 }
 
 /** Calcula os valores exibidos na ficha sem alterar a defesa-base persistida. */
 export function getEffectiveCombat(character: Character, findItem: (id: string) => ItemDefinition | undefined, activeFeatureModifiers: Partial<Defense> = {}, catalog?: Pick<Catalog, "subclasses">): { defense: Defense; armorPending: boolean } {
   const equippedItems = character.inventory.entries
     .filter((entry) => entry.quantity > 0 && getEntryCompartmentId(entry) === "equipped")
-    .map((entry) => ({ item: findItem(entry.definitionId), quantity: entry.quantity }));
-  const armorPending = equippedItems.some(({ item }) => !item);
-  const hasArmor = equippedItems.some(({ item, quantity }) => (item?.combatModifiers?.armor ?? 0) * quantity > 0);
+    .map((entry) => ({ item: findItem(entry.definitionId), quantity: entry.quantity, tracked: entry.armorSlotsMarked !== undefined }));
+  const armorPieces = equippedItems.filter(({ item, tracked }) => tracked || item?.category === "armadura");
+  const unavailableItem = equippedItems.some(({ item }) => !item);
+  const armorPending = armorPieces.length > 1 || unavailableItem;
+  const contributingItems = armorPieces.length > 1 ? equippedItems.filter((entry) => !armorPieces.includes(entry)) : equippedItems;
+  const hasArmor = armorPieces.length === 1 || contributingItems.some(({ item, quantity }) => (item?.combatModifiers?.armor ?? 0) * quantity > 0);
   // Sem Armadura, os limiares básicos são nível e o dobro do nível. Com
   // Armadura, preservamos a base da ficha, o nível e os bônus equipados.
   const baseDefense: Defense = {
@@ -26,7 +29,7 @@ export function getEffectiveCombat(character: Character, findItem: (id: string) 
     minor: hasArmor ? character.defense.minor + character.identity.level : character.identity.level,
     major: hasArmor ? character.defense.major + character.identity.level : character.identity.level * 2
   };
-  const defenseWithItems = equippedItems
+  const defenseWithItems = contributingItems
     .reduce<Defense>((defense, { item, quantity }) => {
       const modifiers = item?.combatModifiers;
       const derived = sumDerivedDefense(item?.derivedDefenseModifiers, character, catalog).defense;
@@ -39,7 +42,7 @@ export function getEffectiveCombat(character: Character, findItem: (id: string) 
           }
         : defense;
     }, baseDefense);
-  const armorResource = armorPending ? getArmorResource(character) : undefined;
+  const armorResource = unavailableItem ? getArmorResource(character) : undefined;
   const armor = armorResource?.baseMax ?? armorResource?.max ?? limitArmor(defenseWithItems.armor + (activeFeatureModifiers.armor ?? 0));
   return { armorPending, defense: {
     evasion: defenseWithItems.evasion + (activeFeatureModifiers.evasion ?? 0),

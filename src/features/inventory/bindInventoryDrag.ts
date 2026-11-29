@@ -126,8 +126,9 @@ function updateDropTarget(clientX: number, clientY: number, dependencies: Invent
   if (!character || !dragState.entryId) return;
   const catalog = dependencies.getCatalog();
   const result = projectInventoryMove(character, catalog, { entryId: dragState.entryId, destinationId: targetId, quantity: "all" });
-  if (result.ok) dragState.currentDropTargetId = targetId;
-  target.classList.add(result.ok ? "is-drop-target" : "is-drop-invalid");
+  const canDrop = result.ok || Boolean(result.replacement);
+  if (canDrop) dragState.currentDropTargetId = targetId;
+  target.classList.add(canDrop ? "is-drop-target" : "is-drop-invalid");
   const preview = target.querySelector<HTMLElement>("[data-inventory-drop-preview]");
   if (preview) {
     const changes = result.ok ? describeEquipmentChanges(character, result.character, catalog) : "";
@@ -145,7 +146,9 @@ function getStackTarget(clientX: number, clientY: number, dependencies: Inventor
   const entries = getInventoryItemEntries(character, dependencies.getCatalog());
   const source = entries.find(({ entry }) => inventoryEntryId(entry) === dragState.entryId);
   const destination = entries.find(({ entry }) => inventoryEntryId(entry) === targetEntryId);
-  return source && destination && source.entry.definitionId === destination.entry.definitionId && getEntryCompartmentId(source.entry) === getEntryCompartmentId(destination.entry) ? target : undefined;
+  return source && destination && source.item.category !== "armadura" && source.entry.armorSlotsMarked === undefined &&
+    destination.entry.armorSlotsMarked === undefined && source.entry.definitionId === destination.entry.definitionId &&
+    getEntryCompartmentId(source.entry) === getEntryCompartmentId(destination.entry) ? target : undefined;
 }
 
 async function finishItemDrag(dependencies: InventoryDragDependencies): Promise<void> {

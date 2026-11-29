@@ -65,6 +65,24 @@ it("salva o máximo calculado localmente e sincroniza somente a mudança real de
   expect((await loadCharacter(clamped.id))?.resources[0]).toMatchObject({ value: 3, max: 3 });
 });
 
+it("sincroniza as marcas da peça e mantém a correção da trilha derivada apenas no cache local", async () => {
+  vi.stubGlobal("indexedDB", new IDBFactory());
+  const original = {
+    ...demoCharacter, id: "armor-piece-reconciliation",
+    inventory: { ...demoCharacter.inventory, armorTracking: { unarmoredSlotsMarked: 0 },
+      entries: [{ id: "piece", definitionId: "armor.fixture", quantity: 1, equipped: true, armorSlotsMarked: 3 }] }
+  };
+  await saveCharacter(original);
+  const mirrored = { ...original, resources: original.resources.map((resource) =>
+    resource.id === "armor-slots" ? { ...resource, value: 3 } : resource) };
+  await persistReconciledCharacter(original, mirrored);
+  expect(coordinator.markForSync).not.toHaveBeenCalled();
+  const changed = { ...mirrored, inventory: { ...mirrored.inventory, entries: [{ ...mirrored.inventory.entries[0], armorSlotsMarked: 2 }] } };
+  await persistReconciledCharacter(mirrored, changed);
+  expect(coordinator.markForSync).toHaveBeenCalledExactlyOnceWith("character", changed.id, changed);
+  expect((await loadCharacter(changed.id))?.inventory.entries[0].armorSlotsMarked).toBe(2);
+});
+
 function targetFor(action: string): HTMLElement {
   return { closest: (selector: string) => selector.includes(`data-action=\"${action}\"`) ? {} : null } as unknown as HTMLElement;
 }

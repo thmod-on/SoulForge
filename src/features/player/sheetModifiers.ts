@@ -3,6 +3,7 @@ import type { Attribute, CardDefinition, Character, CharacterSheetModifier, Defe
 import { cardReactivationLabels, getUnavailableCard, isCardUnavailable } from "./cardAvailability";
 import { getActiveWeaponRequirement } from "../inventory/inventoryModel";
 import { getArmorResource, getEffectiveCombat, limitArmor } from "../inventory/combatModifiers";
+import { getArmorMarks, getEquippedArmorEntries, reconcileArmorInventory, setArmorMarks } from "../inventory/armorTracking";
 import { getActiveFeatureEffectDefenseModifiers } from "../feature-effects/featureEffects";
 
 /** Um bônus condicional que está valendo agora e merece ser explicado na ficha. */
@@ -26,6 +27,8 @@ export function synchronizeCharacterSheetModifiers(character: Character, catalog
 }
 
 export function resolveCharacterSheet(character: Character, catalog: Catalog) {
+  character = reconcileArmorInventory(character, catalog);
+  if (character.inventory.armorTracking) character = setArmorMarks(character, getArmorMarks(character));
   const modifiers = getActiveSheetModifiers(character, catalog);
   const attributes = getModifiedAttributes(character.attributes, modifiers);
   const resourceBonuses = getResourceBonuses(modifiers);
@@ -35,10 +38,11 @@ export function resolveCharacterSheet(character: Character, catalog: Catalog) {
   const armorResource = getArmorResource(character);
   const resources = character.resources.map((resource) => {
     if (resource === armorResource) {
-      if (combat.armorPending) return resource;
+      const marked = getArmorMarks(character);
+      if (combat.armorPending) return resource.value === marked ? resource : { ...resource, value: marked };
       const baseMax = combat.defense.armor;
       const max = limitArmor(baseMax + (resourceBonuses.get("armor-slots") ?? 0));
-      const value = Math.min(resource.value, max);
+      const value = Math.min(marked, max);
       return resource.baseMax === baseMax && resource.max === max && resource.value === value
         ? resource : { ...resource, baseMax, max, value };
     }
@@ -56,7 +60,8 @@ export function resolveCharacterSheet(character: Character, catalog: Catalog) {
   const synchronized = resourcesChanged || attributesChanged || defenseChanged
     ? { ...character, attributes, resources, defense, baseDefense: character.baseDefense ?? character.defense }
     : character;
-  return { character: synchronized, ...combat };
+  const armor = getArmorResource(synchronized);
+  return { character: !combat.armorPending && armor ? setArmorMarks(synchronized, armor.value) : synchronized, ...combat };
 }
 
 function getProgressionResourceBaseMax(character: Character, catalog: Catalog, resourceId: string, fallback: number): number {
@@ -111,10 +116,9 @@ export function isSheetModifierConditionMet(character: Character, catalog: Catal
   if (!condition) return true;
   if (condition.kind === "no-active-weapons") return getActiveWeaponRequirement(character, catalog).active;
   if (condition.kind === "equipped-armor") {
-    return character.inventory.entries.some((entry) => {
-      const compartmentId = entry.compartmentId ?? (entry.equipped ? "equipped" : "backpack");
-      return compartmentId === "equipped" && entry.quantity > 0 && catalog.items.find((item) => item.id === entry.definitionId)?.category === "armadura";
-    });
+    const equipped = getEquippedArmorEntries(character, catalog);
+    return equipped.length === 1 && equipped[0].quantity === 1 &&
+      catalog.items.some((item) => item.id === equipped[0].definitionId && item.category === "armadura");
   }
   if (condition.kind === "active-domain-cards") {
     const amount = getActiveCards(character, catalog).filter((card) => card.domainId === condition.domainId).length;

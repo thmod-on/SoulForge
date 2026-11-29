@@ -4,6 +4,28 @@ Todas as mudanças relevantes do SoulForge serão registradas neste arquivo.
 
 O formato segue, de maneira simplificada, a convenção de *Keep a Changelog* e as versões seguem o Versionamento Semântico.
 
+## [0.48.0]
+
+### Adicionado
+
+- Cada peça de armadura guarda os próprios espaços marcados. Equipar por
+  botão, arraste ou adição direta usa uma única troca. Armaduras reservas
+  podem ficar em compartimentos separados, como Cavalo ou Bolsa de
+  Armazenamento.
+
+### Migração das fichas
+
+- Na primeira abertura, as marcas antigas são transferidas para a armadura
+  equipada quando a peça pode ser identificada. Se faltar um Pack, a
+  transferência aguarda. Quando o catálogo está disponível e as marcas
+  não podem ser atribuídas com segurança, todos os espaços começam livres.
+  As peças e seus compartimentos são preservados.
+
+### Documentação
+
+- O `versione` passa a documentar o push sem prompts e a retomada do commit
+  validado após autenticação explícita.
+
 ## [0.47.1]
 
 ### Alterado

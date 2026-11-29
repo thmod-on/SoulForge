@@ -3,6 +3,8 @@ import { getSpellcastAttributeId } from "../../content/spellcastAttributes";
 import { getCharacterCommunity, getCharacterCommunityFeature } from "../communities/communityRules";
 import type { CardDefinition, Character, CharacterGameMarkerState, ClassDefinition, FeatureDefinition, GameMarkerDefinition, GameMarkerQuantity, GameMarkerReset, TransformationDefinition } from "../../domain/types";
 import { isCardUnavailable } from "../player/cardAvailability";
+import { getArmorResource } from "../inventory/combatModifiers";
+import { setArmorMarks } from "../inventory/armorTracking";
 
 export type ActiveGameMarker = { key: string; sourceDefinitionId: string; sourceLabel: string; definition: GameMarkerDefinition; state: CharacterGameMarkerState };
 type MarkerSource = { definition: CardDefinition | ClassDefinition | FeatureDefinition | TransformationDefinition; label: string };
@@ -73,7 +75,9 @@ export function applyGameMarkerEvent(character: Character, catalog: Catalog, res
   const resources = recoveredResources.size
     ? character.resources.map((resource) => ({ ...resource, value: Math.max(0, resource.value - (recoveredResources.get(resource.id) ?? 0)) }))
     : character.resources;
-  return { ...character, gameMarkers, resources };
+  const updated = { ...character, gameMarkers, resources };
+  const armor = getArmorResource(updated);
+  return armor && recoveredResources.has(armor.id) ? setArmorMarks(updated, armor.value) : updated;
 }
 
 /** Compatibilidade nominal para consumidores existentes do contrato de reset. */

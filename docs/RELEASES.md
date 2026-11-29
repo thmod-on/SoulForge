@@ -125,6 +125,31 @@ O repositório canônico é `https://github.com/thmod-on/SoulForge.git`, informa
 - nunca executar push apenas porque existem commits locais: é necessário o comando `versione` ou outra solicitação explícita do usuário;
 - após o envio, confirmar que a branch local está sincronizada com o remoto.
 
+Durante o `versione`, desabilitar os prompts de Git e do Git Credential
+Manager apenas no processo do push. No PowerShell, para `main`:
+
+```powershell
+$previousPrompt = $env:GIT_TERMINAL_PROMPT
+$previousInteractive = $env:GCM_INTERACTIVE
+try {
+  $env:GIT_TERMINAL_PROMPT = '0'
+  $env:GCM_INTERACTIVE = 'false'
+  git -c credential.interactive=false push origin main
+  $pushExitCode = $LASTEXITCODE
+} finally {
+  $env:GIT_TERMINAL_PROMPT = $previousPrompt
+  $env:GCM_INTERACTIVE = $previousInteractive
+}
+```
+
+Se o push falhar por autenticação, informar o hash validado e abrir o login em
+uma etapa explícita com `git credential-manager github login --browser`. A
+pessoa conclui a autenticação diretamente no navegador. Após o login,
+conferir o hash local e o remoto. Se o hash já estiver no remoto, retomar pela
+verificação da publicação. Se o remoto ainda estiver no pai do commit, repetir
+o push do mesmo commit com os prompts desabilitados. Uma divergência exige
+revisão antes de novo envio. A retomada reutiliza a versão e o commit validados.
+
 ### 9. Verificar a publicação
 
 Quando as ferramentas permitirem:

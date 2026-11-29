@@ -41,6 +41,12 @@ As aÃ§Ãµes de InventÃ¡rio ficam em `src/features/inventory/inventoryAction
 
 Os seletores e cálculos compartilhados do Inventário ficam em `src/features/inventory/inventoryModel.ts`: resolução das Definitions, containers, peso, compatibilidade e capacidade. Renderização, ações e arraste devem consumir esse mesmo modelo, sem recriar essas regras no orquestrador.
 
+`armorPlacement.ts` projeta a troca de armadura para botão, arraste e
+adição direta. `armorTracking.ts` migra as marcas legadas e mantém o desgaste
+na entrada de cada peça. A trilha da ficha deriva desse estado e da
+capacidade efetiva. O backup e a sincronização carregam as marcas junto
+ao inventário.
+
 Os diálogos de criação e exclusão de containers ficam em `src/features/inventory/renderContainerDialogs.ts`.
 
 O drag-and-drop do InventÃ¡rio usa `src/features/inventory/bindInventoryDrag.ts`, encapsulando Pointer Events, feedback visual e validaÃ§Ã£o do destino antes de solicitar a movimentaÃ§Ã£o do item.

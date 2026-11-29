@@ -1,10 +1,20 @@
 import type { Character, InventoryCompartment, ItemDefinition } from "../../domain/types";
 import type { Catalog } from "../../domain/catalog";
 import { describeEquipmentChanges, projectInventoryMove, type InventoryDestination } from "./inventoryMovement";
+import { projectArmorPlacement, type ArmorReplacement } from "./armorPlacement";
+import { getArmorResource } from "./combatModifiers";
+import { resolveCharacterSheet } from "../player/sheetModifiers";
 
 type InventoryItemEntry = { entry: Character["inventory"]["entries"][number]; item: ItemDefinition };
 
 export type InventoryActionState = {
+  armorReplacement?: {
+    characterId: string;
+    details: ArmorReplacement;
+    request: { move: InventoryDestination } | { definitionId: string; compartmentId: string };
+    track?: string;
+    error?: string;
+  };
   inventorySaving?: boolean;
   inventoryFeedback?: { characterId: string; message: string; error?: boolean };
   character?: Character;
@@ -105,6 +115,8 @@ export async function moveItemToCompartment(move: InventoryDestination, dependen
   if (!character || state.inventorySaving) return;
   const projection = projectInventoryMove(character, catalog, move);
   if (!projection.ok) {
+    if (showArmorReplacement(dependencies, character, projection, { move }, (destinationId) =>
+      projectInventoryMove(character, catalog, { ...move, replacementDestinationId: destinationId }))) return;
     const status = document.querySelector<HTMLElement>("[data-inventory-move-preview]");
     if (status) status.textContent = projection.error;
     return;
@@ -113,6 +125,7 @@ export async function moveItemToCompartment(move: InventoryDestination, dependen
   const entries = withEntryIds(next.inventory.entries);
   const index = character.inventory.entries.indexOf(projection.source);
   await commitInventoryChange(character, { ...next, inventory: { ...next.inventory, entries } }, dependencies, () => {
+    state.armorReplacement = undefined;
     state.selectedItemId = projection.split ? getEntryId(entries[index]) : undefined;
   });
 }
@@ -122,7 +135,7 @@ export async function splitInventoryItem(entryId: string | undefined, dependenci
   const character = state.character;
   if (!character || !entryId) return;
   const selected = getItemEntries(character).find(({ entry }) => getEntryId(entry) === entryId);
-  if (!selected || selected.entry.quantity < 2) return;
+  if (!selected || selected.item.category === "armadura" || selected.entry.armorSlotsMarked !== undefined || selected.entry.quantity < 2) return;
   const quantity = getManagedQuantity(selected.entry);
   if (quantity >= selected.entry.quantity) return;
   const normalizedEntries = withEntryIds(character.inventory.entries);
@@ -144,7 +157,9 @@ export async function mergeInventoryStacks(sourceEntryId: string | undefined, ta
   const targetIndex = character.inventory.entries.findIndex((entry) => getEntryId(entry) === targetEntryId);
   const source = normalizedEntries[sourceIndex];
   const target = normalizedEntries[targetIndex];
-  if (!source || !target || source.definitionId !== target.definitionId || getEntryCompartmentId(source) !== getEntryCompartmentId(target)) return;
+  if (!source || !target || source.armorSlotsMarked !== undefined || target.armorSlotsMarked !== undefined ||
+    dependencies.findItem(source.definitionId)?.category === "armadura" ||
+    source.definitionId !== target.definitionId || getEntryCompartmentId(source) !== getEntryCompartmentId(target)) return;
   const updatedEntries = normalizedEntries.flatMap((entry, index) => index === sourceIndex ? [] : index === targetIndex ? [{ ...entry, quantity: entry.quantity + source.quantity }] : [entry]);
   const updatedCharacter: Character = { ...character, inventory: { ...character.inventory, entries: updatedEntries } };
   await commitInventoryChange(character, updatedCharacter, dependencies, () => {
@@ -166,8 +181,12 @@ export async function addItemToContainer(dependencies: InventoryActionDependenci
   }
   const definition = findItem(definitionId);
   const compartment = getInventoryCompartments(character).find((entry) => entry.id === compartmentId);
+  if (definition?.category === "armadura" && compartment && quantity === 1) {
+    await addArmor(dependencies, character, definition, compartment);
+    return;
+  }
   const entries = getItemEntries(character);
-  if (!definition || !compartment || !canAddItemToCompartment(compartment, entries, definition, quantity)) {
+  if (!definition || !compartment || definition.category === "armadura" || !canAddItemToCompartment(compartment, entries, definition, quantity)) {
     state.addItemError = "Este item nao cabe no container com a quantidade informada.";
     render();
     return;
@@ -175,15 +194,93 @@ export async function addItemToContainer(dependencies: InventoryActionDependenci
   const existingEntry = character.inventory.entries.find((entry) => entry.definitionId === definition.id && getEntryCompartmentId(entry) === compartmentId);
   const updatedEntries = existingEntry ? character.inventory.entries.map((entry) => entry === existingEntry ? { ...entry, quantity: entry.quantity + quantity } : entry) : [...character.inventory.entries, { id: crypto.randomUUID(), definitionId: definition.id, quantity, compartmentId, equipped: compartmentId === "equipped" }];
   const updatedCharacter: Character = { ...character, inventory: { ...character.inventory, entries: updatedEntries } };
-  await commitInventoryChange(character, updatedCharacter, dependencies, () => {
-    state.addItemToCompartmentId = undefined;
-    state.addingDefinitionItemId = undefined;
-    state.addItemCatalogFilter = "todos";
-    state.addItemCatalogTierFilter = "todos";
-    state.addItemCatalogSearch = "";
-    state.addItemPreviewDefinitionId = undefined;
-    state.addItemError = undefined;
+  await commitInventoryChange(character, updatedCharacter, dependencies, () => clearAddItem(state));
+}
+
+function clearAddItem(state: InventoryActionState): void {
+  state.addItemToCompartmentId = undefined;
+  state.addingDefinitionItemId = undefined;
+  state.addItemCatalogFilter = "todos";
+  state.addItemCatalogTierFilter = "todos";
+  state.addItemCatalogSearch = "";
+  state.addItemPreviewDefinitionId = undefined;
+  state.addItemError = undefined;
+}
+
+async function addArmor(dependencies: InventoryActionDependencies, character: Character, item: ItemDefinition,
+  compartment: InventoryCompartment, destinationId?: string, expectedActiveEntryId?: string
+): Promise<void> {
+  const { state, catalog, render } = dependencies;
+  const incoming = [{ id: crypto.randomUUID(), definitionId: item.id, quantity: 1, armorSlotsMarked: 0 }];
+  const placement = projectArmorPlacement(character, catalog, item, incoming, compartment, undefined, destinationId, expectedActiveEntryId);
+  if (!placement.ok) {
+    if (showArmorReplacement(dependencies, character, placement, { definitionId: item.id, compartmentId: compartment.id }, (id) =>
+      projectArmorPlacement(character, catalog, item, incoming, compartment, undefined, id))) return;
+    state.addItemError = placement.error;
+    render({ preserveMainScroll: true });
+    return;
+  }
+  await commitInventoryChange(character, placement.character, dependencies, () => {
+    clearAddItem(state);
+    state.armorReplacement = undefined;
   });
+}
+
+function showArmorReplacement(
+  { state, catalog, render }: InventoryActionDependencies,
+  character: Character,
+  failure: { error: string; replacement?: ArmorReplacement },
+  request: NonNullable<InventoryActionState["armorReplacement"]>["request"],
+  preview: (id: string) => { ok: true; character: Character } | { ok: false }
+): boolean {
+  if (!failure.replacement) {
+    if (!state.armorReplacement) return false;
+    state.armorReplacement = { ...state.armorReplacement, error: failure.error };
+  } else {
+    const details = failure.replacement;
+    const next = preview(details.destinations[0].id);
+    const track = next.ok ? getArmorResource(resolveCharacterSheet(next.character, catalog).character) : undefined;
+    state.armorReplacement = { characterId: character.id, request, details, track: track && `${track.value}/${track.max}` };
+  }
+  render({ preserveMainScroll: true });
+  document.querySelector<HTMLElement>("[data-armor-replacement-destination]")?.focus({ preventScroll: true });
+  return true;
+}
+
+export function cancelArmorReplacement(dependencies: InventoryActionDependencies): boolean {
+  if (!dependencies.state.armorReplacement) return false;
+  if (dependencies.state.inventorySaving) return true;
+  dependencies.state.armorReplacement = undefined;
+  dependencies.render({ preserveMainScroll: true });
+  return true;
+}
+
+export function handleArmorReplacementAction(target: HTMLElement, dependencies: InventoryActionDependencies): boolean {
+  if (target.closest('[data-action="cancel-armor-replacement"]')) return cancelArmorReplacement(dependencies);
+  if (!target.closest('[data-action="confirm-armor-replacement"]')) return false;
+  const { state, findItem, getInventoryCompartments, render } = dependencies;
+  const pending = state.armorReplacement;
+  const character = state.character;
+  const destinationId = target.closest(".armor-replacement-modal")?.querySelector<HTMLSelectElement>("[data-armor-replacement-destination]")?.value;
+  if (!pending || !character || character.id !== pending.characterId || state.inventorySaving) return true;
+  if (!destinationId) {
+    state.armorReplacement = { ...pending, error: "Escolha um compartimento para a armadura anterior." };
+    render({ preserveMainScroll: true });
+    return true;
+  }
+  const { request, details: { activeEntryId } } = pending;
+  if ("move" in request) {
+    void moveItemToCompartment({ ...request.move, replacementDestinationId: destinationId, expectedActiveEntryId: activeEntryId }, dependencies);
+  } else {
+    const item = findItem(request.definitionId);
+    const compartment = getInventoryCompartments(character).find(({ id }) => id === request.compartmentId);
+    if (item?.category === "armadura" && compartment) void addArmor(dependencies, character, item, compartment, destinationId, activeEntryId);
+    else {
+      state.armorReplacement = { ...pending, error: "O item ou compartimento deixou de estar disponível." };
+      render({ preserveMainScroll: true });
+    }
+  }
+  return true;
 }
 
 export async function createInventoryContainer(dependencies: InventoryActionDependencies): Promise<void> {

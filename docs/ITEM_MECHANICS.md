@@ -22,7 +22,8 @@ parcela vale zero e a interface explica o fallback.
 ## Armadura e espaços marcados
 
 A Armadura efetiva soma a Armadura da ficha, as parcelas fixas e derivadas em
-**Equipados** e os efeitos ativos. O total fica entre 0 e 12 e define a
+**Equipados** e os efeitos ativos. O total fica entre 0 e 12, arredondado para
+baixo quando houver valor fracionário, e define a
 capacidade base da trilha. Bônus que concedem explicitamente espaços adicionais
 afetam somente a trilha, que também tem teto de 12. O Traje de Granminster,
 por exemplo, oferece 4 de Armadura e 4 espaços com Presença +2.
@@ -32,8 +33,29 @@ Ao reduzir a capacidade, a ficha conserva as marcas que cabem. Se a
 capacidade aumentar depois, os espaços recuperados ficam livres. Quando a
 definição de um item equipado estiver indisponível, a ficha mostra o último
 valor conhecido, conserva as marcas e suspende novas marcações até o cálculo
-poder ser concluído. O controle de uma única armadura ativa e o registro de
-marcas por armadura estão no backlog como ITM-008.
+poder ser concluído.
+
+### Armadura ativa e peças reservas
+
+Cada peça guarda suas próprias marcas, inclusive quando existem duas armaduras
+do mesmo modelo. Somente uma fica ativa em **Equipados**. Escudos, armas e
+acessórios continuam aplicando seus modificadores. **Reparar armadura** limpa
+marcas da peça ativa. Espaços disponíveis sem armadura têm marcas próprias.
+[Daggerheart SRD 2.0, p. 55](https://www.daggerheart.com/wp-content/uploads/2026/08/DH_SRD_2_2026_08_25.pdf#page=55)
+
+Guarde reservas em compartimentos separados, como Cavalo ou Bolsa de
+Armazenamento. Armaduras que já estavam na Mochila podem sair de lá. A
+Mochila deixa de aceitar novas entradas de armadura. Ao trocar por botão,
+arraste ou adição em **Equipados**, a peça anterior volta para a origem
+quando possível. Se precisar de outro destino, o SoulForge pede a escolha
+antes de gravar a troca. A pessoa e a mesa decidem quando é possível equipar.
+
+Ao abrir uma ficha antiga, o SoulForge transfere as marcas se conseguir
+identificar uma única peça equipada. A ausência de um Pack adia essa
+transferência. Quando o catálogo está disponível e a trilha antiga não pode
+ser atribuída com segurança, os espaços começam livres. As peças e seus
+contêineres são preservados. As marcas individuais acompanham a ficha
+exportada, o backup completo e a sincronização.
 
 ## Ajustes pessoais
 

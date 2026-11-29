@@ -22,12 +22,13 @@ export async function persistReconciledCharacter(previous: Character, character:
   if (!await saveCharacterIfUnchanged(previous, character)) return;
   const armor = getArmorResource(character);
   const previousArmor = getArmorResource(previous);
-  const withoutArmorCapacityChange = armor && previousArmor && armor.id === previousArmor.id
+  const withoutArmorProjectionChange = armor && previousArmor && armor.id === previousArmor.id
     ? { ...character, resources: character.resources.map((resource) => resource === armor ? {
-      ...resource, baseMax: previousArmor.baseMax, max: previousArmor.max
+      ...resource, baseMax: previousArmor.baseMax, max: previousArmor.max,
+      value: character.inventory.armorTracking ? previousArmor.value : resource.value
     } : resource) }
     : character;
-  if (JSON.stringify(withoutArmorCapacityChange) !== JSON.stringify(previous)) {
+  if (JSON.stringify(withoutArmorProjectionChange) !== JSON.stringify(previous)) {
     await markForSync("character", character.id, character);
   }
 }
