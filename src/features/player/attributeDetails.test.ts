@@ -14,7 +14,6 @@ function shellDependencies(): PlayerShellDependencies {
     escapeHtml,
     attributeTitle: (label) => label,
     progressPercent: () => 0,
-    getEffectiveDefense: (character) => character.defense,
     getSpellcastAttributeId: () => "con",
     getCommunityName: () => "Comunidade"
   };

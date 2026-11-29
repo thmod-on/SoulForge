@@ -52,4 +52,16 @@ describe("compact core resources", () => {
     expect(html).toContain("<strong>Cicatrizes</strong>");
     expect(html).not.toContain("Registrar</small>");
   });
+
+  it("mantém o valor conhecido e permite apenas desmarcar quando falta um item equipado", () => {
+    const character = structuredClone(demoCharacter);
+    const armor = character.resources.find(({ id }) => id === "armor-slots")!;
+    armor.value = 3;
+    const pending = renderCoreResources(character, true);
+    expect(pending).toContain("Último valor conhecido. Item equipado indisponível.");
+    expect(pending).toContain("3 / 6");
+    expect(pending).toContain('data-resource-id="armor-slots" aria-label="Aumentar Armadura" disabled');
+    expect(pending).not.toContain('aria-label="Reduzir Armadura" disabled');
+    expect(renderCoreResources(character)).not.toContain('aria-label="Aumentar Armadura" disabled');
+  });
 });

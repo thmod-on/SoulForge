@@ -4,6 +4,26 @@ Todas as mudanças relevantes do SoulForge serão registradas neste arquivo.
 
 O formato segue, de maneira simplificada, a convenção de *Keep a Changelog* e as versões seguem o Versionamento Semântico.
 
+## [0.47.1]
+
+### Alterado
+
+- A tela de Configurações ganhou abas para **Packs**, **Nuvem** e **Backup e
+  compartilhamento**. Cada Pack instalado aparece em uma única linha. A
+  revisão de atualizações e da adoção de Packs de arquivo mantém as ações
+  visíveis e devolve o foco e a rolagem à lista ao fechar.
+- A auditoria de 633 itens integra os Packs privados **Core – Itens
+  `1.2.0-local`** e **Hope & Fear – Itens `1.3.0-local`**, com revisão de
+  regras de uso, perfis e bônus de defesa.
+
+### Corrigido
+
+- A trilha de Armadura usa a Armadura efetiva da ficha, incluindo parcelas
+  derivadas como a Presença do Traje de Granminster, com teto de 12. Quando a
+  capacidade diminui, as marcas que ainda cabem são preservadas. Se faltar a
+  definição de um item equipado, a trilha mantém o último valor conhecido
+  até poder recalcular.
+
 ## [0.47.0]
 
 ### Adicionado

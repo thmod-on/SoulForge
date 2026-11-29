@@ -1,6 +1,7 @@
 import type { Catalog } from "../../domain/catalog";
 import type { Character, ResourceTrack } from "../../domain/types";
 import { getActiveSheetModifiers } from "../player/sheetModifiers";
+import { getArmorResource } from "../inventory/combatModifiers";
 
 export type RestKind = "short" | "long";
 export type RestMoveId = "tend-wounds" | "clear-stress" | "repair-armor" | "prepare" | "group-prepare" | "work-project";
@@ -27,12 +28,18 @@ export function applyRestMoves(character: Character, kind: RestKind, moves: Rest
   const tier = getCharacterTier(character.identity.level); let resources = character.resources;
   for (const move of moves) {
     if (move.id === "definition-action" || move.id === "work-project") continue;
-    const resource = getRestResource(resources, move.id); if (!resource) continue;
-    const amount = move.id === "prepare" ? 1 : move.id === "group-prepare" ? 2 : kind === "long" ? resource.max : Math.max(0, Math.min(4, move.roll ?? 0)) + tier;
+    const resource = move.id === "repair-armor"
+      ? getArmorResource({ resources }) ?? resources.find(({ label }) => label.toLocaleLowerCase("pt-BR") === "armadura")
+      : getRestResource(resources, move.id);
+    if (!resource) continue;
+    const amount = move.id === "prepare" ? 1 : move.id === "group-prepare" ? 2 : kind === "long" ? resource.value : Math.max(0, Math.min(4, move.roll ?? 0)) + tier;
     resources = resources.map((entry) => entry.id === resource.id ? { ...entry, value: Math.max(0, entry.value - amount) } : entry);
   }
   return resources === character.resources ? character : { ...character, resources };
 }
 
 export function getCharacterTier(level: number): number { return level >= 8 ? 4 : level >= 5 ? 3 : level >= 2 ? 2 : 1; }
-function getRestResource(resources: ResourceTrack[], move: RestMoveId): ResourceTrack | undefined { if (move === "tend-wounds") return resources.find((resource) => resource.tone === "hp"); if (move === "clear-stress") return resources.find((resource) => resource.tone === "stress"); if (move === "repair-armor") return resources.find((resource) => resource.id === "armor" || resource.label.toLocaleLowerCase("pt-BR") === "armadura"); if (move === "prepare" || move === "group-prepare") return resources.find((resource) => resource.tone === "hope"); return undefined; }
+function getRestResource(resources: ResourceTrack[], move: Exclude<RestMoveId, "repair-armor" | "work-project">): ResourceTrack | undefined {
+  const tone = move === "tend-wounds" ? "hp" : move === "clear-stress" ? "stress" : "hope";
+  return resources.find((resource) => resource.tone === tone);
+}

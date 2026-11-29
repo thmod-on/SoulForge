@@ -142,18 +142,22 @@ privado somente depois de validar uma sessão de uma conta autorizada.
 Em um dispositivo novo, a biblioteca é instalada uma única vez após o login.
 Depois disso, o SoulForge consulta a Biblioteca após o login, quando recupera
 a conexão e ao voltar ao primeiro plano. É possível consultar imediatamente
-em **Configurações → Conteúdo e Packs → Verificar agora**. Ali aparecem as
-versões instalada e disponível, a última consulta bem-sucedida e os Packs
-atualizados.
+em **Configurações → Packs → Verificar agora**. Cada Pack instalado tem uma
+única linha com sua origem, versão e atualização disponível. A última consulta
+bem-sucedida e o resultado das atualizações aparecem no topo da aba.
 
 Packs gerenciados pela Biblioteca recebem versões mais novas automaticamente
 após validação de integridade e impacto. Se houver uma edição, criação ou
-progressão em andamento, a aplicação aguarda a saída desse fluxo. Mudanças
-que eliminam referências em uso exibem **Revisão necessária** com as fichas
-afetadas. Para um Pack de arquivo, use **Usar versão da Biblioteca** no Pack
-escolhido e confirme a comparação e o impacto. Para um Pack novo ou removido,
-use **Instalar** na entrada correspondente. Os Packs existentes permanecem disponíveis offline ou durante
-falhas de autenticação, rede e validação.
+progressão em andamento, a aplicação aguarda a saída desse fluxo. A aba
+**Packs** indica quantas atualizações precisam de revisão. **Revisar atualização**
+abre um diálogo com as versões e as fichas afetadas. Para um Pack de arquivo,
+use **Usar versão da Biblioteca** e revise a mesma comparação. Ao cancelar
+ou confirmar, a lista mantém a posição e o foco volta ao Pack. Atualizações
+automáticas aguardam o fechamento do diálogo.
+
+Para instalar um Pack novo ou removido, expanda **Disponíveis para instalar**
+e use **Instalar** na entrada correspondente. Os Packs existentes permanecem
+disponíveis offline ou durante falhas de autenticação, rede e validação.
 
 O bundle privado **Hope & Fear – Comunidades** reúne seis comunidades e as
 Features correspondentes. Para testar antes da publicação, importe
@@ -209,7 +213,7 @@ Os arquivos em `imports/` devem permanecer em uma única pasta, com nomes comple
 ### Conferir Brigão, Mago e posturas no servidor local
 
 Abra o endereço usado no teste, por exemplo `http://127.0.0.1:5173/`, e
-use **Configurações → Importar Pack local** para atualizar estas instalações
+use **Configurações → Packs → Importar Pack local** para atualizar estas instalações
 pelos arquivos atuais de `local-packs/imports/`:
 
 - `daggerheart-core-classes-and-subclasses.soulforge-pack.json` (`2.0.0-local`)

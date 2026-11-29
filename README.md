@@ -2,7 +2,7 @@
 
 SoulForge é uma PWA *offline-first* para acompanhar personagens de Daggerheart sem depender de servidor durante a mesa.
 
-Versão atual: `0.47.0`.
+Versão atual `0.47.1`.
 
 ## Recursos principais
 
@@ -38,14 +38,17 @@ Versão atual: `0.47.0`.
   convencionais de armas e armaduras também recebem artes genéricas sem
   substituir imagens próprias; itens podem declarar defesas derivadas de
   atributo, Conjuração, nível ou tier, e itens de Pack podem receber ajustes
-  pessoais sincronizados sem modificar a fonte nem afetar outros usuários;
+  pessoais sincronizados dentro da mesma conta e separados da fonte do Pack.
+  A Armadura efetiva define a capacidade base da trilha, com teto de 12 e
+  preservação das marcas que ainda cabem;
 - descansos curtos e longos com movimentos declarativos, incluindo bônus
   concedidos por Features como Transe Celestial; antes dos movimentos, o
   Loadout pode ser reorganizado gratuitamente entre Vault e as cinco cartas
   ativas; o rascunho é preservado ao alternar entre descanso breve e longo;
 - funcionamento *offline-first* após a instalação da PWA;
-- Configurações focadas em utilitários reais: sincronização, Packs, backup e
-  compartilhamento de conteúdo; a exportação individual fica no menu da ficha
+- Configurações em três abas para **Packs**, **Nuvem** e **Backup e
+  compartilhamento**. A revisão de um Pack abre um diálogo e mantém a posição
+  da lista ao fechar. A exportação individual fica no menu da ficha
   correspondente no seletor de personagens; contas autorizadas também recebem
   uma Biblioteca privada de Packs, instalada no primeiro login em um
   dispositivo novo. Os Packs gerenciados recebem atualizações compatíveis

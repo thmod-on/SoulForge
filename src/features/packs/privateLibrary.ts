@@ -29,10 +29,11 @@ export type PrivateLibraryView = {
   bootstrapComplete: boolean;
   status?: "offline" | "sign-in" | "error";
   deferred?: boolean;
+  deferredCheck?: boolean;
   deferredBootstrap?: boolean;
   reviewIds?: string[];
   recentUpdates?: PrivateLibraryEntry[];
-  pendingUpdate?: DownloadedPack & { impact: PackUsageImpact };
+  pendingUpdate?: DownloadedPack & { impact: PackUsageImpact; impactChanged?: boolean };
 };
 
 type DownloadedPack = { entry: PrivateLibraryEntry; bundle: PackBundle; previous?: PackManifest };
@@ -42,6 +43,7 @@ export type PrivateLibraryControllerDependencies = {
   accountId?(): string | undefined;
   online?(): boolean;
   canApply?(): boolean;
+  canConfirm?(): boolean;
   installedPacks(): PackManifest[];
   catalog(): Catalog;
   characters(): Character[] | Promise<Character[]>;
@@ -126,7 +128,9 @@ function runLibraryTask(deps: PrivateLibraryControllerDependencies, task: (still
     } catch (error) {
       if (stillAuthorized() || isCloudAuthenticationError(error)) {
         const status = isCloudAuthenticationError(error) ? "sign-in" : deps.online?.() === false ? "offline" : "error";
-        deps.setView({ ...deps.view(), status, deferred: false, error: error instanceof Error ? error.message : "Não foi possível acessar a Biblioteca." });
+        deps.setView({ ...deps.view(), status, deferred: false,
+          ...(status === "sign-in" ? { pendingUpdate: undefined } : {}),
+          error: error instanceof Error ? error.message : "Não foi possível acessar a Biblioteca." });
       }
     } finally {
       requestInFlight = undefined;
@@ -139,8 +143,13 @@ function runLibraryTask(deps: PrivateLibraryControllerDependencies, task: (still
 export function refreshPrivateLibraryState(deps: PrivateLibraryControllerDependencies, trigger: "login" | "foreground" | "online" | "manual" = "manual"): Promise<void> {
   if (trigger === "login" && requestInFlight && requestAccount !== deps.accountId?.()) return requestInFlight.then(() => refreshPrivateLibraryState(deps, trigger));
   const view = deps.view();
+  if (view.pendingUpdate && trigger !== "login") {
+    if (!view.deferredCheck) deps.setView({ ...view, deferredCheck: true });
+    return Promise.resolve();
+  }
   if (trigger === "foreground" && deps.online?.() !== false && view.catalog && !view.status && Date.now() - Date.parse(view.lastCheckedAt ?? "") < foregroundInterval) return resumePrivateLibraryUpdate(deps);
   return runLibraryTask(deps, async (stillAuthorized) => {
+    if (deps.view().deferredCheck) deps.setView({ ...deps.view(), deferredCheck: false });
     const catalog = await fetchPrivateLibraryCatalog();
     if (!stillAuthorized()) return;
     const bootstrap = !getPrivateLibraryBootstrapComplete() && !deps.installedPacks().length;
@@ -153,7 +162,10 @@ export function refreshPrivateLibraryState(deps: PrivateLibraryControllerDepende
 }
 
 export function resumePrivateLibraryUpdate(deps: PrivateLibraryControllerDependencies): Promise<void> {
-  if (!deps.view().deferred || deps.canApply?.() === false || deps.view().pendingUpdate || deps.online?.() === false) return Promise.resolve();
+  const view = deps.view();
+  if (view.loading || deps.canApply?.() === false || view.pendingUpdate || deps.online?.() === false) return Promise.resolve();
+  if (view.deferredCheck) return refreshPrivateLibraryState(deps);
+  if (!view.deferred) return Promise.resolve();
   return runLibraryTask(deps, (stillAuthorized) => applySafeUpdates(deps, stillAuthorized, Boolean(deps.view().deferredBootstrap) && !getPrivateLibraryBootstrapComplete() && !deps.installedPacks().length));
 }
 
@@ -165,7 +177,7 @@ async function applySafeUpdates(deps: PrivateLibraryControllerDependencies, stil
     deps.setView({ ...view, deferred: Boolean(entries.length), deferredBootstrap: bootstrap && Boolean(entries.length) });
     return;
   }
-  deps.setView({ ...view, deferred: false, deferredBootstrap: false, reviewIds: [] });
+  deps.setView({ ...view, deferred: false, deferredBootstrap: false, ...(entries.length ? {} : { reviewIds: [] }) });
   if (!entries.length) return;
   const downloaded = await Promise.all(entries.map((entry) => downloadForInstall(entry, installed)));
   if (!stillAuthorized()) return;
@@ -212,18 +224,19 @@ export function preparePrivateLibraryUpdate(deps: PrivateLibraryControllerDepend
 }
 
 export function confirmPrivateLibraryUpdate(deps: PrivateLibraryControllerDependencies): Promise<void> {
+  const canConfirm = deps.canConfirm ?? deps.canApply;
   return runLibraryTask(deps, async (stillAuthorized) => {
     const pending = deps.view().pendingUpdate;
-    if (!pending || deps.canApply?.() === false) return;
+    if (!pending || canConfirm?.() === false) return;
     const available = deps.view().catalog?.packs.find(({ id }) => id === pending.entry.id);
     if (available?.checksum !== pending.entry.checksum) {
       deps.setView({ ...deps.view(), pendingUpdate: undefined });
       throw new Error("A Biblioteca mudou. Revise a versão disponível antes de confirmar.");
     }
     const impact = analyzePackUpdate(await deps.characters(), deps.catalog(), [pending.bundle]);
-    if (!stillAuthorized() || deps.canApply?.() === false) return;
+    if (!stillAuthorized() || canConfirm?.() === false || deps.view().pendingUpdate !== pending) return;
     if (JSON.stringify(impact.references) !== JSON.stringify(pending.impact.references)) {
-      deps.setView({ ...deps.view(), pendingUpdate: { ...pending, impact } });
+      deps.setView({ ...deps.view(), pendingUpdate: { ...pending, impact, impactChanged: true } });
       return;
     }
     await applyDownloads(deps, [pending]);
@@ -253,13 +266,18 @@ async function applyDownloads(deps: PrivateLibraryControllerDependencies, downlo
 export function handlePrivateLibraryAction(target: HTMLElement, deps: PrivateLibraryControllerDependencies): boolean {
   const button = target.closest<HTMLElement>("[data-library-action]");
   if (!button) return false;
+  if (deps.view().loading) return true;
   const { libraryAction, packId } = button.dataset;
   if (libraryAction === "refresh") void refreshPrivateLibraryState(deps);
   if (libraryAction === "install") void installMissingPrivateLibrary(deps, packId);
   if (libraryAction === "review" && packId) void preparePrivateLibraryUpdate(deps, packId);
   if (libraryAction === "confirm") void confirmPrivateLibraryUpdate(deps);
-  if (libraryAction === "cancel") deps.setView({ ...deps.view(), pendingUpdate: undefined });
+  if (libraryAction === "cancel") cancelPrivateLibraryUpdate(deps);
   return true;
+}
+
+export function cancelPrivateLibraryUpdate(deps: PrivateLibraryControllerDependencies): void {
+  if (!deps.view().loading && deps.view().pendingUpdate) deps.setView({ ...deps.view(), pendingUpdate: undefined, error: undefined });
 }
 
 export function getLibraryUpdates(catalog: PrivateLibraryCatalog | undefined, installed: PackManifest[]): PrivateLibraryEntry[] {

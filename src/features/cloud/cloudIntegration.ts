@@ -1,5 +1,6 @@
 import type { Character, Definition, GameMarkerDefinition } from "../../domain/types";
-import { deleteCharacter, listCharacters, loadCharacter, saveCharacter } from "../../storage/characterRepository";
+import { deleteCharacter, listCharacters, loadCharacter, saveCharacter, saveCharacterIfUnchanged } from "../../storage/characterRepository";
+import { getArmorResource } from "../inventory/combatModifiers";
 import { deleteDefinitionOverride, deleteCustomDefinition, loadCardMarkerOverrides, loadDefinitionOverrides, loadCustomDefinitions, putDefinitionOverride, saveCardMarkerOverride, saveCustomDefinition, type CardMarkerOverride, type DefinitionOverride } from "../../storage/compendiumRepository";
 import { loadLocalDataSnapshot } from "../../storage/localDataRepository";
 import { dismissSessionExpiredNotice, getSyncViewModel, grantPrivateAccess, initializeSyncCoordinator, markForSync, mountGoogleSignIn, queueLocalSnapshot, refreshAccessGrants, removeCloudAccount, resolveConflict, revokePrivateAccess, runSync, signOut } from "../../sync/syncCoordinator";
@@ -14,6 +15,20 @@ export async function saveSyncedCharacter(character: Character, onSyncError?: ()
   } catch (error) {
     if (!onSyncError) throw error;
     onSyncError();
+  }
+}
+
+export async function persistReconciledCharacter(previous: Character, character: Character): Promise<void> {
+  if (!await saveCharacterIfUnchanged(previous, character)) return;
+  const armor = getArmorResource(character);
+  const previousArmor = getArmorResource(previous);
+  const withoutArmorCapacityChange = armor && previousArmor && armor.id === previousArmor.id
+    ? { ...character, resources: character.resources.map((resource) => resource === armor ? {
+      ...resource, baseMax: previousArmor.baseMax, max: previousArmor.max
+    } : resource) }
+    : character;
+  if (JSON.stringify(withoutArmorCapacityChange) !== JSON.stringify(previous)) {
+    await markForSync("character", character.id, character);
   }
 }
 

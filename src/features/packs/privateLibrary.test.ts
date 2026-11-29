@@ -7,7 +7,7 @@ import type { PackBundle } from "../../domain/types";
 import { listCharacters, saveCharacter } from "../../storage/characterRepository";
 import { loadCustomDefinitions, loadDefinitionOverrides, putDefinitionOverride, type ItemPersonalOverride } from "../../storage/compendiumRepository";
 import { installLibraryPacks, installLocalPacks, loadInstalledPacks, removeLocalPack } from "../../storage/packRepository";
-import { confirmPrivateLibraryUpdate, getLibraryUpdates, getMissingLibraryEntries, preparePrivateLibraryUpdate, refreshPrivateLibraryState, resumePrivateLibraryUpdate, validatePrivateLibraryCatalog, type PrivateLibraryView } from "./privateLibrary";
+import { cancelPrivateLibraryUpdate, confirmPrivateLibraryUpdate, getLibraryUpdates, getMissingLibraryEntries, preparePrivateLibraryUpdate, refreshPrivateLibraryState, resumePrivateLibraryUpdate, validatePrivateLibraryCatalog, type PrivateLibraryView } from "./privateLibrary";
 
 const catalog = validatePrivateLibraryCatalog({
   format: "soulforge-private-library-v1",
@@ -138,6 +138,41 @@ describe("atualização da Biblioteca pela PWA", () => {
     access.corrupt = false;
     await refreshPrivateLibraryState(deps, "online");
     expect((await loadInstalledPacks())[0].version).toBe("2.0.0");
+  });
+
+  it("adia consultas durante a revisão e recalcula o impacto antes de aplicar a decisão", async () => {
+    await installLocalPacks([bundle("core", "1.0.0")]);
+    const { deps, access, fetchLibrary } = await setupLibrary([bundle("core", "2.0.0", "other")]);
+    const review = { ...deps, canConfirm: () => true };
+    await refreshPrivateLibraryState(review);
+    await preparePrivateLibraryUpdate(review, "core");
+    access.canApply = false;
+    await refreshPrivateLibraryState(review, "online");
+    expect(fetchLibrary).toHaveBeenCalledTimes(2);
+    expect(deps.view().deferredCheck).toBe(true);
+    cancelPrivateLibraryUpdate(review);
+    expect(deps.view().pendingUpdate).toBeUndefined();
+    expect(deps.installedPacks()[0].version).toBe("1.0.0");
+    access.canApply = true;
+    await resumePrivateLibraryUpdate(review);
+    expect(fetchLibrary).toHaveBeenCalledTimes(3);
+
+    await preparePrivateLibraryUpdate(review, "core");
+    access.canApply = false;
+    await saveCharacter({ ...demoCharacter, inventory: { ...demoCharacter.inventory, entries: [{ definitionId: "core.item", quantity: 1 }] } });
+    await confirmPrivateLibraryUpdate(review);
+    expect(deps.view().pendingUpdate?.impactChanged).toBe(true);
+    expect(deps.view().pendingUpdate?.impact.references).toHaveLength(1);
+    expect(deps.installedPacks()[0].version).toBe("1.0.0");
+
+    access.online = false;
+    await confirmPrivateLibraryUpdate(review);
+    expect(deps.view().status).toBe("offline");
+    expect(deps.view().pendingUpdate).toBeDefined();
+    access.online = true;
+    await confirmPrivateLibraryUpdate(review);
+    expect(deps.installedPacks()[0]).toMatchObject({ version: "2.0.0", installationSource: "library" });
+    expect(deps.view().pendingUpdate).toBeUndefined();
   });
 
   it("respeita remoção manual e impede atualização concorrente sobre um Pack removido", async () => {

@@ -45,6 +45,28 @@ export async function saveCharacter(character: Character): Promise<void> {
   database.close();
 }
 
+/** Evita sobrescrever uma edição ou sincronização posterior ao cálculo da ficha. */
+export async function saveCharacterIfUnchanged(previous: Character, next: Character): Promise<boolean> {
+  const database = await openDatabase();
+  try {
+    return await new Promise((resolve, reject) => {
+      const transaction = database.transaction(storeName, "readwrite");
+      const store = transaction.objectStore(storeName);
+      const request = store.get(previous.id);
+      let saved = false;
+      request.onsuccess = () => {
+        if (JSON.stringify(request.result) !== JSON.stringify(previous)) return;
+        store.put(next);
+        saved = true;
+      };
+      transaction.oncomplete = () => resolve(saved);
+      transaction.onabort = () => reject(transaction.error);
+    });
+  } finally {
+    database.close();
+  }
+}
+
 export async function loadCharacter(characterId: string): Promise<Character | undefined> {
   const database = await openDatabase();
 

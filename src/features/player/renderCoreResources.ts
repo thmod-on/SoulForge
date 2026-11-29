@@ -1,4 +1,5 @@
 import type { Character } from "../../domain/types";
+import { getArmorResource } from "../inventory/combatModifiers";
 
 const coreResources = [
   { id: "stress", label: "Estresse", color: "#f4cc57", path: "M19 2 5 19h10l-2 11L27 12H17Z" },
@@ -8,17 +9,19 @@ const coreResources = [
 ] as const;
 
 export function isCoreResource(id: string): boolean {
-  return coreResources.some((resource) => resource.id === id);
+  return id === "armor" || coreResources.some((resource) => resource.id === id);
 }
 
-export function renderCoreResources(character: Character): string {
+export function renderCoreResources(character: Character, armorPending = false): string {
   return `<section class="sidebar-core-resources" aria-label="Recursos principais">${coreResources.map((definition) => {
-    const resource = character.resources.find((entry) => entry.id === definition.id);
+    const armor = definition.id === "armor-slots";
+    const resource = armor ? getArmorResource(character) : character.resources.find((entry) => entry.id === definition.id);
+    const pending = armor && armorPending;
     if (!resource) return "";
     const percent = resource.max > 0 ? Math.max(0, Math.min(100, resource.value / resource.max * 100)) : 0;
     const gradient = `core-resource-fill-${definition.id}`;
     const scars = character.scars?.length ?? 0;
     const scarTrigger = definition.id === "hope" ? `<button class="character-scar-trigger ${scars ? "has-scars" : ""}" type="button" data-character-scar-action="open" aria-label="Gerenciar Cicatrizes${scars ? `: ${scars}, limite de Esperança reduzido em ${scars}` : ""}"><span aria-hidden="true">◇</span><strong>Cicatrizes</strong></button>` : "";
-    return `<article class="sidebar-core-resource ${definition.id === "hope" ? "sidebar-core-resource--hope" : ""}" aria-label="${definition.label}"><div class="sidebar-core-resource-value"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><defs><linearGradient id="${gradient}" x1="0" y1="1" x2="0" y2="0"><stop offset="${percent}%" stop-color="${definition.color}"/><stop offset="${percent}%" stop-color="${definition.id === "stress" ? "#efebf4" : "#34313e"}"/></linearGradient></defs><path d="${definition.path}" fill="url(#${gradient})" stroke="#efebf4" stroke-width="1.2" stroke-linejoin="round"/></svg><span class="sidebar-core-resource-label">${definition.label}</span><strong aria-live="polite">${resource.value} / ${resource.max}</strong></div><div class="sidebar-core-resource-controls"><button class="sf-stepper-button" type="button" data-resource-adjust="1" data-resource-id="${definition.id}" aria-label="Aumentar ${definition.label}" ${resource.value >= resource.max ? "disabled" : ""}>+</button><button class="sf-stepper-button" type="button" data-resource-adjust="-1" data-resource-id="${definition.id}" aria-label="Reduzir ${definition.label}" ${resource.value <= 0 ? "disabled" : ""}>−</button></div>${scarTrigger}</article>`;
+    return `<article class="sidebar-core-resource ${definition.id === "hope" ? "sidebar-core-resource--hope" : ""}${pending ? " sidebar-core-resource--pending" : ""}" aria-label="${definition.label}"><div class="sidebar-core-resource-value"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><defs><linearGradient id="${gradient}" x1="0" y1="1" x2="0" y2="0"><stop offset="${percent}%" stop-color="${definition.color}"/><stop offset="${percent}%" stop-color="${definition.id === "stress" ? "#efebf4" : "#34313e"}"/></linearGradient></defs><path d="${definition.path}" fill="url(#${gradient})" stroke="#efebf4" stroke-width="1.2" stroke-linejoin="round"/></svg><span class="sidebar-core-resource-label">${definition.label}</span><strong aria-live="polite">${resource.value} / ${resource.max}</strong></div><div class="sidebar-core-resource-controls"><button class="sf-stepper-button" type="button" data-resource-adjust="1" data-resource-id="${resource.id}" aria-label="Aumentar ${definition.label}" ${pending || resource.value >= resource.max ? "disabled" : ""}>+</button><button class="sf-stepper-button" type="button" data-resource-adjust="-1" data-resource-id="${resource.id}" aria-label="Reduzir ${definition.label}" ${resource.value <= 0 ? "disabled" : ""}>−</button></div>${scarTrigger}${pending ? '<small class="armor-calculation-pending" role="status">Último valor conhecido. Item equipado indisponível.</small>' : ""}</article>`;
   }).join("")}</section>`;
 }

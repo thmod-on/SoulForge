@@ -2,6 +2,8 @@ import type { Catalog } from "../../domain/catalog";
 import type { Attribute, CardDefinition, Character, CharacterSheetModifier, Defense, FeatureDefinition, SheetModifierCondition } from "../../domain/types";
 import { cardReactivationLabels, getUnavailableCard, isCardUnavailable } from "./cardAvailability";
 import { getActiveWeaponRequirement } from "../inventory/inventoryModel";
+import { getArmorResource, getEffectiveCombat, limitArmor } from "../inventory/combatModifiers";
+import { getActiveFeatureEffectDefenseModifiers } from "../feature-effects/featureEffects";
 
 /** Um bônus condicional que está valendo agora e merece ser explicado na ficha. */
 export type ConditionalSheetModifierEffect = {
@@ -20,11 +22,26 @@ export type ConditionalSheetModifierEffect = {
  * gravar modificadores duplicados na ficha.
  */
 export function synchronizeCharacterSheetModifiers(character: Character, catalog: Catalog): Character {
+  return resolveCharacterSheet(character, catalog).character;
+}
+
+export function resolveCharacterSheet(character: Character, catalog: Catalog) {
   const modifiers = getActiveSheetModifiers(character, catalog);
   const attributes = getModifiedAttributes(character.attributes, modifiers);
   const resourceBonuses = getResourceBonuses(modifiers);
   const defense = getModifiedDefense(character, attributes, modifiers);
+  const combat = getEffectiveCombat({ ...character, attributes, defense }, (id) => catalog.items.find((item) => item.id === id),
+    getActiveFeatureEffectDefenseModifiers(character, catalog), catalog);
+  const armorResource = getArmorResource(character);
   const resources = character.resources.map((resource) => {
+    if (resource === armorResource) {
+      if (combat.armorPending) return resource;
+      const baseMax = combat.defense.armor;
+      const max = limitArmor(baseMax + (resourceBonuses.get("armor-slots") ?? 0));
+      const value = Math.min(resource.value, max);
+      return resource.baseMax === baseMax && resource.max === max && resource.value === value
+        ? resource : { ...resource, baseMax, max, value };
+    }
     const baseMax = getProgressionResourceBaseMax(character, catalog, resource.id, resource.baseMax ?? resource.max);
     const scarPenalty = resource.id === "hope" ? character.scars?.length ?? 0 : 0;
     const max = Math.max(0, baseMax + (resourceBonuses.get(resource.id) ?? 0) - scarPenalty);
@@ -36,9 +53,10 @@ export function synchronizeCharacterSheetModifiers(character: Character, catalog
   const resourcesChanged = resources.some((resource, index) => resource !== character.resources[index]);
   const attributesChanged = attributes.some((attribute, index) => attribute !== character.attributes[index]);
   const defenseChanged = !sameDefense(character.defense, defense) || !character.baseDefense;
-  return resourcesChanged || attributesChanged || defenseChanged
+  const synchronized = resourcesChanged || attributesChanged || defenseChanged
     ? { ...character, attributes, resources, defense, baseDefense: character.baseDefense ?? character.defense }
     : character;
+  return { character: synchronized, ...combat };
 }
 
 function getProgressionResourceBaseMax(character: Character, catalog: Catalog, resourceId: string, fallback: number): number {

@@ -1,4 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { IDBFactory } from "fake-indexeddb";
+import { demoCharacter } from "../../domain/demoCharacter";
+import { loadCharacter, saveCharacter } from "../../storage/characterRepository";
 
 const coordinator = vi.hoisted(() => ({
   deleteCloudAccount: vi.fn(),
@@ -19,7 +22,7 @@ const coordinator = vi.hoisted(() => ({
 
 vi.mock("../../sync/syncCoordinator", () => coordinator);
 
-import { handleCloudAction } from "./cloudIntegration";
+import { handleCloudAction, persistReconciledCharacter } from "./cloudIntegration";
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -42,6 +45,24 @@ describe("cloud account actions", () => {
     expect(coordinator.signOut).toHaveBeenCalledOnce();
     expect(coordinator.dismissSessionExpiredNotice).toHaveBeenCalledOnce();
   });
+});
+
+it("salva o máximo calculado localmente e sincroniza somente a mudança real de marcas", async () => {
+  vi.stubGlobal("indexedDB", new IDBFactory());
+  const original = { ...demoCharacter, id: "armor-reconciliation", resources: [{ id: "armor-slots", label: "Armadura", tone: "focus" as const, value: 4, baseMax: 6, max: 6 }] };
+  await saveCharacter(original);
+  const cached = { ...original, resources: [{ ...original.resources[0], baseMax: 5, max: 5 }] };
+  await persistReconciledCharacter(original, cached);
+  expect(coordinator.markForSync).not.toHaveBeenCalled();
+  expect((await loadCharacter(original.id))?.resources[0]).toMatchObject({ value: 4, max: 5 });
+
+  const clamped = { ...cached, resources: [{ ...cached.resources[0], value: 3, baseMax: 3, max: 3 }] };
+  await persistReconciledCharacter(original, clamped);
+  expect(coordinator.markForSync).not.toHaveBeenCalled();
+  await persistReconciledCharacter(cached, clamped);
+  await persistReconciledCharacter(cached, clamped);
+  expect(coordinator.markForSync).toHaveBeenCalledExactlyOnceWith("character", clamped.id, clamped);
+  expect((await loadCharacter(clamped.id))?.resources[0]).toMatchObject({ value: 3, max: 3 });
 });
 
 function targetFor(action: string): HTMLElement {

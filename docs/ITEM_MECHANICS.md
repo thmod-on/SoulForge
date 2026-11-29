@@ -19,6 +19,22 @@ origem estruturada:
 Pack antes de qualquer escrita. Quando Conjuração não está disponível, a
 parcela vale zero e a interface explica o fallback.
 
+## Armadura e espaços marcados
+
+A Armadura efetiva soma a Armadura da ficha, as parcelas fixas e derivadas em
+**Equipados** e os efeitos ativos. O total fica entre 0 e 12 e define a
+capacidade base da trilha. Bônus que concedem explicitamente espaços adicionais
+afetam somente a trilha, que também tem teto de 12. O Traje de Granminster,
+por exemplo, oferece 4 de Armadura e 4 espaços com Presença +2.
+[Daggerheart SRD 2.0, p. 72](https://www.daggerheart.com/wp-content/uploads/2026/08/DH_SRD_2_2026_08_25.pdf#page=72)
+
+Ao reduzir a capacidade, a ficha conserva as marcas que cabem. Se a
+capacidade aumentar depois, os espaços recuperados ficam livres. Quando a
+definição de um item equipado estiver indisponível, a ficha mostra o último
+valor conhecido, conserva as marcas e suspende novas marcações até o cálculo
+poder ser concluído. O controle de uma única armadura ativa e o registro de
+marcas por armadura estão no backlog como ITM-008.
+
 ## Ajustes pessoais
 
 Uma Definition de Pack continua imutável. **Ajustar para mim** grava um patch
