@@ -280,6 +280,12 @@ Novos Behaviors devem ser adicionados somente quando um novo conceito do domíni
 - Definitions ativas podem declarar ações contextuais com `timing: "any-rest"`.
 - Cada ação ocupa um movimento de descanso e referencia escolhas estruturadas da
   própria fonte.
+- Uma Feature da comunidade ativa pode declarar `restRecovery` para limpar PV
+  marcados ao concluir um descanso breve ou longo. O campo usa
+  `resourceId: "hp"` e uma quantidade inteira positiva. O efeito é resolvido pelo
+  vínculo da comunidade, após os movimentos e os demais efeitos do descanso.
+  A prévia usa o mesmo cálculo da confirmação. A recuperação ocupa zero
+  movimentos e é persistida junto com o descanso.
 - A Engine resolve os tipos e relações declarados; ela não conhece nomes como
   “Metamorfo” ou IDs de conteúdo oficial.
 - Referências com aplicação `reference` são persistidas e exibidas, mas não

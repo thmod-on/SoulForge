@@ -1,5 +1,6 @@
 import type { Definition, GrantedWeaponProfile, FeatureDefinition, MartialStance, PackBundle, PackManifest } from "../../domain/types";
 import { normalizeDefinitionRestTimings } from "../../domain/restTimingMigration.ts";
+import { isRestRecoveryValid } from "../../domain/restRecovery.ts";
 
 /** Valida a estrutura mínima de um pack antes de qualquer escrita no IndexedDB. */
 export function validatePackBundle(value: unknown, options: { strictItemProfiles?: boolean } = {}): PackBundle {
@@ -18,6 +19,9 @@ export function validatePackBundle(value: unknown, options: { strictItemProfiles
   for (const definition of bundle.definitions) {
     if (!isDefinitionShapeValid(definition, manifest)) throw new Error("Uma Definition é inválida ou não pertence ao Pack informado.");
     if (ids.has(definition.id)) throw new Error("O Pack contém IDs de Definition repetidos.");
+    if ("restRecovery" in definition && definition.restRecovery !== undefined && (definition.type !== "feature" || definition.sourceType !== "community" || !isRestRecoveryValid(definition.restRecovery))) {
+      throw new Error(`A Definition “${definition.name}” possui recuperação no descanso inválida.`);
+    }
     ids.add(definition.id);
   }
 

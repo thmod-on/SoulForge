@@ -11484,11 +11484,10 @@ body:has(.modal-backdrop) {
 .rest-modal {
   position: relative;
   display: grid;
-  gap: 0.9rem;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   width: min(52rem, calc(100vw - 2rem));
-  max-height: min(46rem, calc(100dvh - 2rem));
-  overflow: auto;
-  padding: 1.2rem;
+  height: min(46rem, var(--sf-modal-available-height));
+  overflow: hidden;
   border: 1px solid rgba(195, 155, 255, 0.62);
   border-radius: var(--radius-surface);
   background:
@@ -11506,16 +11505,26 @@ body:has(.modal-backdrop) {
 }
 
 .rest-modal-heading {
-  justify-content: space-between;
-  gap: 1rem;
-  padding-bottom: 0.85rem;
+  gap: 0.65rem;
+  padding: 0.55rem 1rem;
   border-bottom: 1px solid var(--color-border);
 }
 
-.rest-modal-heading h2 { margin: 0; }
-.rest-modal-heading--loadout { padding-right: 3.35rem; }
-.rest-modal--loadout { gap: 0.7rem; padding-block: 1rem; }
-.rest-modal--loadout .rest-modal-heading { padding-bottom: 0.6rem; }
+.rest-modal-heading h2 { margin: 0 auto 0 0; }
+.rest-modal-heading .modal-close { position: static; flex: none; }
+.rest-modal-body {
+  min-height: 0;
+  min-width: 0;
+  padding: 0.75rem 1rem 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.rest-modal > .sf-modal-footer {
+  border-top: 1px solid var(--color-border);
+  padding: 0.65rem 1rem;
+}
 .rest-step-label { margin: 0 0 0.2rem; color: var(--color-action); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; }
 .rest-loadout-count { border: 1px solid rgba(195, 155, 255, 0.4); border-radius: 999px; padding: 0.3rem 0.6rem; color: var(--color-gold); font-size: 0.82rem; font-weight: 800; }
 .rest-loadout-section { display: grid; gap: 0.45rem; }
@@ -11548,6 +11557,21 @@ body:has(.modal-backdrop) {
 .rest-loadout-slot--empty small { font-size: 0.7rem; }
 .rest-loadout-mini-card,
 .rest-vault-mini-card { position: relative; display: grid; min-width: 0; border: 1px solid rgba(244, 234, 219, 0.16); border-radius: 0.55rem; overflow: hidden; background: rgba(8, 5, 17, 0.62); }
+.rest-card-drag-handle {
+  position: absolute;
+  inset: 0.15rem 0.15rem auto auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-control);
+  background: rgba(8, 5, 17, 0.86);
+  color: var(--color-text);
+  font-size: 1.2rem;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
 .rest-loadout-mini-card { height: 100%; grid-template-rows: minmax(0, 1fr) auto; }
 .rest-loadout-mini-card.is-dragging,
 .rest-vault-mini-card.is-dragging { opacity: 0.34; border-color: rgba(195, 155, 255, 0.92); box-shadow: 0 0 0 2px rgba(195, 155, 255, 0.22); transform: scale(0.97); }
@@ -11563,11 +11587,11 @@ body:has(.modal-backdrop) {
 .rest-loadout-mini-preview em { padding: 0 0.48rem 0.42rem; color: #ffb3bf; font-size: 0.62rem; font-style: normal; font-weight: 700; text-transform: uppercase; }
 .rest-loadout-card-actions { justify-content: center; padding: 0.35rem; border-top: 1px solid rgba(244, 234, 219, 0.1); }
 .rest-loadout-card-actions .icon-action { min-height: 1.95rem; }
-.rest-vault-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem; max-height: min(19rem, 32dvh); margin: 0; padding: 0 0.25rem 0.2rem 0; overflow-y: auto; list-style: none; scrollbar-gutter: stable; }
+.rest-vault-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem; margin: 0; padding: 0; list-style: none; }
 .rest-vault-mini-card { grid-template-rows: minmax(0, 1fr) auto; min-height: 8.6rem; }
 .rest-vault-add { min-height: 2.15rem; border: 0; border-top: 1px solid rgba(195, 155, 255, 0.3); color: var(--color-text); background: rgba(142, 79, 196, 0.13); font-weight: 700; }
 .rest-vault-add:disabled { cursor: not-allowed; opacity: 0.45; }
-.rest-vault-add, .rest-kind-switch button, .rest-modal .modal-actions button { touch-action: manipulation; }
+.rest-vault-add, .rest-kind-switch button { touch-action: manipulation; }
 .rest-loadout-drag-ghost { position: fixed; top: 0; left: 0; z-index: 1000; display: grid; grid-template-columns: 3rem minmax(0, 1fr); align-items: center; gap: 0.55rem; width: min(11rem, calc(100vw - 2rem)); pointer-events: none; border: 1px solid var(--color-gold); border-radius: 0.65rem; padding: 0.3rem; color: var(--color-text); background: rgba(13, 7, 21, 0.97); box-shadow: 0 18px 60px rgba(0, 0, 0, 0.62), 0 0 0 2px rgba(195, 155, 255, 0.18); font-size: 0.78rem; font-weight: 800; }
 .rest-loadout-drag-ghost .rest-loadout-mini-art { min-height: 3.6rem; border-radius: 0.4rem; }
 .rest-loadout-drag-ghost strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -11706,6 +11730,64 @@ body:has(.modal-backdrop) {
 .confirmation-actions,
 .item-modal-actions {
   min-height: 3rem;
+}
+
+.sf-modal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1rem;
+  container-type: inline-size;
+}
+
+.sf-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  min-width: 0;
+  margin-inline-start: auto;
+}
+
+.sf-modal-actions .sf-action,
+.sf-modal-footer > .sf-modal-back {
+  min-width: 44px;
+  min-height: max(44px, 3rem);
+  padding: 0.5rem 0.9rem;
+  overflow-wrap: anywhere;
+  touch-action: manipulation;
+}
+
+.sf-modal-actions > .sf-action--danger:not(:disabled) {
+  border-color: rgba(255, 105, 122, 0.56);
+  background: rgba(255, 105, 122, 0.1);
+}
+
+.card-delete-dialog {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0;
+  overflow: hidden;
+  padding: 0;
+}
+
+.card-delete-heading,
+.card-delete-body,
+.card-delete-dialog > .sf-modal-footer { padding: 0.75rem 1rem; }
+.card-delete-heading { min-height: 3.75rem; padding-inline-end: 4rem; }
+.card-delete-heading h2,
+.card-delete-body > p:first-child { margin: 0; }
+.card-delete-body { min-height: 0; overflow-y: auto; overflow-wrap: anywhere; }
+.card-delete-body .danger-summary { margin-block-start: 0.75rem; }
+.card-delete-dialog > .sf-modal-footer { border-top: 1px solid var(--color-border); }
+
+:is(.rest-modal-body, .rest-loadout-card-detail-modal .modal-card-body, .card-delete-body):focus-visible {
+  outline: 2px solid var(--color-action);
+  outline-offset: -3px;
+}
+
+@container (max-width: 22rem) {
+  .sf-modal-footer > :is(.sf-modal-back, .sf-modal-actions) { width: 100%; }
+  .sf-modal-footer .sf-modal-actions { flex-direction: column; }
 }
 
 /* A criação reconstroi apenas as escolhas necessárias em cada interação.

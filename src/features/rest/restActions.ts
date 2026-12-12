@@ -1,19 +1,13 @@
 import type { Catalog } from "../../domain/catalog";
 import type { Character } from "../../domain/types";
-import { applyGameMarkerEvent } from "../game-markers/gameMarkerSync";
-import { endFeatureEffectsForCondition } from "../feature-effects/featureEffects";
-import { reactivateCardsForEvent } from "../player/cardAvailability";
-import { applyDefinitionRestMoveChoice, createDefinitionRestMoveChoice, getActiveDefinitionRestAction, isDefinitionRestMoveChoiceComplete, updateDefinitionRestMoveChoice } from "../transformations/transformationChoices";
-import { applyRestMoves, getRestMoveLimit, requiresRestRoll, type RestKind, type RestMoveChoice, type RestMoveId } from "./restRules";
-import { addRestLoadoutCard, applyRestLoadout, canContinueRestLoadout, getRestLoadoutDraft, getRestVaultCardIds, moveRestLoadoutCard, removeRestLoadoutCard, type RestLoadoutStage } from "./restLoadout";
+import { createDefinitionRestMoveChoice, getActiveDefinitionRestAction, isDefinitionRestMoveChoiceComplete, updateDefinitionRestMoveChoice } from "../transformations/transformationChoices";
+import { getRestMoveLimit, requiresRestRoll, type RestKind, type RestMoveChoice, type RestMoveId } from "./restRules";
+import { addRestLoadoutCard, canContinueRestLoadout, getRestLoadoutDraft, getRestVaultCardIds, moveRestLoadoutCard, removeRestLoadoutCard, type RestLoadoutStage } from "./restLoadout";
+import { projectRest } from "./restProjection";
+export { getRestResetEvents } from "./restProjection";
 
 export type RestActionState = { character?: Character; restDialogKind?: RestKind; restLoadoutStage?: RestLoadoutStage; restLoadoutDraftIds?: string[]; restLoadoutDetailCardId?: string; restChoices: RestMoveChoice[]; restError?: string; restKindChangePending?: boolean; restSaving?: boolean };
 export type RestActionDependencies = { catalog: Catalog; saveCharacter: (character: Character) => Promise<void>; render: () => void };
-
-/** A ordem preserva o antigo ciclo: regras genéricas primeiro, depois o descanso específico. */
-export function getRestResetEvents(kind: RestKind): ["any-rest", "short-rest" | "long-rest"] {
-  return ["any-rest", kind === "short" ? "short-rest" : "long-rest"];
-}
 
 export function handleRestAction(target: HTMLElement, state: RestActionState, dependencies: RestActionDependencies): boolean {
   if (target.closest('[data-action="open-rest"]')) { openRestDialog("short", state, dependencies); return true; }
@@ -75,9 +69,10 @@ export function handleRestAction(target: HTMLElement, state: RestActionState, de
 
 export function handleRestRollInput(target: HTMLInputElement, state: RestActionState): boolean {
   if (!target.matches("[data-rest-roll-index]")) return false;
-  const roll = Number(target.value);
-  if (!Number.isInteger(roll) || roll < 1 || roll > 4) return true;
-  state.restChoices = state.restChoices.map((choice, index) => index === Number(target.dataset.restRollIndex) ? { ...choice, roll } : choice);
+  const value = Number(target.value);
+  const roll = Number.isInteger(value) && value >= 1 && value <= 4 ? value : undefined;
+  const choiceIndex = Number(target.dataset.restRollIndex);
+  state.restChoices = state.restChoices.map((choice, index) => index === choiceIndex && choice.id !== "definition-action" ? { ...choice, roll } : choice);
   state.restError = undefined;
   return true;
 }
@@ -112,14 +107,7 @@ async function confirmRest(state: RestActionState, dependencies: RestActionDepen
   if (state.restChoices.some((choice) => choice.id === "definition-action" && !isDefinitionRestMoveChoiceComplete(choice, dependencies.catalog.transformations.find((entry) => entry.id === choice.sourceDefinitionId)))) { state.restError = "Complete as escolhas do movimento de descanso antes de concluir."; dependencies.render(); return; }
   const activeCardIds = state.restLoadoutDraftIds ?? getRestLoadoutDraft(character);
   if (!canContinueRestLoadout(character, activeCardIds)) { state.restError = "O Loadout temporário não é válido."; dependencies.render(); return; }
-  let updated = applyRestLoadout(character, activeCardIds);
-  updated = applyRestMoves(updated, kind, state.restChoices);
-  for (const choice of state.restChoices) if (choice.id === "definition-action") updated = applyDefinitionRestMoveChoice(updated, choice);
-  updated = reactivateCardsForEvent(updated, kind === "long" ? "long-rest" : "rest");
-  for (const event of getRestResetEvents(kind)) {
-    updated = endFeatureEffectsForCondition(updated, dependencies.catalog, event);
-    updated = applyGameMarkerEvent(updated, dependencies.catalog, event);
-  }
+  const updated = { ...projectRest(character, kind, state.restChoices, activeCardIds, dependencies.catalog).character };
   state.restSaving = true;
   try {
     await dependencies.saveCharacter(updated);

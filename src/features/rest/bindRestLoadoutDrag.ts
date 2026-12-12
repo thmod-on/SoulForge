@@ -2,6 +2,9 @@ type DragSource = "loadout" | "vault";
 type DragState = { cardId?: string; source?: DragSource; sourceElement?: HTMLElement; pointerId?: number; startX: number; startY: number; dragging: boolean; ghost?: HTMLDivElement; slotIndex?: number; overVault: boolean; suppressNextClick: boolean };
 
 const drag: DragState = { startX: 0, startY: 0, dragging: false, overVault: false, suppressNextClick: false };
+let scrollFrame = 0;
+let pointerX = 0;
+let pointerY = 0;
 
 export type RestLoadoutDragDependencies = { isActive: () => boolean; getDraft: () => string[] | undefined; setDraft: (draft: string[]) => void };
 
@@ -14,8 +17,10 @@ export function consumeRestLoadoutDragClickSuppression(): boolean {
 export function bindRestLoadoutDragEvents(dependencies: RestLoadoutDragDependencies): void {
   document.addEventListener("pointerdown", (event) => {
     if (!(event.target instanceof HTMLElement) || event.button !== 0 || !dependencies.isActive()) return;
+    drag.suppressNextClick = false;
     const card = event.target.closest<HTMLElement>("[data-rest-loadout-drag-card]");
     if (!card || event.target.closest("button[data-action]:not([data-action=\"view-rest-loadout-card\"])") || event.target.closest("[data-rest-loadout-fallback]")) return;
+    if (event.pointerType === "touch" && !event.target.closest("[data-rest-drag-handle]")) return;
     const source = card.dataset.restLoadoutSource as DragSource | undefined;
     if (!source || !card.dataset.cardId) return;
     drag.cardId = card.dataset.cardId; drag.source = source; drag.sourceElement = card; drag.pointerId = event.pointerId; drag.startX = event.clientX; drag.startY = event.clientY; drag.dragging = false; drag.slotIndex = undefined; drag.overVault = false;
@@ -25,12 +30,17 @@ export function bindRestLoadoutDragEvents(dependencies: RestLoadoutDragDependenc
     if (!drag.dragging && Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 8) return;
     event.preventDefault();
     if (!drag.dragging) { createGhost(event.clientX, event.clientY); drag.dragging = true; drag.suppressNextClick = true; markAvailableSlots(); }
-    updateGhost(event.clientX, event.clientY); updateTarget(event.clientX, event.clientY);
+    pointerX = event.clientX;
+    pointerY = event.clientY;
+    updateGhost(pointerX, pointerY);
+    updateTarget(pointerX, pointerY);
+    if (!scrollFrame) scrollFrame = requestAnimationFrame(scrollTowardPointer);
   }, { passive: false });
   document.addEventListener("pointerup", (event) => {
     if (!drag.cardId || drag.pointerId !== event.pointerId) return;
     if (!drag.dragging) { endDrag(); return; }
     event.preventDefault();
+    updateTarget(event.clientX, event.clientY);
     const { cardId, source, slotIndex, overVault } = drag;
     endDrag();
     if (!cardId || !source) return;
@@ -43,6 +53,22 @@ export function bindRestLoadoutDragEvents(dependencies: RestLoadoutDragDependenc
     }
   });
   document.addEventListener("pointercancel", (event) => { if (drag.pointerId === event.pointerId) endDrag(); });
+}
+
+function scrollTowardPointer(): void {
+  scrollFrame = 0;
+  const body = drag.sourceElement?.closest<HTMLElement>(".rest-modal-body");
+  if (!drag.dragging || !body) return;
+  const bounds = body.getBoundingClientRect();
+  if (pointerX < bounds.left || pointerX > bounds.right) return;
+  const edge = Math.min(bounds.height / 4, 36);
+  const step = pointerY < bounds.top + edge ? -10 : pointerY > bounds.bottom - edge ? 10 : 0;
+  if (!step) return;
+  const previous = body.scrollTop;
+  body.scrollTop += step;
+  if (body.scrollTop === previous) return;
+  updateTarget(pointerX, pointerY);
+  scrollFrame = requestAnimationFrame(scrollTowardPointer);
 }
 
 function createGhost(x: number, y: number): void {
@@ -64,4 +90,16 @@ function updateTarget(x: number, y: number): void {
 function markAvailableSlots(): void { if (drag.source === "vault") document.querySelectorAll<HTMLElement>('[data-rest-loadout-slot-empty="true"]').forEach((entry) => entry.classList.add("is-drop-available")); }
 function clearCurrentTarget(): void { document.querySelectorAll("[data-rest-loadout-slot], [data-rest-vault-dropzone]").forEach((entry) => entry.classList.remove("is-drop-target")); drag.slotIndex = undefined; drag.overVault = false; }
 function clearDropStyles(): void { clearCurrentTarget(); document.querySelectorAll('[data-rest-loadout-slot-empty="true"]').forEach((entry) => entry.classList.remove("is-drop-available")); }
-function endDrag(): void { drag.ghost?.remove(); drag.sourceElement?.classList.remove("is-dragging"); drag.cardId = undefined; drag.source = undefined; drag.sourceElement = undefined; drag.pointerId = undefined; drag.ghost = undefined; drag.dragging = false; clearDropStyles(); }
+function endDrag(): void {
+  cancelAnimationFrame(scrollFrame);
+  scrollFrame = 0;
+  drag.ghost?.remove();
+  drag.sourceElement?.classList.remove("is-dragging");
+  drag.cardId = undefined;
+  drag.source = undefined;
+  drag.sourceElement = undefined;
+  drag.pointerId = undefined;
+  drag.ghost = undefined;
+  drag.dragging = false;
+  clearDropStyles();
+}

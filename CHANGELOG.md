@@ -4,6 +4,24 @@ Todas as mudanças relevantes do SoulForge serão registradas neste arquivo.
 
 O formato segue, de maneira simplificada, a convenção de *Keep a Changelog* e as versões seguem o Versionamento Semântico.
 
+## [0.49.0]
+
+### Adicionado
+
+- **Resistente**, da comunidade Frostborne, limpa até 1 PV marcado após os
+  movimentos de um descanso breve ou longo, sem ocupar um movimento. A prévia
+  mostra a recuperação adicional e se ainda falta informar o d4. A automação
+  acompanha o Pack privado **Hope & Fear – Comunidades `1.1.0-local`**.
+
+### Alterado
+
+- O Loadout e os Movimentos do descanso mantêm as ações à vista, com rolagem
+  no corpo do diálogo e altura estável ao alternar o tipo de descanso. A
+  alça da carta facilita o arraste por toque, e voltar de um detalhe ou de
+  outra etapa preserva a posição da lista.
+- A confirmação de exclusão de cartas no Compendium usa o mesmo padrão de
+  rodapé, com a ação destrutiva destacada.
+
 ## [0.48.0]
 
 ### Adicionado

@@ -66,3 +66,27 @@ it.each([true, false])("protege carta usada por ficha ativa ou outra ficha (%s)"
   expect(root.querySelector("[role=dialog]")?.textContent).toContain("vinculada a uma ficha");
   expect(root.querySelector('[data-action="confirm-delete-compendium-card"]')).toBeNull();
 });
+
+it("mantém Cancelar em foco e o rodapé no diálogo enquanto a exclusão está pendente", async () => {
+  const { root, deps, act } = mount("todos");
+  deps.deleteCustomDefinition = vi.fn().mockRejectedValue(new Error("Falha na gravação"));
+  const remove = '[data-action="delete-compendium-card"][data-card-id="card.test.one"]';
+  act(remove);
+  const footer = root.querySelector(".sf-modal-footer")!;
+  const cancel = footer.querySelector<HTMLButtonElement>("button")!;
+  const confirm = footer.querySelector<HTMLButtonElement>('[data-action="confirm-delete-compendium-card"]')!;
+  expect(confirm.classList.contains("sf-action--danger")).toBe(true);
+  expect(footer.querySelector("[data-card-delete-error]")).toBeNull();
+
+  confirm.focus();
+  act('[data-action="confirm-delete-compendium-card"]');
+  expect(confirm.disabled).toBe(true);
+  expect(document.activeElement).toBe(cancel);
+  cancel.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  expect(root.querySelector(".sf-modal-footer")).toBe(footer);
+
+  await vi.waitFor(() => expect(confirm.disabled).toBe(false));
+  expect(root.querySelector('[role="alert"]')?.textContent).toBeTruthy();
+  cancel.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  expect(document.activeElement).toBe(root.querySelector(remove));
+});

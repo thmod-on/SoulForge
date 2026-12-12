@@ -518,6 +518,7 @@ export type FeatureDefinition = BaseDefinition & {
   characterFields?: FeatureCharacterFieldDefinition[];
   grantedWeapon?: GrantedWeaponProfile;
   martialStances?: MartialStance[];
+  restRecovery?: { resourceId: "hp"; amount: number };
 };
 
 export type Definition = DomainDefinition | CardDefinition | ItemDefinition | ClassDefinition | SubclassDefinition | AncestryDefinition | CommunityDefinition | TransformationDefinition | ConditionDefinition | FeatureDefinition;

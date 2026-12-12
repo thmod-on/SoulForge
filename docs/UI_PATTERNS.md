@@ -135,6 +135,9 @@ As classes históricas `primary-action`, `secondary-action`, `danger-action` e `
 
 - todo modal deve ser aberto dentro de `modal-backdrop`; o backdrop aplica a camada de foco e o desfoque discreto;
 - a superfície do modal usa raio, sombra e animação de entrada comuns; cabeçalho e rodapé não devem se mover conforme o conteúdo do corpo muda;
+- Use `sf-modal-footer` e `sf-modal-actions` para manter as ações visíveis enquanto o corpo rola. Agrupe **Cancelar** antes da ação de avanço, confirmação ou exclusão, com a mesma ordem visual e de teclado. A navegação para a etapa anterior fica separada do par de ações.
+- Use `sf-action--primary` para avançar ou confirmar, `sf-action--secondary` para cancelar ou voltar e `sf-action--danger` com um rótulo explícito para exclusões. O par fica alinhado à direita quando cabe e empilha em largura estreita. Os rótulos podem ocupar mais de uma linha e os alvos mantêm pelo menos 44 × 44 px.
+- Ao abrir um detalhe sobre outro diálogo, mantenha o corpo anterior na mesma posição e devolva o foco ao controle que abriu o detalhe. No descanso, o Loadout e os Movimentos conservam suas posições ao trocar de etapa.
 - a animação é exclusivamente de opacidade e transformação e é reduzida quando o sistema solicita menos movimento.
 
 ## Estados de interface

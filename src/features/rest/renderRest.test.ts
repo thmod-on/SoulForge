@@ -1,16 +1,15 @@
-import { describe, expect, it, vi } from "vitest";
+// @vitest-environment happy-dom
+import { describe, expect, it } from "vitest";
 import { demoCharacter } from "../../domain/demoCharacter";
 import { createCatalog } from "../../domain/catalog";
 import type { AncestryDefinition, FeatureDefinition, TransformationDefinition } from "../../domain/types";
-const { patchSurface } = vi.hoisted(() => ({ patchSurface: vi.fn(() => true) }));
-vi.mock("../../app/patchSurface", () => ({ patchSurface }));
 import { renderRestLoadoutCardDetailModal, renderRestModal, renderRestModalInPlace } from "./renderRest";
 
 describe("renderRestModal", () => {
   it("usa a nomenclatura de descanso sem alterar os contratos de rest", () => {
     const html = renderRestModal(demoCharacter, "short", [], undefined, { escapeHtml: (value) => value, catalog: createCatalog([], []) });
 
-    expect(html).toContain('<h2 id="rest-modal-title">Descanso</h2>');
+    expect(html).toContain('<h2 id="rest-modal-title" tabindex="-1">Descanso</h2>');
     expect(html).toContain('aria-label="Fechar descanso"');
     expect(html).toContain('aria-label="Tipo de descanso"');
     expect(html).toContain("movimentos de descanso");
@@ -37,8 +36,12 @@ describe("renderRestModal", () => {
     expect(html.match(/data-rest-loadout-slot-index/g) ?? []).toHaveLength(5);
     expect(html.match(/data-rest-loadout-slot-empty="true"/g) ?? []).toHaveLength(4);
     expect(html).toContain('<img src="/art.webp" alt="" draggable="false" />');
-    expect(html).toContain('class="rest-modal-heading rest-modal-heading--loadout"');
-    expect(html).toContain('class="rest-modal rest-modal--loadout sf-scroll-region"');
+    expect(html).toContain('class="rest-modal rest-modal--loadout"');
+    const root = document.createElement("div");
+    root.innerHTML = html;
+    expect(root.querySelector(".rest-modal-body .rest-vault-grid")).not.toBeNull();
+    const footer = root.querySelector(".rest-modal > .sf-modal-footer");
+    expect([...footer!.querySelectorAll("button")].map((button) => button.textContent)).toEqual(["Cancelar", "Continuar para movimentos"]);
     expect(html).toContain('class="rest-guidance rest-loadout-guidance"');
     expect(html).not.toContain("INÍCIO DO DESCANSO");
     expect(html).not.toContain('data-action="confirm-rest"');
@@ -97,11 +100,23 @@ describe("renderRestModal", () => {
     expect(html).toContain("Verifique se o Pack “Transformações” está atualizado.");
   });
 
-  it("atualiza somente o modal aberto e preserva sua rolagem", () => {
-    const root = {} as HTMLElement;
-    const catalog = createCatalog([], []);
+  it("mantém a instância do corpo e a rolagem de cada etapa ao atualizar o modal", () => {
+    const root = document.createElement("div");
+    const deps = { escapeHtml: String, catalog: createCatalog([], []) };
+    root.innerHTML = renderRestModal(demoCharacter, "short", [], undefined, deps, "loadout");
+    const body = root.querySelector<HTMLElement>(".rest-modal-body")!;
+    body.scrollTop = 118;
 
-    expect(renderRestModalInPlace(root, demoCharacter, "short", [], undefined, { escapeHtml: (value) => value, catalog })).toBe(true);
-    expect(patchSurface).toHaveBeenCalledWith(root, ".rest-modal", expect.stringContaining('class="rest-modal'), { scrollSelector: ".rest-modal" });
+    expect(renderRestModalInPlace(root, demoCharacter, "long", [], undefined, deps, "loadout")).toBe(true);
+    expect(root.querySelector(".rest-modal-body")).toBe(body);
+    expect(body.scrollTop).toBe(118);
+
+    expect(renderRestModalInPlace(root, demoCharacter, "long", [], undefined, deps, "moves")).toBe(true);
+    expect(body.scrollTop).toBe(0);
+    body.scrollTop = 60;
+    renderRestModalInPlace(root, demoCharacter, "long", [], undefined, deps, "loadout");
+    expect(body.scrollTop).toBe(118);
+    renderRestModalInPlace(root, demoCharacter, "long", [], undefined, deps, "moves");
+    expect(body.scrollTop).toBe(60);
   });
 });

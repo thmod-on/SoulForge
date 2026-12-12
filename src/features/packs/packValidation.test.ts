@@ -116,6 +116,20 @@ describe("validação de Packs", () => {
     expect(() => validatePackBundle({ format: "soulforge-pack-v1", manifest, definitions: [{ ...trance, sheetModifiers: [{ kind: "rest-move-bonus", amount: 0 }] }] })).toThrow("modificadores de ficha inválidos");
   });
 
+  it("valida recuperação declarativa de PV no descanso em Features de comunidade", () => {
+    const community = { id: "community.test", type: "community", packId: manifest.id, name: "Comunidade", summary: "Origem.", adjectives: ["forte", "atenta", "curiosa", "firme", "calma", "constante"], featureId: "feature.test.recovery" };
+    const hardy = { id: community.featureId, type: "feature", packId: manifest.id, name: "Resistente", summary: "Recuperação.", sourceType: "community", sourceId: community.id, tier: "community" };
+    const bundle = (definition: unknown, definitions: unknown[] = [community]) =>
+      ({ format: "soulforge-pack-v1", manifest, definitions: [...definitions, definition] });
+    expect(validatePackBundle(bundle(hardy)).definitions).toContainEqual(hardy);
+    expect(validatePackBundle(bundle({ ...hardy, restRecovery: { resourceId: "hp", amount: 1 } })).definitions)
+      .toContainEqual({ ...hardy, restRecovery: { resourceId: "hp", amount: 1 } });
+    for (const restRecovery of [null, [], { resourceId: "hp" }, { resourceId: "hp", amount: 0 }, { resourceId: "hp", amount: -1 }, { resourceId: "hp", amount: 1.5 }, { resourceId: "stress", amount: 1 }]) {
+      expect(() => validatePackBundle(bundle({ ...hardy, restRecovery }))).toThrow();
+    }
+    expect(() => validatePackBundle(bundle({ ...feature, restRecovery: { resourceId: "hp", amount: 1 } }, []))).toThrow();
+  });
+
   it("aceita condições declarativas de armadura equipada e cartas de domínio", () => {
     const card = {
       id: "card.test.condicional", type: "card" as const, packId: manifest.id, name: "Bônus condicionado", summary: "Bônus conforme o Loadout.",

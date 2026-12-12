@@ -107,7 +107,7 @@ import { renderCharacterIdentityModal as renderCharacterIdentityModalView } from
 import { getSubclassStageSkills } from "./features/player/subclassTrack";
 import type { RestKind, RestMoveChoice } from "./features/rest/restRules";
 import type { RestLoadoutStage } from "./features/rest/restLoadout";
-import { renderRestLoadoutCardDetailModal, renderRestModal as renderRestModalView, renderRestModalInPlace } from "./features/rest/renderRest";
+import { handleRestDialogKeydown, renderRestLoadoutCardDetailModal, renderRestModal as renderRestModalView, renderRestModalInPlace, syncRestCardDetail, updateRestRollFeedback } from "./features/rest/renderRest";
 import { handleRestAction, handleRestDefinitionChoiceInput, handleRestRollInput } from "./features/rest/restActions";
 import { bindRestLoadoutDragEvents, consumeRestLoadoutDragClickSuppression } from "./features/rest/bindRestLoadoutDrag";
 import {
@@ -1080,7 +1080,12 @@ const renderCharacterCreationInPlace = (options: { resetScroll?: boolean; reveal
     render({ resetCreationScroll: options.resetScroll });
   }
 };
-const renderRestInPlace = (): void => { if (!renderRestModalInPlace(appRoot, state.character, state.restDialogKind, state.restChoices, state.restError, { escapeHtml, catalog }, state.restLoadoutStage, state.restLoadoutDraftIds, state.restKindChangePending)) render({ preserveMainScroll: true }); };
+const renderRestInPlace = (): void => {
+  if (renderRestModalInPlace(appRoot, state.character, state.restDialogKind, state.restChoices, state.restError, { escapeHtml, catalog }, state.restLoadoutStage, state.restLoadoutDraftIds, state.restKindChangePending)) return;
+  const wasOpen = Boolean(appRoot.querySelector(".rest-modal"));
+  render({ preserveMainScroll: true });
+  if (state.restDialogKind || wasOpen) appRoot.querySelector<HTMLElement>(state.restDialogKind ? "#rest-modal-title" : '[data-action="open-rest"]')?.focus({ preventScroll: true });
+};
 const compendiumSearchSelector = "[data-compendium-card-search],[data-compendium-item-search],[data-compendium-ancestry-search],[data-compendium-community-search],[data-compendium-transformation-search],[data-compendium-condition-search]";
 const compendiumButtonFilterSelector = "[data-compendium-domain-filter],[data-compendium-tier-filter],[data-compendium-item-filter],[data-compendium-item-tier-filter],[data-compendium-ancestry-source],[data-action='clear-compendium-item-filters']";
 
@@ -1310,7 +1315,7 @@ function bindEvents(): void {
     resumeLibrary();
     if (consumeInventoryDragClickSuppression(event)) { event.preventDefault(); return; }
     if ((state.armorReplacement && handleArmorReplacementAction(target, getInventoryActionDependencies())) || (modalBackdropPointerDown && target.matches("[data-armor-replacement-backdrop]") && cancelArmorReplacement(getInventoryActionDependencies()))) { modalBackdropPointerDown = false; return; }
-    if (consumeRestLoadoutDragClickSuppression()) { event.preventDefault(); return; }
+    if (consumeRestLoadoutDragClickSuppression() && event.detail > 0) { event.preventDefault(); return; }
     if (state.restSaving && target.closest(".rest-modal, [data-modal-backdrop]")) return;
     if (handleCompendiumCardDelete(target, appRoot, getCardFeatureDependencies, refreshCompendiumResults, modalBackdropPointerDown)) { modalBackdropPointerDown = false; return; }
 
@@ -1372,8 +1377,8 @@ function bindEvents(): void {
       return;
     }
 
-    if (target.matches("[data-rest-loadout-detail-backdrop]") || target.closest('[data-action="close-rest-loadout-card-detail"]')) { state.restLoadoutDetailCardId = undefined; render({ preserveMainScroll: true }); return; }
-
+    if (target.matches("[data-rest-loadout-detail-backdrop]") || target.closest('[data-action="close-rest-loadout-card-detail"]')) { state.restLoadoutDetailCardId = undefined; syncRestCardDetail(appRoot, undefined, { escapeHtml, catalog }); return; }
+    if (target.closest(".rest-modal [data-modal-close]")) { state.restDialogKind = undefined; state.restLoadoutStage = undefined; state.restLoadoutDraftIds = undefined; state.restChoices = []; state.restError = undefined; state.restKindChangePending = false; renderRestInPlace(); return; }
     if (handleCustomResourceAction(target, { state, escapeHtml, saveCharacter, render: () => render({ preserveMainScroll: true }) })) return;
 
     if (target.closest("[data-modal-close]")) {
@@ -1549,7 +1554,7 @@ function bindEvents(): void {
 
     if (handleStoredDiceAction(target, { state, catalog, saveCharacter, render: () => render({ preserveMainScroll: true }), escapeHtml })) return;
 
-    const restLoadoutDetail = target.closest<HTMLElement>('[data-action="view-rest-loadout-card"]'); if (restLoadoutDetail?.dataset.cardId && state.restLoadoutStage === "loadout") { state.restLoadoutDetailCardId = restLoadoutDetail.dataset.cardId; render({ preserveMainScroll: true }); return; }
+    const restLoadoutDetail = target.closest<HTMLElement>('[data-action="view-rest-loadout-card"]'); if (restLoadoutDetail?.dataset.cardId && state.restLoadoutStage === "loadout" && catalog.cards.some(({ id }) => id === restLoadoutDetail.dataset.cardId)) { state.restLoadoutDetailCardId = restLoadoutDetail.dataset.cardId; syncRestCardDetail(appRoot, state.restLoadoutDetailCardId, { escapeHtml, catalog }, restLoadoutDetail); return; }
 
     if (handleRestAction(target, state, { catalog, saveCharacter: (character) => saveCharacter(character, () => {}), render: renderRestInPlace })) {
       return;
@@ -2372,7 +2377,7 @@ function bindEvents(): void {
     if (handleCharacterScarEscape(event, getCharacterScarDependencies())) return; if (state.character && handleCharacterTransformationEscape(event, getCharacterTransformationDependencies())) return;
     if (handleAttributeDetailEscape(event, state, () => render({ preserveMainScroll: true }))) return;
     if (handleCustomResourceEscape(event, state, () => render({ preserveMainScroll: true }))) return;
-    if (event.key === "Escape" && state.restLoadoutDetailCardId) { state.restLoadoutDetailCardId = undefined; render({ preserveMainScroll: true }); return; }
+    if (handleRestDialogKeydown(event, appRoot)) return;
     if (event.key === "Escape" && state.modalCardId) {
       const restoreActiveCardFocus = isRememberedActiveCard(state.character?.id, state.modalCardId);
       state.modalCardId = undefined;
@@ -2441,7 +2446,7 @@ function bindEvents(): void {
       render();
     }
 
-    if (event.key === "Escape" && (state.cardModalOpen || state.deletingCompendiumCardId)) {
+    if (event.key === "Escape" && state.cardModalOpen) {
       state.cardModalOpen = false;
       state.editingCompendiumCardId = undefined;
       state.deletingCompendiumCardId = undefined;
@@ -2488,6 +2493,7 @@ function bindEvents(): void {
     }
 
     if (target.closest("[data-item-derived-row]")) updateItemDerivedModifierPreview(target);
+    if (handleRestRollInput(target, state)) { updateRestRollFeedback(target, state, catalog); return; }
     if (target.matches("[data-item-managed-quantity]")) updateInventoryMovePreview(target, state.character, catalog);
 
     if (target.matches("[data-inventory-search]")) {
@@ -2532,10 +2538,7 @@ function bindEvents(): void {
       syncCardActivationDialog(appRoot);
       return;
     }
-    if (target instanceof HTMLInputElement && target.matches("[data-rest-roll-index]")) {
-      handleRestRollInput(target, state);
-      return;
-    }
+    if (target instanceof HTMLInputElement && handleRestRollInput(target, state)) { updateRestRollFeedback(target, state, catalog); return; }
     if (target instanceof HTMLSelectElement && target.matches("[data-rest-definition-choice-index]")) { handleRestDefinitionChoiceInput(target, state, catalog); renderRestInPlace(); return; }
     if (target instanceof HTMLSelectElement && handleCompendiumItemFilterChange(target, state, refreshCompendiumResults)) return;
     if (target instanceof HTMLSelectElement && target.matches("[data-compendium-community-pack-filter]")) {

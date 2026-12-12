@@ -62,7 +62,11 @@ function renderCardDeleteDialog(dependencies: CardFeatureDependencies): string {
   const card = state.deletingCompendiumCardId ? catalog.cards.find((entry) => entry.id === state.deletingCompendiumCardId) : undefined;
   if (!card || card.packId !== "local") return "";
   const isInDeck = isCardInUse(state, card.id);
-  return `<div class="modal-backdrop" data-modal-backdrop data-card-delete-backdrop><section class="container-modal danger-modal" role="dialog" aria-modal="true" aria-labelledby="delete-card-title"><button class="modal-close" type="button" data-action="cancel-delete-compendium-card" aria-label="Cancelar exclusão">×</button><span class="resource-modal-label">Compendium</span><h2 id="delete-card-title">Excluir carta?</h2><p>A carta <strong>${escapeHtml(card.name)}</strong> ${isInDeck ? "está vinculada a uma ficha neste dispositivo." : "será removida deste dispositivo."}</p><div class="danger-summary"><strong>!</strong><span>${isInDeck ? "Remova a carta do deck antes de excluí-la." : "Esta ação não pode ser desfeita."}</span></div><div class="confirmation-actions"><button class="sf-action sf-action--secondary secondary-action" type="button" data-action="cancel-delete-compendium-card">Cancelar</button><p class="form-error" data-card-delete-error role="alert" hidden></p>${isInDeck ? "" : '<button class="sf-action sf-action--danger danger-action" type="button" data-action="confirm-delete-compendium-card">Excluir carta</button>'}</div></section></div>`;
+  return `<div class="modal-backdrop" data-modal-backdrop data-card-delete-backdrop><section class="container-modal danger-modal card-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-card-title"><header class="card-delete-heading"><button class="modal-close" type="button" data-action="cancel-delete-compendium-card" aria-label="Cancelar exclusão">×</button>
+    <span class="resource-modal-label">Compendium</span><h2 id="delete-card-title">Excluir carta?</h2></header>
+    <div class="card-delete-body sf-scroll-region" tabindex="0" role="region" aria-label="Consequências da exclusão"><p>A carta <strong>${escapeHtml(card.name)}</strong> ${isInDeck ? "está vinculada a uma ficha neste dispositivo." : "será removida deste dispositivo."}</p><div class="danger-summary"><strong>!</strong><span>${isInDeck ? "Remova a carta do deck antes de excluí-la." : "Esta ação não pode ser desfeita."}</span></div><p class="form-error" data-card-delete-error role="alert" hidden></p></div>
+    <footer class="sf-modal-footer"><div class="sf-modal-actions"><button class="sf-action sf-action--secondary" type="button" data-action="cancel-delete-compendium-card">Cancelar</button>${isInDeck ? "" : '<button class="sf-action sf-action--danger" type="button" data-action="confirm-delete-compendium-card">Excluir carta</button>'}</div></footer>
+  </section></div>`;
 }
 
 export function renderCardModal(cardId: string | undefined, dependencies: CardFeatureDependencies): string {
@@ -163,14 +167,14 @@ export function handleCompendiumCardDelete(target: HTMLElement, root: HTMLElemen
     state.deletingCompendiumCardId = card.id;
     host.innerHTML = renderCardDeleteDialog(deps);
     document.body.classList.add("has-modal");
-    host.querySelector<HTMLElement>(".confirmation-actions button")?.focus({ preventScroll: true });
+    host.querySelector<HTMLElement>(".sf-modal-actions button")?.focus({ preventScroll: true });
     host.onkeydown = (event) => {
-      if (event.key === "Escape" && !host.querySelector('[data-action="confirm-delete-compendium-card"]:disabled')) {
+      if (event.key === "Escape") {
         event.stopPropagation();
-        close(true);
+        if (!host.querySelector('[data-action="confirm-delete-compendium-card"]:disabled')) close(true);
       }
       if (event.key === "Tab") {
-        const controls = [...host.querySelectorAll<HTMLButtonElement>("button:not(:disabled)")];
+        const controls = [...host.querySelectorAll<HTMLElement>('button:not(:disabled), [tabindex="0"]')];
         if (event.shiftKey && document.activeElement === controls[0]) { event.preventDefault(); controls.at(-1)?.focus(); }
         else if (!event.shiftKey && document.activeElement === controls.at(-1)) { event.preventDefault(); controls[0]?.focus(); }
       }
@@ -180,10 +184,11 @@ export function handleCompendiumCardDelete(target: HTMLElement, root: HTMLElemen
   } else if (button && !button.disabled) {
     const card = deps.catalog.cards.find(({ id, packId }) => id === state.deletingCompendiumCardId && packId === "local");
     if (!card) return true;
+    host.querySelector<HTMLElement>(".sf-modal-actions button")?.focus({ preventScroll: true });
     button.disabled = true;
     const showError = (message: string) => {
       const error = host.querySelector<HTMLElement>("[data-card-delete-error]");
-      if (error) { error.hidden = false; error.textContent = message; }
+      if (error) { error.hidden = false; error.textContent = message; error.scrollIntoView({ block: "nearest" }); }
     };
     void (async () => {
       try {
