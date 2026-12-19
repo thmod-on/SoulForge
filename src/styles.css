@@ -11600,7 +11600,8 @@ body:has(.modal-backdrop) {
 
 .rest-kind-switch { gap: 0.5rem; margin: 0.85rem 0 0; }
 .rest-kind-switch button,
-.rest-roll-controls button {
+.rest-roll-controls button,
+.beastform-modes .sf-tab {
   border: 1px solid var(--color-border);
   background: transparent;
   color: var(--color-text);
@@ -11610,7 +11611,8 @@ body:has(.modal-backdrop) {
   min-height: 2.3rem;
   border-radius: var(--radius-control);
 }
-.rest-kind-switch button.is-active { border-color: var(--color-gold); color: var(--color-gold); background: rgba(195, 155, 255, 0.1); }
+.rest-kind-switch button.is-active,
+.beastform-modes .sf-tab[aria-pressed="true"] { border-color: var(--color-gold); color: var(--color-gold); background: rgba(195, 155, 255, 0.1); }
 
 .rest-move-options {
   display: grid;
@@ -11779,6 +11781,151 @@ body:has(.modal-backdrop) {
 .card-delete-body { min-height: 0; overflow-y: auto; overflow-wrap: anywhere; }
 .card-delete-body .danger-summary { margin-block-start: 0.75rem; }
 .card-delete-dialog > .sf-modal-footer { border-top: 1px solid var(--color-border); }
+
+.beastform-dialog {
+  width: min(42rem, calc(100% - 2rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+  max-height: calc(100dvh - 2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-surface);
+  color: var(--color-text);
+  background: linear-gradient(var(--color-panel), var(--color-panel)), var(--color-bg);
+  box-shadow: 0 1.2rem 3rem rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+
+.beastform-dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.beastform-dialog:has([data-beastform-field="form"]) { height: min(42rem, calc(100dvh - 2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))); }
+.beastform-dialog--detail {
+  width: min(56rem, calc(100% - 2rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+  height: min(38rem, calc(100dvh - 2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
+}
+.beastform-dialog::backdrop { background: rgba(6, 3, 12, 0.76); }
+.beastform-dialog-heading,
+.beastform-dialog-body,
+.beastform-dialog-footer { min-width: 0; padding: 0.75rem 1rem; overflow-wrap: anywhere; }
+.beastform-dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; border-bottom: 1px solid var(--color-border); }
+.beastform-dialog-heading h2 { margin: 0; }
+.beastform-dialog-body { overflow-y: auto; overscroll-behavior: contain; }
+.beastform-dialog-body:focus-visible { outline: 2px solid var(--color-action); outline-offset: -3px; }
+.beastform-dialog-detail-body {
+  display: grid;
+  grid-template-columns: minmax(11rem, 0.65fr) minmax(0, 1.35fr);
+  gap: 0;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.beastform-dialog-detail-art {
+  min-height: 0;
+  background: radial-gradient(circle at center, rgba(142, 79, 196, 0.3), transparent 66%), var(--texture-sheet), var(--color-deep);
+  background-position: center;
+  background-size: auto, cover, auto;
+}
+.beastform-dialog-detail-content {
+  display: grid;
+  align-content: start;
+  gap: 0.85rem;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.5rem;
+}
+.beastform-dialog-detail-content:focus-visible { outline: 2px solid var(--color-action); outline-offset: -3px; }
+.beastform-dialog-footer { border-top: 1px solid var(--color-border); }
+.beastform-dialog-footer p { margin: 0 0 0.6rem; color: var(--color-muted); }
+.beastform-choice { display: grid; gap: 0.75rem; }
+.beastform-choice [hidden] { display: none; }
+.beastform-selection-context { display: grid; gap: 0.2rem; }
+.beastform-selection-context span { color: var(--color-muted); font-size: 0.85rem; }
+.beastform-selection-context p { margin: 0; color: var(--color-text); }
+.beastform-availability { margin: 0; padding: 0.75rem; border: 1px solid rgba(201, 46, 66, 0.44); border-left: 3px solid var(--color-fear); color: var(--color-text); background: rgba(201, 46, 66, 0.1); font-weight: 600; }
+.beastform-choice select,
+.beastform-dialog .sf-tab,
+.beastform-dialog-heading button { min-height: 44px; min-width: 44px; }
+.beastform-modes,
+.beastform-effect-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.beastform-art {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid rgba(216, 182, 128, 0.46);
+  border-radius: 0.55rem;
+  color: var(--color-gold);
+  background: linear-gradient(135deg, #30203f, #100c19);
+}
+.beastform-art::after {
+  position: absolute;
+  inset: 0;
+  background: url("/assets/beastform/generic/beastform-symbol.svg") center / cover no-repeat;
+  content: "";
+}
+.beastform-art--scene { width: 2.75rem; font-size: 1.5rem; }
+.beastform-art--preview { width: 6.5rem; max-width: 100%; font-size: 3rem; }
+.beastform-art--detail { width: 100%; height: 100%; aspect-ratio: auto; border: 0; border-radius: 0; background: transparent; font-size: 3rem; }
+.beastform-art--detail::after { inset: 1rem; background-size: contain; }
+.beastform-effect-identity,
+.beastform-preview-heading { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
+.beastform-effect-identity { flex: 0 1 30%; }
+.beastform-effect-identity .active-effect-title { flex: 1; min-width: 0; }
+.beastform-preview { display: grid; gap: 0.75rem; }
+.beastform-preview-heading > div { min-width: 0; }
+.beastform-preview-heading h3,
+.beastform-preview-heading p { margin: 0; }
+.beastform-preview-heading p { margin-top: 0.35rem; }
+.beastform-preview .beastform-profile,
+.beastform-preview h4,
+.beastform-preview .beastform-feature-list { margin: 0; }
+@media (max-width: 42rem) {
+  .beastform-effect-identity { flex-basis: auto; width: 100%; }
+  .beastform-art--preview { width: 5rem; }
+  .beastform-dialog-detail-body { grid-template-columns: 1fr; grid-template-rows: clamp(6rem, 20vh, 10rem) minmax(0, 1fr); }
+  .beastform-dialog-detail-content { padding: 1rem; }
+}
+.beastform-profile { display: grid; gap: 0.5rem; }
+.beastform-profile dt { color: var(--color-muted); }
+.beastform-profile dd { margin: 0; }
+.beastform-feature-list { padding-inline-start: 1.25rem; }
+.beastform-feature-list p { margin-block: 0.2rem 0.6rem; }
+.beastform-note { color: var(--color-muted); }
+.beastform-choice [data-beastform-composition]:empty { display: none; }
+.beastform-composition,
+.beastform-benefits { min-inline-size: 0; margin: 0; }
+.beastform-inner {
+  min-inline-size: 0;
+  margin-block: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: var(--color-action-soft);
+}
+.beastform-inner h4,
+.beastform-inner p { margin-block: 0 0.5rem; }
+.beastform-base-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.5rem;
+}
+.beastform-benefits label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding-block: 0.35rem;
+}
+.beastform-benefits input { flex: 0 0 auto; }
+.beastform-benefit-summary { display: block; }
+.beastform-advantage-hint {
+  margin: 0.35rem 0 0.5rem;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
 
 :is(.rest-modal-body, .rest-loadout-card-detail-modal .modal-card-body, .card-delete-body):focus-visible {
   outline: 2px solid var(--color-action);

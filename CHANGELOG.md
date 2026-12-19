@@ -4,6 +4,23 @@ Todas as mudanças relevantes do SoulForge serão registradas neste arquivo.
 
 O formato segue, de maneira simplificada, a convenção de *Keep a Changelog* e as versões seguem o Versionamento Semântico.
 
+## [0.50.0]
+
+### Adicionado
+
+- O Druida pode assumir 20 formas fixas conforme seu tier e usar **Evolução**
+  para transformar-se com Esperança. A forma ativa aparece em **Estados em cena**,
+  com seus bônus, ataque, vantagens, Features e ação para encerrá-la.
+- **Fera Lendária**, **Fera Mítica** e os dois **Híbridos** permitem escolher
+  formas-base e benefícios antes da confirmação. O perfil efetivo é recalculado
+  a partir do Pack privado **Core – Classes e Subclasses `2.1.2-local`**.
+
+### Alterado
+
+- O seletor explica custos, requisitos de tier e o significado das vantagens.
+  O detalhe da forma ativa usa arte em destaque e regras em uma área rolável,
+  seguindo o padrão visual dos detalhes de condições.
+
 ## [0.49.0]
 
 ### Adicionado

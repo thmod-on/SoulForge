@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" role="img" aria-label="Símbolo da Forma Bestial">
+  <defs>
+    <linearGradient id="night" x1="24" y1="18" x2="230" y2="240" gradientUnits="userSpaceOnUse"><stop stop-color="#30203f"/><stop offset="1" stop-color="#100c19"/></linearGradient>
+    <linearGradient id="metal" x1="45" y1="45" x2="208" y2="208" gradientUnits="userSpaceOnUse"><stop stop-color="#e9c78a"/><stop offset=".48" stop-color="#a77be2"/><stop offset="1" stop-color="#d8a96d"/></linearGradient>
+    <linearGradient id="mask" x1="66" y1="75" x2="188" y2="205" gradientUnits="userSpaceOnUse"><stop stop-color="#6a4d83"/><stop offset="1" stop-color="#25182f"/></linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="28" fill="url(#night)"/>
+  <circle cx="128" cy="128" r="104" stroke="url(#metal)" stroke-opacity=".55" stroke-width="2"/>
+  <circle cx="128" cy="128" r="93" stroke="#c99fe2" stroke-opacity=".22"/>
+  <path d="M128 20l7 15-7 15-7-15 7-15ZM128 206l7 15-7 15-7-15 7-15ZM20 128l15-7 15 7-15 7-15-7ZM206 128l15-7 15 7-15 7-15-7Z" fill="#d7ad72"/>
+  <path d="M53 74c18 6 30 0 42-17l20 27h26l20-27c12 17 24 23 42 17l-10 49c9 24 3 46-17 64l-48 35-48-35c-20-18-26-40-17-64L53 74Z" fill="url(#mask)" stroke="url(#metal)" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M63 88c20 5 33-3 47-19M193 88c-20 5-33-3-47-19M128 89v122" stroke="#d8b680" stroke-opacity=".6" stroke-width="2"/>
+  <path d="M77 123c13-5 29-4 42 6-9 6-22 9-34 6l-8-12ZM179 123c-13-5-29-4-42 6 9 6 22 9 34 6l8-12Z" fill="#d8b680"/>
+  <path d="m105 151 23 12 23-12-9 22-14 12-14-12-9-22Z" fill="#c998d9"/>
+  <path d="m96 179 32 26 32-26" stroke="#d8b680" stroke-width="3" stroke-linecap="round"/>
+  <path d="M69 156c-8 9-13 18-14 31M187 156c8 9 13 18 14 31" stroke="#c998d9" stroke-opacity=".75" stroke-width="3" stroke-linecap="round"/>
+</svg>

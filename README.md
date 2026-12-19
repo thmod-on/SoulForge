@@ -2,7 +2,7 @@
 
 SoulForge é uma PWA *offline-first* para acompanhar personagens de Daggerheart sem depender de servidor durante a mesa.
 
-Versão atual `0.49.0`.
+Versão atual `0.50.0`.
 
 ## Recursos principais
 
@@ -20,6 +20,9 @@ Versão atual `0.49.0`.
 - escolhas de posturas do Artista Marcial na criação, na progressão e na ficha;
   efeitos como Golpe do Brigão, Conjurar Escudo e Intocável explicam seus
   bônus de Evasão em **Estados em cena**;
+- Forma Bestial do Druida com 20 formas fixas, Fera Lendária, Fera Mítica e
+  dois Híbridos. A ficha acompanha custos, vantagens, Features e bônus da
+  forma ativa; **Evolução** permite assumir a forma com Esperança;
 - Compendium pesquisável para cartas, domínios, itens, classes,
   ancestralidades, comunidades, transformações e condições, com atualização
   incremental das buscas para preservar foco, cursor e teclado virtual em

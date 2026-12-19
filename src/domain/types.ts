@@ -503,6 +503,31 @@ export type GrantedWeaponProfile = {
 
 export type MartialStance = { id: string; name: string; tier: 1 | 2 | 3 | 4; description: string };
 
+type BeastformOptionBase = { id: string; name: string; tier: 1 | 2 | 3 | 4; summary: string };
+type BeastformProfile = {
+  attributeId: Attribute["id"];
+  attributeBonus: number;
+  evasionBonus: number;
+  attack: { attributeId: Attribute["id"]; range: WeaponProfile["range"]; damage: string; damageType: WeaponProfile["damageType"] };
+};
+export type BeastformCompositionRule =
+  | { kind: "upgrade"; maxBaseTier: 1 | 2 | 3; damageBonus: number; attackAttributeBonus: number; evasionBonus: number; increaseDamageDie?: boolean }
+  | { kind: "hybrid"; maxBaseTier: 1 | 2 | 3; baseCount: number; advantageCount: number; featureCount: number; extraStress: number; profile: BeastformProfile };
+export type BeastformBaseSelection = { baseFormIds: string[]; advantageIds?: string[]; featureIds?: string[] };
+export type BeastformComposition = BeastformBaseSelection & { baseCompositions?: Record<string, BeastformBaseSelection> };
+export type BeastformOption = BeastformOptionBase & (
+  | (BeastformProfile & {
+      kind: "fixed";
+      thresholdBonus?: number;
+      advantages: string[];
+      advantageIds?: string[];
+      features: { id?: string; name: string; summary: string; thresholdBonus?: number }[];
+    })
+  | { kind: "composite"; composition?: BeastformCompositionRule }
+);
+export type BeastformCatalog = { forms: BeastformOption[]; evolutionFeatureId?: string };
+export type CharacterActiveBeastform = { featureId: string; formId: string; evolvedAttributeId?: Attribute["id"]; composition?: BeastformComposition };
+
 export type FeatureDefinition = BaseDefinition & {
   type: "feature";
   sourceType: "class" | "subclass" | "ancestry" | "community";
@@ -519,6 +544,7 @@ export type FeatureDefinition = BaseDefinition & {
   grantedWeapon?: GrantedWeaponProfile;
   martialStances?: MartialStance[];
   restRecovery?: { resourceId: "hp"; amount: number };
+  beastform?: BeastformCatalog;
 };
 
 export type Definition = DomainDefinition | CardDefinition | ItemDefinition | ClassDefinition | SubclassDefinition | AncestryDefinition | CommunityDefinition | TransformationDefinition | ConditionDefinition | FeatureDefinition;
@@ -592,6 +618,8 @@ export type Character = {
   definitionSelections?: CharacterDefinitionSelection[];
   /** Effects temporários ativados a partir de Features declaradas pelo Compendium. */
   activeFeatureEffects?: CharacterActiveFeatureEffect[];
+  /** Referência e escolha transitórias da ativação de Forma Bestial. */
+  activeBeastform?: CharacterActiveBeastform;
   /** Condições em vigor e suas origens independentes. */
   activeConditions?: CharacterActiveCondition[];
   skills: CharacterSkill[];

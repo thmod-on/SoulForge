@@ -1,5 +1,6 @@
 import type { Character, CharacterNote, CharacterNoteCategory } from "./types";
 import { migrateLegacyCustomResources } from "./customResources";
+import { normalizeBeastform } from "./beastform";
 
 type LegacyCharacterNote = Omit<CharacterNote, "category"> & { category: CharacterNoteCategory | "item" };
 
@@ -16,5 +17,5 @@ export function migrateLegacyCharacterNotes(character: Character): Character {
 
 /** Aplica em sequência todas as migrações compatíveis da ficha. */
 export function migrateCharacter(character: Character): Character {
-  return migrateLegacyCustomResources(migrateLegacyCharacterNotes(character));
+  return normalizeBeastform(migrateLegacyCustomResources(migrateLegacyCharacterNotes(character)));
 }

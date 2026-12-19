@@ -216,13 +216,27 @@ Abra o endereço usado no teste, por exemplo `http://127.0.0.1:5173/`, e
 use **Configurações → Packs → Importar Pack local** para atualizar estas instalações
 pelos arquivos atuais de `local-packs/imports/`:
 
-- `daggerheart-core-classes-and-subclasses.soulforge-pack.json` (`2.0.0-local`)
-  contém o modificador de Conjurar Escudo;
+- `daggerheart-core-classes-and-subclasses.soulforge-pack.json` (`2.1.2-local`)
+  contém o modificador de Conjurar Escudo e o catálogo de Forma Bestial do
+  Druida. As 20 formas de perfil fixo podem ser ativadas conforme o tier da
+  ficha, inclusive por Evolução. Fera Lendária, Fera Mítica e os dois Híbridos
+  podem ser compostos e ativados com escolhas de origem e benefícios. A ficha
+  guarda IDs das escolhas; a atualização do Pack recalcula os valores. O
+  Híbrido Mítico aceita uma origem composta de Tier 3 quando suas escolhas
+  internas estiverem completas; somente o custo e o perfil do Híbrido Mítico
+  se aplicam. A geração repetida produziu SHA-256
+  `CD5E96993A1AAB49BF47B27EEC28884D1DF704516BB2B3E57F7CB331EDFEA356`;
 - `daggerheart-hope-and-fear-classes-and-subclasses.soulforge-pack.json`
   (`2.0.1-local`) contém Eu Sou a Arma e o catálogo de posturas.
 
 O navegador conserva os Packs instalados por origem. Um Core de teste com a
 mesma versão pode ter sido instalado antes da inclusão do modificador. A
 reimportação pelo ID atualiza as Definitions e preserva as fichas e escolhas.
+Se a ficha do Druida não mostrar **Forma Bestial** em Aptidões, confira na prévia
+da importação a mudança para `2.1.2-local` e confirme
+**Atualizar Pack**. Foi observada uma instalação local `2.1.0-local` sem o
+catálogo na Feature, apesar de o manifesto já anunciá-lo.
+Com um Pack anterior a `2.1.2-local`, as quatro composições permanecem apenas
+para consulta. A atualização conserva os IDs das formas e as fichas existentes.
 Depois da confirmação, verifique Golpe do Brigão sem armas em Equipados,
 Conjurar Escudo com a Especialização e as escolhas do Artista Marcial.

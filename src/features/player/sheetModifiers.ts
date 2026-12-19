@@ -1,4 +1,5 @@
 import type { Catalog } from "../../domain/catalog";
+import { normalizeBeastform, resolveActiveBeastform } from "../../domain/beastform";
 import type { Attribute, CardDefinition, Character, CharacterSheetModifier, Defense, FeatureDefinition, SheetModifierCondition } from "../../domain/types";
 import { cardReactivationLabels, getUnavailableCard, isCardUnavailable } from "./cardAvailability";
 import { getActiveWeaponRequirement } from "../inventory/inventoryModel";
@@ -33,8 +34,9 @@ export function resolveCharacterSheet(character: Character, catalog: Catalog) {
   const attributes = getModifiedAttributes(character.attributes, modifiers);
   const resourceBonuses = getResourceBonuses(modifiers);
   const defense = getModifiedDefense(character, attributes, modifiers);
-  const combat = getEffectiveCombat({ ...character, attributes, defense }, (id) => catalog.items.find((item) => item.id === id),
-    getActiveFeatureEffectDefenseModifiers(character, catalog), catalog);
+  const findItem = (id: string) => catalog.items.find((item) => item.id === id);
+  const featureModifiers = getActiveFeatureEffectDefenseModifiers(character, catalog);
+  const combat = getEffectiveCombat({ ...character, attributes, defense }, findItem, featureModifiers, catalog);
   const armorResource = getArmorResource(character);
   const resources = character.resources.map((resource) => {
     if (resource === armorResource) {
@@ -61,7 +63,26 @@ export function resolveCharacterSheet(character: Character, catalog: Catalog) {
     ? { ...character, attributes, resources, defense, baseDefense: character.baseDefense ?? character.defense }
     : character;
   const armor = getArmorResource(synchronized);
-  return { character: !combat.armorPending && armor ? setArmorMarks(synchronized, armor.value) : synchronized, ...combat };
+  const resolved = normalizeBeastform(!combat.armorPending && armor ? setArmorMarks(synchronized, armor.value) : synchronized);
+  const active = resolveActiveBeastform(resolved, catalog);
+  if (!active?.available) return { character: resolved, attributes, ...combat };
+
+  const { form, state } = active;
+  const effectiveAttributes = attributes.map((attribute) => {
+    const bonus = (attribute.id === form.attributeId ? form.attributeBonus : 0)
+      + (attribute.id === form.attack.attributeId ? form.additionalAttackAttributeBonus ?? 0 : 0)
+      + (attribute.id === state.evolvedAttributeId ? 1 : 0);
+    return bonus ? { ...attribute, value: attribute.value + bonus } : attribute;
+  });
+  const effectiveDefense = getModifiedDefense(resolved, effectiveAttributes, modifiers);
+  const formCombat = getEffectiveCombat({ ...resolved, attributes: effectiveAttributes, defense: effectiveDefense }, findItem, featureModifiers, catalog);
+  const thresholdBonus = form.thresholdBonus ?? 0;
+  return { character: resolved, attributes: effectiveAttributes, armorPending: combat.armorPending, defense: {
+    evasion: formCombat.defense.evasion + form.evasionBonus,
+    armor: combat.defense.armor,
+    minor: formCombat.defense.minor + thresholdBonus,
+    major: formCombat.defense.major + thresholdBonus
+  } };
 }
 
 function getProgressionResourceBaseMax(character: Character, catalog: Catalog, resourceId: string, fallback: number): number {

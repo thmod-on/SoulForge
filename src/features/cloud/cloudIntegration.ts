@@ -10,6 +10,17 @@ export { mountCloudSignInIfPresent, renderCloudSessionNotice, updateCloudSession
 
 export async function saveSyncedCharacter(character: Character, onSyncError?: () => void): Promise<void> {
   await saveCharacter(character);
+  await markCharacterForSync(character, onSyncError);
+}
+
+/** Só enfileira a alteração quando a revisão local esperada foi efetivamente gravada. */
+export async function saveSyncedCharacterIfUnchanged(previous: Character, character: Character, onSyncError?: () => void): Promise<boolean> {
+  if (previous.id !== character.id || !await saveCharacterIfUnchanged(previous, character)) return false;
+  await markCharacterForSync(character, onSyncError);
+  return true;
+}
+
+async function markCharacterForSync(character: Character, onSyncError?: () => void): Promise<void> {
   try {
     await markForSync("character", character.id, character);
   } catch (error) {

@@ -244,6 +244,24 @@ Novos Behaviors devem ser adicionados somente quando um novo conceito do domíni
 - ApplyCondition
 - RemoveCondition
 
+### Forma Bestial
+
+Uma Feature de classe pode declarar `beastform` com opções identificadas por
+tier e, quando disponível, a referência à Feature de Esperança da classe.
+O estado `activeBeastform` da ficha guarda os IDs da Feature e da forma, além
+do atributo escolhido por Evolução. Para formas compostas, guarda IDs das
+formas-base e dos benefícios; o Híbrido Mítico pode incluir uma composição
+de Tier 3 com uma camada interna de escolhas. Ativar grava o custo e a forma
+juntos. Apenas o perfil e o custo da forma ativa se aplicam: benefícios de
+uma origem composta podem ser escolhidos, mas seu perfil e custo não se somam.
+
+A ficha deriva atributo, Evasão, limiares e perfil de ataque durante a forma.
+A armadura conserva a capacidade e as marcas da peça equipada. Encerrar
+manualmente ou marcar o último PV remove a forma e seus bônus. Se o catálogo
+ficar indisponível, a ficha preserva os IDs e suspende a aplicação dos bônus.
+Os gatilhos de dano que dependem de severidade, como Frágil, ficam visíveis
+nas Features da forma para resolução na mesa.
+
 ---
 
 ## Cards

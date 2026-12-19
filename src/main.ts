@@ -124,6 +124,7 @@ import {
   type PlayerOverviewDependencies
 } from "./features/player/renderPlayerOverview";
 import { renderTraits as renderTraitsView } from "./features/player/renderTraits";
+import { handleBeastformAction, refreshAfterBeastformDialog } from "./features/beastform/beastformActions";
 import { handleStanceChoices, renderProgressionStances } from "./features/martial-stances/renderMartialStances";
 import { handleCharacterFieldAction } from "./features/feature-fields/characterFieldActions";
 import {
@@ -179,7 +180,7 @@ import {
 import { renderCompendiumInPlace, shouldRefreshCompendiumSearch } from "./features/compendium/renderInPlace";
 import type { CompendiumSpread, CompendiumView, InventoryFilter, Page, ProgressionDraftChoice, ProgressionFlowStep, ProgressionMulticlassDraft, ProgressionPicker, ProgressionTierNumber } from "./app/types";
 import { editorNavigation as sideNavItems, getPageFromEventTarget, isEditorPage, playerNavigation as topNavItems } from "./app/navigation";
-import { deleteSyncedCharacter, deleteSyncedDefinition as deleteCustomDefinition, deleteSyncedDefinitionOverride, getSyncViewModel, handleCloudAction, initializeCloudIntegration, loadDefinitionOverrides, loadCustomDefinitions, mountCloudSignInIfPresent, mountGoogleSignIn, persistReconciledCharacter, queueLocalSnapshot, refreshCloudAppliedState, renderCloudSessionNotice, saveSyncedCardMarkerOverride as saveCardMarkerOverride, saveSyncedCharacter, saveSyncedDefinition as saveCustomDefinition, saveSyncedDefinitionOverride, updateCloudSessionNotice } from "./features/cloud/cloudIntegration";
+import { deleteSyncedCharacter, deleteSyncedDefinition as deleteCustomDefinition, deleteSyncedDefinitionOverride, getSyncViewModel, handleCloudAction, initializeCloudIntegration, loadDefinitionOverrides, loadCustomDefinitions, mountCloudSignInIfPresent, mountGoogleSignIn, persistReconciledCharacter, queueLocalSnapshot, refreshCloudAppliedState, renderCloudSessionNotice, saveSyncedCardMarkerOverride as saveCardMarkerOverride, saveSyncedCharacter, saveSyncedCharacterIfUnchanged, saveSyncedDefinition as saveCustomDefinition, saveSyncedDefinitionOverride, updateCloudSessionNotice } from "./features/cloud/cloudIntegration";
 import { applyItemPersonalOverride } from "./features/items/itemPersonalOverrides";
 import "./styles.css"; function getAppRoot(): HTMLDivElement {
   const element = document.querySelector<HTMLDivElement>("#app");
@@ -595,7 +596,7 @@ function getCharacterTransformationDependencies(): CharacterTransformationDepend
 function canApplyPrivateLibraryUpdate(confirming = false): boolean {
   return !state.characterCreationOpen && state.page !== "progression" && !state.inventorySaving &&
     (Boolean(appRoot.querySelector("[data-pack-review][open]")) === confirming) &&
-    !appRoot.querySelector("[data-modal-backdrop], .class-choice-editor:not([hidden]), [data-known-stances] details[open]") &&
+    !appRoot.querySelector("[data-modal-backdrop], [data-beastform-dialog][open], .class-choice-editor:not([hidden]), [data-known-stances] details[open]") &&
     !document.activeElement?.matches("input, textarea, select, [contenteditable='true']");
 }
 function getPrivateLibraryDependencies() {
@@ -953,7 +954,7 @@ function render(options: { preserveMainScroll?: boolean; resetCreationScroll?: b
     appRoot.innerHTML = `${renderCloudSessionNotice(getSyncViewModel())}<div class="boot-screen sf-state sf-state--loading" role="status"><i aria-hidden="true"></i><span>Carregando SoulForge...</span></div>`;
     return;
   }
-  const { character: characterWithSynchronizedSheet, defense, armorPending } = resolveCharacterSheet(currentCharacter, catalog);
+  const { character: characterWithSynchronizedSheet, attributes, defense, armorPending } = resolveCharacterSheet(currentCharacter, catalog);
   const characterWithSynchronizedConditions = synchronizeCharacterConditions(characterWithSynchronizedSheet);
   const synchronizedCharacter = synchronizeGameMarkers(characterWithSynchronizedConditions, catalog);
   if (synchronizedCharacter !== currentCharacter) {
@@ -961,9 +962,9 @@ function render(options: { preserveMainScroll?: boolean; resetCreationScroll?: b
     void persistReconciledCharacter(currentCharacter, synchronizedCharacter).catch(console.error);
   }
   const character = synchronizedCharacter;
-
+  const presentedCharacter = { ...character, attributes };
   const screen = state.page === "overview"
-    ? renderOverviewView(character, getPlayerOverviewDependencies())
+    ? renderOverviewView(presentedCharacter, getPlayerOverviewDependencies())
     : state.page === "skills"
       ? renderTraitsView(character, { escapeHtml, renderEmptyInline, catalog, featureActivationError: state.featureActivationError })
       : state.page === "storedCards"
@@ -989,7 +990,7 @@ function render(options: { preserveMainScroll?: boolean; resetCreationScroll?: b
     `
     : `
       <div class="app-shell">
-        ${renderSidebarView(character, getPlayerShellDependencies(), { defense, armorPending })}
+        ${renderSidebarView(presentedCharacter, getPlayerShellDependencies(), { defense, armorPending })}
         <div class="main-shell">
           ${renderTopbarView(character, getPlayerShellDependencies())}
           ${screen}
@@ -1029,7 +1030,7 @@ function render(options: { preserveMainScroll?: boolean; resetCreationScroll?: b
     ${renderDeleteCompendiumAncestryModalView(getAncestryFeatureDependencies())}
     ${renderCharacterPortraitModal()}
     ${renderCharacterPortraitPreviewModal()}
-    ${renderAttributeDetailModal(character, state.attributeDetailId, getSpellcastAttributeId(character.identity.primarySubclassId, catalog.subclasses.find((subclass) => subclass.id === character.identity.primarySubclassId)), escapeHtml)}
+    ${renderAttributeDetailModal(presentedCharacter, state.attributeDetailId, getSpellcastAttributeId(character.identity.primarySubclassId, catalog.subclasses.find((subclass) => subclass.id === character.identity.primarySubclassId)), escapeHtml)}
     ${renderCharacterIdentityModalView({
       character: state.character,
       section: state.characterIdentityModalSection,
@@ -1284,18 +1285,17 @@ function bindEvents(): void {
     syncCharacterCarousel(appRoot);
     syncActiveCardCarousel(appRoot);
   });
-
   document.addEventListener("pointerdown", (event) => {
     const target = event.target;
     const activeSearch = document.activeElement;
     if (target instanceof HTMLElement && activeSearch instanceof HTMLInputElement && activeSearch.matches(compendiumSearchSelector) && target.closest(compendiumButtonFilterSelector)) event.preventDefault();
     modalBackdropPointerDown = event.button === 0 && target instanceof HTMLElement && target.matches("[data-modal-backdrop]");
   });
-
   const resumeLibrary = () => { if (state.privateLibrary.deferred) queueMicrotask(() => void resumePrivateLibraryUpdate(getPrivateLibraryDependencies())); };
   appRoot.addEventListener("focusout", resumeLibrary);
   appRoot.addEventListener("toggle", resumeLibrary, true);
   document.addEventListener("click", (event) => {
+    if (event.target instanceof HTMLElement && handleBeastformAction(event.target, { root: appRoot, state, catalog: () => catalog, escapeHtml, save: (previous, next) => saveSyncedCharacterIfUnchanged(previous, next, () => {}), render })) return;
     const nextPage = getPageFromEventTarget(event.target);
     if (nextPage) {
       if (state.page === "progression" && nextPage !== "progression") state.progressionCompletionLevel = undefined;
@@ -2656,7 +2656,7 @@ async function boot(): Promise<void> {
   state.character = undefined;
   state.characterSelectionOpen = true;
   const initializeBackgroundServices = async (): Promise<void> => {
-    await initializeCloudIntegration({ afterRemoteChange: async () => { const applied = await refreshCloudAppliedState(state.character?.id, refreshCatalog); state.characters = applied.characters; state.character = applied.character; if (state.page === "settings") refreshSettings(); else if (state.bootReady) render({ preserveMainScroll: true }); }, afterAuthenticated: () => refreshPrivateLibraryState(getPrivateLibraryDependencies(), "login"), afterSessionRevalidated: (trigger) => refreshPrivateLibraryState(getPrivateLibraryDependencies(), trigger), stateChanged: () => { if (!state.bootReady) return; refreshSettings(true); updateCloudSessionNotice(appRoot, getSyncViewModel(), mountGoogleSignIn); } });
+    await initializeCloudIntegration({ afterRemoteChange: async () => { const applied = await refreshCloudAppliedState(state.character?.id, refreshCatalog); state.characters = applied.characters; state.character = applied.character; if (state.page === "settings") refreshSettings(); else if (state.bootReady) refreshAfterBeastformDialog(appRoot, () => render({ preserveMainScroll: true })); }, afterAuthenticated: () => refreshPrivateLibraryState(getPrivateLibraryDependencies(), "login"), afterSessionRevalidated: (trigger) => refreshPrivateLibraryState(getPrivateLibraryDependencies(), trigger), stateChanged: () => { if (!state.bootReady) return; refreshSettings(true); updateCloudSessionNotice(appRoot, getSyncViewModel(), mountGoogleSignIn); } });
   };
   const requiresInitialLibrary = navigator.onLine && !snapshot.installedPacks.length && !snapshot.characters.length && !getPrivateLibraryBootstrapComplete();
   if (requiresInitialLibrary) { await initializeBackgroundServices(); state.bootReady = true; render(); return; }

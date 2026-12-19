@@ -133,6 +133,35 @@ As classes históricas `primary-action`, `secondary-action`, `danger-action` e `
 
 ### Superfícies de modal
 
+A Forma Bestial começa em **Aptidões**. O seletor mostra tier atual e custo do
+modo escolhido antes do campo de forma, sem estimar ativações restantes ou
+repetir os valores dos recursos. Mantém a ação de confirmação visível e
+oferece prévia das formas dos quatro tiers. Opções de tier superior ou sem
+metadados de composição no Pack mostram o motivo da indisponibilidade logo
+após o seletor, antes da prévia, e mantêm os detalhes consultáveis. Nas formas
+compostas, a pessoa escolhe as formas de origem e os benefícios exigidos no
+mesmo diálogo, vê a origem e o progresso das escolhas e confirma após revisar
+o perfil e o custo final. Mudanças de catálogo preservam o rascunho e o foco
+enquanto as opções continuarem disponíveis.
+No Híbrido Mítico, uma origem composta de Tier 3 abre suas escolhas internas
+no mesmo corpo rolável. Os benefícios dessa origem só entram na lista externa
+após a composição interna estar completa. O rodapé permanece visível e a
+confirmação continua bloqueada enquanto faltar qualquer escolha.
+O grupo de vantagens explica uma vez que cada ação escolhida concede vantagem
+na rolagem pertinente (1d6 somado ao total), inclusive em composições internas.
+As opções continuam compactas com verbo e forma de origem. O detalhe da forma
+ativa repete a regra junto às vantagens selecionadas para consulta em jogo.
+Depois de confirmar, a ficha abre **Estados em cena**, com as ações de
+consultar e encerrar a forma.
+O detalhe da forma ativa segue a composição visual do detalhe de condição:
+arte em uma coluna e regras roláveis na outra, com fechamento sempre visível.
+Em largura estreita, a arte fica acima das regras com altura limitada. O
+seletor e a confirmação de encerramento conservam seus diálogos próprios.
+Uma arte simbólica original identifica a Forma Bestial na prévia e, em tamanho
+menor, no efeito ativo. Nome, custo, tier e benefícios permanecem em texto; se a
+arte não carregar, um glifo ocupa o mesmo espaço. A imagem não identifica uma
+espécie específica e não altera o Pack nem a ficha.
+
 - todo modal deve ser aberto dentro de `modal-backdrop`; o backdrop aplica a camada de foco e o desfoque discreto;
 - a superfície do modal usa raio, sombra e animação de entrada comuns; cabeçalho e rodapé não devem se mover conforme o conteúdo do corpo muda;
 - Use `sf-modal-footer` e `sf-modal-actions` para manter as ações visíveis enquanto o corpo rola. Agrupe **Cancelar** antes da ação de avanço, confirmação ou exclusão, com a mesma ordem visual e de teclado. A navegação para a etapa anterior fica separada do par de ações.

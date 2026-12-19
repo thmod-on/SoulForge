@@ -1,6 +1,7 @@
 import type { Definition, GrantedWeaponProfile, FeatureDefinition, MartialStance, PackBundle, PackManifest } from "../../domain/types";
 import { normalizeDefinitionRestTimings } from "../../domain/restTimingMigration.ts";
 import { isRestRecoveryValid } from "../../domain/restRecovery.ts";
+import { isBeastformCatalogValid } from "../../domain/beastform.ts";
 
 /** Valida a estrutura mínima de um pack antes de qualquer escrita no IndexedDB. */
 export function validatePackBundle(value: unknown, options: { strictItemProfiles?: boolean } = {}): PackBundle {
@@ -26,6 +27,18 @@ export function validatePackBundle(value: unknown, options: { strictItemProfiles
   }
 
   const definitions = bundle.definitions as Definition[];
+  for (const definition of definitions) {
+    if (!("beastform" in definition) || definition.beastform === undefined) continue;
+    if (definition.type !== "feature" || definition.sourceType !== "class" || definition.tier !== "class"
+      || !isBeastformCatalogValid(definition.beastform)) throw new Error(`A Definition “${definition.name}” possui um catálogo de Formas Bestiais inválido.`);
+    const owner = definitions.find((entry) => entry.type === "class" && entry.id === definition.sourceId);
+    const evolutionId = definition.beastform.evolutionFeatureId;
+    if (owner?.type !== "class" || !Array.isArray(owner.featureIds) || !owner.featureIds.includes(definition.id)
+      || evolutionId && (owner.hopeFeatureId !== evolutionId || !definitions.some((entry) => entry.type === "feature"
+        && entry.id === evolutionId && entry.sourceType === "class" && entry.sourceId === owner.id && entry.tier === "hope"))) {
+      throw new Error(`A Feature “${definition.name}” possui referências inválidas de Forma Bestial ou Evolução.`);
+    }
+  }
   for (const feature of definitions.filter((definition) => definition.type === "feature" || definition.type === "card")) {
     if (!isGameMarkerListValid(feature.gameMarkers)) throw new Error(`A Feature “${feature.name}” possui marcadores de jogo inválidos.`);
     if (!isSheetModifierListValid(feature.sheetModifiers)) throw new Error(`A ${feature.type === "card" ? "carta" : "Feature"} “${feature.name}” possui modificadores de ficha inválidos.`);

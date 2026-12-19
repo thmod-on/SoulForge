@@ -1,6 +1,7 @@
 import type { SyncConflict, SyncEnvelope, SyncPushChange, SyncResourceType } from "../sync/types";
 import { syncKey } from "../sync/types";
 import type { Character, Definition } from "../domain/types";
+import { normalizeBeastform } from "../domain/beastform";
 import type { DefinitionOverride } from "./compendiumRepository";
 
 const databaseName = "soulforge";
@@ -54,7 +55,7 @@ export async function enqueueSyncChange(type: SyncResourceType, id: string, payl
     const transaction = database.transaction([queueStore, metadataStore], "readwrite");
     const key = syncKey(type, id);
     const metadata = await requestResult(transaction.objectStore(metadataStore).get(key)) as SyncMetadata | undefined;
-    transaction.objectStore(queueStore).put({ key, mutationId: crypto.randomUUID(), type, id, payload, deleted, expectedRevision: metadata?.revision ?? 0, queuedAt: new Date().toISOString() } satisfies QueuedSyncChange);
+    transaction.objectStore(queueStore).put({ key, mutationId: crypto.randomUUID(), type, id, payload: normalizeSyncPayload(type, payload), deleted, expectedRevision: metadata?.revision ?? 0, queuedAt: new Date().toISOString() } satisfies QueuedSyncChange);
     await transactionComplete(transaction);
   } finally {
     database.close();
@@ -198,7 +199,7 @@ export async function applyRemoteSyncPage(envelopes: SyncEnvelope[], cursor: num
       const key = syncKey(envelope.type, envelope.id);
       if (blocked.has(key) || (metadataByKey.get(key)?.revision ?? -1) >= envelope.revision) continue;
       if (envelope.deletedAt) write.objectStore(resourceStore(envelope.type)).delete(envelope.id);
-      else write.objectStore(resourceStore(envelope.type)).put(envelope.payload);
+      else write.objectStore(resourceStore(envelope.type)).put(normalizeSyncPayload(envelope.type, envelope.payload));
       write.objectStore(metadataStore).put({ key, revision: envelope.revision, updatedAt: envelope.updatedAt } satisfies SyncMetadata);
       changed = true;
     }
@@ -255,7 +256,7 @@ export async function commitSyncSnapshot(baselineCursor: number): Promise<{ chan
       if (queuedByKey.has(envelope.key) || conflictKeys.has(envelope.key)) continue;
       if ((metadataByKey.get(envelope.key)?.revision ?? -1) >= envelope.revision) continue;
       if (envelope.deletedAt) write.objectStore(resourceStore(envelope.type)).delete(envelope.id);
-      else write.objectStore(resourceStore(envelope.type)).put(envelope.payload);
+      else write.objectStore(resourceStore(envelope.type)).put(normalizeSyncPayload(envelope.type, envelope.payload));
       write.objectStore(metadataStore).put({ key: envelope.key, revision: envelope.revision, updatedAt: envelope.updatedAt } satisfies SyncMetadata);
       changed = true;
     }
@@ -267,6 +268,12 @@ export async function commitSyncSnapshot(baselineCursor: number): Promise<{ chan
   } finally {
     database.close();
   }
+}
+
+function normalizeSyncPayload(type: SyncResourceType, payload: unknown): unknown {
+  if (type !== "character" || !payload || typeof payload !== "object" || !("activeBeastform" in payload)
+    || !("resources" in payload) || !Array.isArray(payload.resources)) return payload;
+  return normalizeBeastform(payload as Character);
 }
 
 function resourceStore(type: SyncResourceType): string {
