@@ -4,9 +4,21 @@ import { createCatalog } from "../../domain/catalog";
 import { demoCharacter } from "../../domain/demoCharacter";
 import type { BeastformOption, Character, ClassDefinition, FeatureDefinition } from "../../domain/types";
 import { handleBeastformAction, refreshAfterBeastformDialog } from "./beastformActions";
-import { renderBeastformEffect } from "./beastformView";
+import { renderBeastformDetails, renderBeastformDialog, renderBeastformEffect } from "./beastformView";
 
 describe("seletor de Forma Bestial", () => {
+  it("associa artes do druida às seis formas e preserva o símbolo para outras features", () => {
+    const form: BeastformOption = { id: "agile-scout", name: "Batedor", summary: "Raposa", tier: 1, kind: "fixed",
+      attributeId: "dex", attributeBonus: 1, evasionBonus: 2,
+      attack: { attributeId: "dex", range: "corpo-a-corpo", damage: "d4", damageType: "fisico" }, advantages: [], features: [] };
+    for (const id of ["agile-scout", "household-friend", "nimble-grazer", "pack-predator", "aquatic-scout", "stalking-arachnid"]) {
+      const html = renderBeastformDetails({ ...form, id }, demoCharacter, String, true, false, "feature.core.druida.class");
+      expect(html).toContain(`${id}.thumb.webp`);
+      expect(renderBeastformDialog("Detalhe", "", "", true, "feature.core.druida.class", id)).toContain(`${id}.webp`);
+    }
+    expect(renderBeastformDetails(form, demoCharacter, String, true, false, "feature.other")).not.toContain(".webp");
+    expect(renderBeastformDialog("Detalhe", "", "", true, "feature.core.druida.class", "unknown")).not.toContain(".webp");
+  });
   it("abre o detalhe ativo com arte lateral e mantém o encerramento em diálogo separado", () => {
     const classId = "class.detail";
     const featureId = "feature.detail";

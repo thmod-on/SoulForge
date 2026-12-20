@@ -157,10 +157,12 @@ O detalhe da forma ativa segue a composição visual do detalhe de condição:
 arte em uma coluna e regras roláveis na outra, com fechamento sempre visível.
 Em largura estreita, a arte fica acima das regras com altura limitada. O
 seletor e a confirmação de encerramento conservam seus diálogos próprios.
-Uma arte simbólica original identifica a Forma Bestial na prévia e, em tamanho
-menor, no efeito ativo. Nome, custo, tier e benefícios permanecem em texto; se a
-arte não carregar, um glifo ocupa o mesmo espaço. A imagem não identifica uma
-espécie específica e não altera o Pack nem a ficha.
+As seis formas de tier 1 do druida Core têm artes próprias na prévia, no efeito
+ativo e no detalhe. As demais formas usam o símbolo original; se uma imagem não
+carregar, o símbolo mantém o espaço. As artes preservam a imagem integral com
+`contain`, pois os animais podem ocupar as laterais da composição. Nome, custo,
+tier e benefícios permanecem em texto; a associação visual não altera o Pack
+nem a ficha.
 
 - todo modal deve ser aberto dentro de `modal-backdrop`; o backdrop aplica a camada de foco e o desfoque discreto;
 - a superfície do modal usa raio, sombra e animação de entrada comuns; cabeçalho e rodapé não devem se mover conforme o conteúdo do corpo muda;

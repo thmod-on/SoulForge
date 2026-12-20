@@ -354,6 +354,33 @@ da faixa saudável do Estágio 1.
 
 ## Pendências planejadas
 
+### Formas bestiais de tier 1
+
+Seis ilustrações originais geradas para o SoulForge e fornecidas pela pessoa
+usuária representam Batedor Ágil, Amigo Doméstico, Herbívoro Ligeiro,
+Predador de Matilha, Batedor Aquático e Aracnídeo Furtivo. Os arquivos em
+`public/assets/beastform/core/` são WebP opacos, com detalhes de 960 × 960 e
+miniaturas de 384 × 384; cada detalhe fica abaixo de 150 KB. A associação usa
+o ID da feature e o ID da forma, sem modificar os Packs privados. As imagens
+mostram animais naturais em ambientes próprios e não usam arte oficial.
+O seletor, o efeito ativo e o detalhe preservam o quadro integral, já que o
+recorte central vertical cortaria animais posicionados nas laterais. O build
+após o lote registra precache de aproximadamente 8.115 KiB.
+
+| Forma (ID) | Arquivos entregues |
+| --- | --- |
+| `agile-scout` | `agile-scout.webp`, `agile-scout.thumb.webp` |
+| `household-friend` | `household-friend.webp`, `household-friend.thumb.webp` |
+| `nimble-grazer` | `nimble-grazer.webp`, `nimble-grazer.thumb.webp` |
+| `pack-predator` | `pack-predator.webp`, `pack-predator.thumb.webp` |
+| `aquatic-scout` | `aquatic-scout.webp`, `aquatic-scout.thumb.webp` |
+| `stalking-arachnid` | `stalking-arachnid.webp`, `stalking-arachnid.thumb.webp` |
+
+Origem: arquivos gerados para o SoulForge e fornecidos pela pessoa usuária.
+Ferramenta, data da geração e prompts originais não acompanham os arquivos;
+o registro desta incorporação é de 20/12/2026. A direção preserva animais
+naturais em seus ambientes, sem moldura, texto ou arte oficial.
+
 1. Criar o manifesto e o verificador automatizado antes de ultrapassar 40 artes.
 2. Padronizar a geração de WebP e miniaturas em um script reproduzível.
 3. Medir carregamento, memória e rolagem no iPad ao completar cada lote relevante.

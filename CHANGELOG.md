@@ -4,6 +4,14 @@ Todas as mudanças relevantes do SoulForge serão registradas neste arquivo.
 
 O formato segue, de maneira simplificada, a convenção de *Keep a Changelog* e as versões seguem o Versionamento Semântico.
 
+## [0.50.1]
+
+### Alterado
+
+- Seis formas bestiais do tier 1 do Druida recebem artes próprias no seletor,
+  em **Estados em cena** e no detalhe. As demais formas continuam usando o
+  símbolo da Forma Bestial, inclusive quando uma imagem não carregar.
+
 ## [0.50.0]
 
 ### Adicionado

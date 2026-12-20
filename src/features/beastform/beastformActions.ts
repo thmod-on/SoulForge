@@ -118,7 +118,7 @@ function openSelector(character: Character, trigger: HTMLButtonElement, deps: De
     }
     synchronizeCompositionControls(composition);
     const projected = form && resolveBeastformProfile(form, forms, readBeastformComposition(composition));
-    preview.innerHTML = form ? renderBeastformDetails(projected ?? form, latest, escape) : "";
+    preview.innerHTML = form ? renderBeastformDetails(projected ?? form, latest, escape, true, false, feature.id) : "";
     attributeField.closest<HTMLElement>("label")!.hidden = mode !== "evolution";
     dialog.querySelectorAll<HTMLButtonElement>('[data-beastform="standard"], [data-beastform="evolution"]').forEach((button) => {
       const selected = button.dataset.beastform === mode;
@@ -163,7 +163,7 @@ function openActiveForm(character: Character, trigger: HTMLButtonElement, deps: 
   const body = ending ? `<p>Encerrar ${form ? deps.escapeHtml(form.name) : "a Forma Bestial guardada"} e remover seus bônus temporários?</p>`
     : form ? `${renderBeastformDetails(form, character, deps.escapeHtml, false, true)}${state.evolvedAttributeId ? `<p>Evolução · +1 ${deps.escapeHtml(beastformAttributeLabel(state.evolvedAttributeId))}</p>` : ""}${baseNames.length ? `<p>Formas-base · ${baseNames.join(", ")}</p>` : ""}` : "";
   if (!body) return;
-  const dialog = mountDialog(renderBeastformDialog(ending ? "Encerrar Forma Bestial" : "Forma Bestial ativa", body, ending ? "Encerrar forma" : "", !ending), trigger, deps);
+  const dialog = mountDialog(renderBeastformDialog(ending ? "Encerrar Forma Bestial" : "Forma Bestial ativa", body, ending ? "Encerrar forma" : "", !ending, state.featureId, form?.id), trigger, deps);
   dialog.querySelector('[data-beastform="confirm"]')?.addEventListener("click", () => {
     const previous = deps.state.character;
     if (!previous || previous.id !== character.id || JSON.stringify(previous.activeBeastform) !== JSON.stringify(state)) {

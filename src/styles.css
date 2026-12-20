@@ -11862,7 +11862,10 @@ body:has(.modal-backdrop) {
 .beastform-art::after {
   position: absolute;
   inset: 0;
-  background: url("/assets/beastform/generic/beastform-symbol.svg") center / cover no-repeat;
+  background-image: var(--beastform-image, url("/assets/beastform/generic/beastform-symbol.svg")), url("/assets/beastform/generic/beastform-symbol.svg");
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
   content: "";
 }
 .beastform-art--scene { width: 2.75rem; font-size: 1.5rem; }
