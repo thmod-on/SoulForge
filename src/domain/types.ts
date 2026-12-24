@@ -339,7 +339,7 @@ export type CardDefinition = BaseDefinition & {
   type: "card";
   domainId: string;
   tier: number;
-  cardType: "acao" | "reacao" | "passiva";
+  cardType: "acao" | "reacao" | "passiva" | "magia" | "habilidade" | "grimório";
   cost?: string;
   recallCost?: number;
   effect: string;

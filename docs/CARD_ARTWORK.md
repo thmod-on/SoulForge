@@ -1,5 +1,85 @@
 # Artes de cartas
 
+## Arcano — Garra de Brasa
+
+Arte original gerada e editada com a ferramenta integrada, aprovada pela pessoa
+usuária. Uma anã de tranças escuras e grisalhas veste couro de ferreira e ergue
+uma mão em direção a um adversário próximo envolto em chamas, em uma oficina
+escura. Prompt: fantasia medieval realista; anã robusta e baixa, postura ereta,
+avental de couro gasto inspirado em referência fornecida, mão erguida inspirada
+em outra referência e alvo mais alto recuando de pé; fogo intenso sobre o alvo,
+violeta discreto na mão, luz prática e sem texto ou moldura. Na miniatura 2:3,
+partes laterais das figuras ficam cortadas, mas a mão e a ação permanecem visíveis.
+
+| ID | Arquivo | Dimensões | Tamanho |
+| --- | --- | ---: | ---: |
+| `card.core.arcana.p4-1` | `cinder-grasp.webp` | 960 × 960 | 140.796 bytes |
+
+## Arcano — Olho Flutuante
+
+Arte original aprovada pela pessoa usuária, gerada pela ferramenta integrada:
+um mago humano idoso em casaco de viagem cobre um olho com a mão enquanto um
+olho anatômico flutua acima da outra; um fragmento de tecido e sangue discreto
+sugerem o ritual. Uma passagem refletida na íris representa a visão remota,
+com luz de lanterna e violeta localizado. Prompt: fantasia medieval realista de
+terror, olho em primeiro plano, mago secundário em passagem de pedra, iluminação
+contida, sem texto ou brilho excessivo. No recorte quadrado, parte da cabeça e
+da base da mão ficam fora do quadro.
+
+| ID | Arquivo | Dimensões | Tamanho |
+| --- | --- | ---: | ---: |
+| `card.core.arcana.p4-2` | `floating-eye.webp` | 960 × 960 | 74.116 bytes |
+
+## Osso — Abordagem Estratégica
+
+Arte original gerada e editada com a ferramenta integrada em 23 de dezembro de
+2026, aprovada pela pessoa usuária. Uma mão com luva de couro segura uma gema
+fumê cujas três facetas mostram abertura de guarda, apoio a um aliado e impacto.
+Prompt: close de cristal translúcido com três cenas pequenas e simples, luva de
+couro gasto, luz lateral discreta, fundo escuro e realismo de fantasia, sem
+texto ou brilho excessivo. A revisão corrigiu as pontas da luva e a orientação
+do capacete e pernas do adversário de costas. O recorte quadrado corta parte do
+polegar; o recorte central 2:3 também corta parte da cena da faceta esquerda.
+
+| ID | Arquivo | Dimensões | Tamanho |
+| --- | --- | ---: | ---: |
+| `card.core.bone.p4-6` | `strategic-approach.webp` | 960 × 960 | 74.200 bytes |
+
+## Osso — Ferocidade
+
+Arte original gerada com a ferramenta integrada em 23 de dezembro de 2026 e
+aprovada pela pessoa usuária. Um Maréano idoso de cabelos prateados e corpo
+parcialmente aquático usa um cajado para se reposicionar diante da espada de
+um adversário em uma aldeia praiana à luz do dia. O estudo de Maréano em
+`docs/art-references/` orientou a transparência e a anatomia da água.
+
+Prompt final: cena quadrada de fantasia realista; Maréano idoso, rosto marcado,
+um braço e parte do rosto formados por água translúcida sem nadadeiras; duas mãos
+no cajado, adversário único com espada que passa afastada, pés apoiados em areia
+úmida, casas de madeira e redes discretas, luz do dia e desfoque moderado nas
+vestes; sem brilho excessivo, texto ou moldura. A revisão alinhou a espada e
+refinou a transparência e o desfoque.
+
+| ID | Arquivo | Dimensões | Tamanho |
+| --- | --- | ---: | ---: |
+| `card.core.bone.p4-5` | `ferocity.webp` | 960 × 960 | 139.108 bytes |
+
+## Esplendor — Palavras Finais
+
+Arte original gerada com a ferramenta integrada de imagem e aprovada pela pessoa
+usuária: uma drakona de escamas escuras em vestes marfim e ameixa ouve um cadáver
+de olhos brancos e peito ferido em um corredor de fortaleza. Luz dourada localizada
+e sombras profundas mantêm a identidade de Esplendor. Prompt final: retratar essa
+cena com realismo de fantasia medieval, mão junto ao peito, ferida ensanguentada,
+lanterna e mão do cadáver começando a virar pó; sem brilho excessivo ou texto.
+A revisão adicionou escamas à coxa e ao colo e abriu o olho branco visível. O
+recorte quadrado preserva rostos, ferida e gesto; a lanterna e parte da mão em pó
+ficam fora da imagem final.
+
+| ID | Arquivo | Dimensões | Tamanho |
+| --- | --- | ---: | ---: |
+| `card.core.splendor.p5-6` | `final-words.webp` | 960 × 960 | 95.784 bytes |
+
 ## Osso — nível 1
 
 Em 27 de outubro de 2026, três artes fornecidas pela pessoa usuária passaram a

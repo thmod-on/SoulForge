@@ -4,6 +4,17 @@ Todas as mudanças relevantes do SoulForge serão registradas neste arquivo.
 
 O formato segue, de maneira simplificada, a convenção de *Keep a Changelog* e as versões seguem o Versionamento Semântico.
 
+## [0.50.2]
+
+### Alterado
+
+- As cartas Palavras Finais, Ferocidade, Abordagem Estratégica, Olho Flutuante
+  e Garra de Brasa recebem artes próprias.
+- Os efeitos de grimórios são apresentados separadamente no Compendium e nos
+  fluxos de criação, progressão e descanso.
+- As orientações para agentes, a skill de artes e as referências visuais passam
+  a integrar o repositório.
+
 ## [0.50.1]
 
 ### Alterado

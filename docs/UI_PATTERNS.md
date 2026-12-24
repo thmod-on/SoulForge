@@ -70,6 +70,14 @@ Consulte também [UX_GUIDELINES.md](UX_GUIDELINES.md).
 
 O Loadout da ficha e a seleção de personagens seguem esse padrão. O Vault conserva a grade, pois sua finalidade principal é consulta e gerenciamento de uma coleção potencialmente maior.
 
+### Efeitos dos grimórios
+
+Quando um grimório traz dois ou três efeitos com títulos seguidos de dois-pontos,
+o detalhe apresenta cada título e sua regra como um tópico. A separação usa o
+texto da Definition sem regravá-lo e aparece também nas consultas da criação,
+progressão e descanso. Textos sem títulos identificáveis permanecem em parágrafo,
+para não separar regras por suposição. Resumos dos cards continuam compactos.
+
 ### Transformações na ficha
 
 - a transformação é uma herança ativa do personagem e nunca deve parecer uma carta ou ocupar espaço no Loadout;

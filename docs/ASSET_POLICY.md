@@ -92,6 +92,21 @@ WebP 82. Podem ser ajustados com `--detail-max`, `--thumbnail-max` e
 
 ## Estrutura e nomes
 
+### Referências visuais
+
+`docs/art-references/` é o local central para estudos e referências visuais
+guardados para trabalhos futuros. Consulte seu [índice](art-references/README.md)
+ao preparar uma arte e registre nele cada referência adicionada, sua origem,
+finalidade e restrições de uso conhecidas. Use nomes descritivos e preserve o
+arquivo aprovado; crie uma nova versão ao revisar uma referência existente.
+
+Esses arquivos apoiam a criação e não são assets do aplicativo: não ficam em
+`public/` nem entram automaticamente no build ou no precache. O fato de uma
+referência estar na pasta não autoriza sua redistribuição; confirme os direitos
+aplicáveis conforme [CONTENT_POLICY.md](CONTENT_POLICY.md) antes de adicioná-la
+ao repositório ou usá-la em uma entrega pública. Artes finais destinadas à PWA
+continuam seguindo a estrutura e os limites definidos nesta política.
+
 Usar, quando aplicável:
 
 ```text
@@ -353,6 +368,33 @@ integração, o build contém 87 entradas e 7.001,37 KiB no precache, ainda dent
 da faixa saudável do Estágio 1.
 
 ## Pendências planejadas
+
+A arte de Garra de Brasa (`cinder-grasp.webp`) tem 960 × 960 e 140.796 bytes.
+O build após sua inclusão registra 105 entradas e 8.627,54 KiB de precache,
+ante 104 entradas e 8.489,96 KiB; a verificação de desempenho mediu 8.628,0 KiB.
+A associação preserva a prioridade de imagens próprias.
+
+A arte de Olho Flutuante (`floating-eye.webp`) tem 960 × 960 e 74.116 bytes.
+O build após sua inclusão registra 104 entradas e 8.489,96 KiB de precache,
+ante 103 entradas e 8.417,49 KiB; o orçamento mediu 8.490,4 KiB. A associação
+preserva a prioridade das imagens próprias de Packs e da pessoa usuária.
+
+A arte de Abordagem Estratégica (`strategic-approach.webp`) tem 960 × 960 e
+74.200 bytes. O build após sua inclusão registra 103 entradas e 8.417,49 KiB
+de precache, ante 102 entradas e 8.344,94 KiB; o orçamento de desempenho mediu
+8.418,0 KiB. A arte é fallback e não substitui imagens próprias.
+
+A arte original de Ferocidade (`ferocity.webp`) tem 960 × 960 e 139.108 bytes.
+O build após sua incorporação registra 102 entradas e 8.344,94 KiB de precache,
+ante 101 entradas e 8.208,24 KiB na baseline anterior. O orçamento de desempenho
+mediu 8.345,4 KiB de precache. Imagens próprias de Packs ou da pessoa usuária
+permanecem prioritárias.
+
+A arte original de Palavras Finais, em `final-words.webp`, ocupa 95.784 bytes
+em 960 × 960. O build com a imagem informa 101 entradas e 8.208,24 KiB de
+precache; a medição de orçamento registra 8.208,7 KiB. A baseline documentada
+do lote anterior era de aproximadamente 8.115 KiB. A associação preserva imagens
+fornecidas por Packs ou pela pessoa usuária.
 
 ### Formas bestiais de tier 1
 

@@ -5,6 +5,7 @@ import { getActiveDefinitionRestAction, getDefinitionChoiceOptions } from "../tr
 import { getRestMoveLimit, getRestMoves, requiresRestRoll, restMoveDescription, restMoveLabels, type DefinitionRestMoveChoice, type RestKind, type RestMoveChoice } from "./restRules";
 import { canContinueRestLoadout, getRestLoadoutDraft, getRestVaultCardIds, type RestLoadoutStage } from "./restLoadout";
 import { getUnavailableCard } from "../player/cardAvailability";
+import { renderCardEffect } from "../cards/renderCardEffect";
 import type { RestActionState } from "./restActions";
 import { getRestRecoveryPreview } from "./restProjection";
 
@@ -127,7 +128,7 @@ export function renderRestLoadoutCardDetailModal(cardId: string | undefined, dep
   const card = cardId ? deps.catalog.cards.find((entry) => entry.id === cardId) : undefined;
   if (!card) return "";
   const domain = deps.catalog.domains.find((entry) => entry.id === card.domainId);
-  return `<div class="modal-backdrop rest-loadout-detail-backdrop" data-rest-loadout-detail-backdrop><section class="card-modal rest-loadout-card-detail-modal" role="dialog" aria-modal="true" aria-labelledby="rest-loadout-card-detail-title"><button class="modal-close" type="button" data-action="close-rest-loadout-card-detail" aria-label="Voltar ao Loadout">×</button><div class="modal-card-art ${card.image ? "has-image" : ""}" ${card.image ? `style="background-image: url('${deps.escapeHtml(card.image)}')"` : ""}></div><div class="modal-card-body" tabindex="0" role="region" aria-label="Efeito da carta"><div class="modal-card-kicker"><span>${deps.escapeHtml(domain?.name ?? "Sem domínio")}</span><span>Nível ${card.tier}</span></div><h2 id="rest-loadout-card-detail-title">${deps.escapeHtml(card.name)}</h2><div class="modal-card-meta"><span>${deps.escapeHtml(card.cardType)}</span><span>${deps.escapeHtml(card.cost ?? "Sem custo")}</span><span>⚡ Recall: ${card.recallCost ?? 0} Estresse</span></div><h3>Efeito</h3><p>${deps.escapeHtml(card.effect)}</p></div></section></div>`;
+  return `<div class="modal-backdrop rest-loadout-detail-backdrop" data-rest-loadout-detail-backdrop><section class="card-modal rest-loadout-card-detail-modal" role="dialog" aria-modal="true" aria-labelledby="rest-loadout-card-detail-title"><button class="modal-close" type="button" data-action="close-rest-loadout-card-detail" aria-label="Voltar ao Loadout">×</button><div class="modal-card-art ${card.image ? "has-image" : ""}" ${card.image ? `style="background-image: url('${deps.escapeHtml(card.image)}')"` : ""}></div><div class="modal-card-body" tabindex="0" role="region" aria-label="Efeito da carta"><div class="modal-card-kicker"><span>${deps.escapeHtml(domain?.name ?? "Sem domínio")}</span><span>Nível ${card.tier}</span></div><h2 id="rest-loadout-card-detail-title">${deps.escapeHtml(card.name)}</h2><div class="modal-card-meta"><span>${deps.escapeHtml(card.cardType)}</span><span>${deps.escapeHtml(card.cost ?? "Sem custo")}</span><span>⚡ Recall: ${card.recallCost ?? 0} Estresse</span></div><h3>Efeito</h3>${renderCardEffect(card, deps.escapeHtml)}</div></section></div>`;
 }
 
 const restCardTriggers = new WeakMap<HTMLElement, HTMLElement>();

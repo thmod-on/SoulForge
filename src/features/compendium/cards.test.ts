@@ -79,6 +79,14 @@ describe("renderCardModal", () => {
     expect(html).not.toContain(card.summary);
   });
 
+  it("organiza os efeitos de um grimório no detalhe da carta", () => {
+    const book = { ...card, cardType: "grimório" as const, effect: "Chama: cause dano. Escudo: proteja um aliado." };
+    const html = renderCardModal(book.id, dependencies(book));
+    expect(html).toContain('<ul class="card-effect-list">');
+    expect(html).toContain("<strong>Chama</strong>");
+    expect(html).toContain("<strong>Escudo</strong>");
+  });
+
   it("usa o resumo como descrição de fallback para cartas antigas sem efeito", () => {
     const legacyCard = { ...card, effect: undefined } as unknown as CardDefinition;
     const html = renderCardModal(legacyCard.id, dependencies(legacyCard));

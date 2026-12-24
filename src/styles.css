@@ -10614,6 +10614,19 @@ body:has(.modal-backdrop) {
   line-height: 1.55;
 }
 
+.card-effect-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding-left: 1.35rem;
+  color: var(--color-muted);
+  line-height: 1.5;
+}
+
+.card-effect-list li::marker { color: var(--color-action); }
+.card-effect-list strong { color: var(--color-text); }
+.card-effect-list p { margin: 0.15rem 0 0; }
+
 .card-availability-picker,
 .card-availability-status {
   margin-top: 0.35rem;

@@ -4,6 +4,7 @@ import { readLocalImage } from "../../app/media";
 import { readGameMarker, renderGameMarkerFields } from "./gameMarkerForm";
 import { cardReactivationLabels, getUnavailableCard } from "../player/cardAvailability";
 import { isEvasionSheetModifier } from "../player/sheetModifiers";
+import { renderCardEffect } from "../cards/renderCardEffect";
 
 export type CardFeatureState = {
   compendiumCardSearch: string;
@@ -76,8 +77,7 @@ export function renderCardModal(cardId: string | undefined, dependencies: CardFe
   const domain = catalog.domains.find((entry) => entry.id === card.domainId);
   const effect = card.effect?.trim();
   const detailHeading = effect ? "Efeito" : "Descrição";
-  const detail = effect || card.summary?.trim() || "Nenhuma descrição disponível.";
-  return `<div class="modal-backdrop" data-modal-backdrop><section class="card-modal" role="dialog" aria-modal="true" aria-labelledby="card-modal-title"><button class="modal-close" data-modal-close aria-label="Fechar carta">x</button><div class="modal-card-art ${card.image ? "has-image" : ""}" ${card.image ? `style="background-image: url('${escapeHtml(card.image)}')"` : ""}></div><div class="modal-card-body"><div class="modal-card-kicker"><span>${escapeHtml(domain?.name ?? "Sem dominio")}</span><span>Nível ${card.tier}</span></div><h2 id="card-modal-title">${escapeHtml(card.name)}</h2><div class="modal-card-meta"><span>${escapeHtml(card.cardType)}</span><span>${escapeHtml(card.cost ?? "Sem custo")}</span><span>⚡ Recall: ${card.recallCost ?? 0} Stress</span></div><h3>${detailHeading}</h3><p>${escapeHtml(detail)}</p>${renderCardAvailabilityControls(card, dependencies)}</div></section></div>`;
+  return `<div class="modal-backdrop" data-modal-backdrop><section class="card-modal" role="dialog" aria-modal="true" aria-labelledby="card-modal-title"><button class="modal-close" data-modal-close aria-label="Fechar carta">x</button><div class="modal-card-art ${card.image ? "has-image" : ""}" ${card.image ? `style="background-image: url('${escapeHtml(card.image)}')"` : ""}></div><div class="modal-card-body"><div class="modal-card-kicker"><span>${escapeHtml(domain?.name ?? "Sem dominio")}</span><span>Nível ${card.tier}</span></div><h2 id="card-modal-title">${escapeHtml(card.name)}</h2><div class="modal-card-meta"><span>${escapeHtml(card.cardType)}</span><span>${escapeHtml(card.cost ?? "Sem custo")}</span><span>⚡ Recall: ${card.recallCost ?? 0} Stress</span></div><h3>${detailHeading}</h3>${renderCardEffect(card, escapeHtml)}${renderCardAvailabilityControls(card, dependencies)}</div></section></div>`;
 }
 
 function renderCardAvailabilityControls(card: CardDefinition, dependencies: CardFeatureDependencies): string {

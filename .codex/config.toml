@@ -1,0 +1,7 @@
+# Configuração multiagente local do SoulForge.
+# O AGENTS.md mantém o MODO SOLO como padrão; esta configuração apenas deixa
+# os especialistas disponíveis quando o usuário autorizar sua utilização.
+
+[agents]
+enabled = true
+max_concurrent_threads_per_session = 3
