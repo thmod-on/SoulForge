@@ -1,5 +1,7 @@
 # Artes de cartas
 
+As associações de imagens incorporadas ao SoulForge ficam em `src/content/cardArtworkManifest.json` e são verificadas por `pnpm run check:artwork`. O índice de execução é gerado a partir desse manifesto; imagens próprias ou fornecidas por Packs mantêm prioridade. O [plano do Estágio 2](ARTWORK_STAGE2_PLAN.md) e o [inventário inicial](CARD_ARTWORK_STAGE2_INVENTORY.md) acompanham a separação de miniatura e detalhe. Os quatro pares finais em `output/artwork/` permanecem sem associação até a conclusão das etapas de interface e cache.
+
 ## Arcano — Garra de Brasa
 
 Arte original gerada e editada com a ferramenta integrada, aprovada pela pessoa

@@ -4,6 +4,15 @@ Todas as mudanças relevantes do SoulForge serão registradas neste arquivo.
 
 O formato segue, de maneira simplificada, a convenção de *Keep a Changelog* e as versões seguem o Versionamento Semântico.
 
+## [0.50.3]
+
+### Alterado
+
+- As 40 artes de cartas já incorporadas passam a ter um manifesto com origem,
+  autorização e características dos arquivos. A checagem automatizada impede
+  associações inválidas antes dos próximos lotes de arte, preservando as imagens
+  e os endereços exibidos atualmente.
+
 ## [0.50.2]
 
 ### Alterado

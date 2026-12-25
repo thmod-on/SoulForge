@@ -1,0 +1,997 @@
+{
+  "schemaVersion": 1,
+  "artworks": [
+    {
+      "cardId": "card.core.arcana.p1-1",
+      "thumbnail": {
+        "path": "assets/cards/generic/rune-ward.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 72442,
+        "mimeType": "image/webp",
+        "sha256": "a543230f3b1c610935a9ebec1c711b4333ef282b5bd1d0921d45ff393571c62d"
+      },
+      "detail": {
+        "path": "assets/cards/generic/rune-ward.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 72442,
+        "mimeType": "image/webp",
+        "sha256": "a543230f3b1c610935a9ebec1c711b4333ef282b5bd1d0921d45ff393571c62d"
+      },
+      "legacyShared": true,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "docs/CARD_ARTWORK.md",
+      "revision": "20261026-r2",
+      "authorization": "approved-for-soulforge"
+    },
+    {
+      "cardId": "card.core.arcana.p1-2",
+      "thumbnail": {
+        "path": "assets/cards/generic/unleash-chaos.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 124860,
+        "mimeType": "image/webp",
+        "sha256": "9ef568dbf30328aa3953420c49e25a87b8bb698470a501baef667a8ee8ddca55"
+      },
+      "detail": {
+        "path": "assets/cards/generic/unleash-chaos.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 124860,
+        "mimeType": "image/webp",
+        "sha256": "9ef568dbf30328aa3953420c49e25a87b8bb698470a501baef667a8ee8ddca55"
+      },
+      "legacyShared": true,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "docs/CARD_ARTWORK.md",
+      "revision": "20261026-r1",
+      "authorization": "approved-for-soulforge"
+    },
+    {
+      "cardId": "card.core.arcana.p1-3",
+      "thumbnail": {
+        "path": "assets/cards/generic/wall-walk.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 106520,
+        "mimeType": "image/webp",
+        "sha256": "619675c2b0d3c4ee89e567ae3b02e2d9ae1b47827af10420fad811ed849bb731"
+      },
+      "detail": {
+        "path": "assets/cards/generic/wall-walk.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 106520,
+        "mimeType": "image/webp",
+        "sha256": "619675c2b0d3c4ee89e567ae3b02e2d9ae1b47827af10420fad811ed849bb731"
+      },
+      "legacyShared": true,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "docs/CARD_ARTWORK.md",
+      "revision": "20261026-r2",
+      "authorization": "approved-for-soulforge"
+    },
+    {
+      "cardId": "card.core.arcana.p4-1",
+      "thumbnail": {
+        "path": "assets/cards/generic/cinder-grasp.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 140796,
+        "mimeType": "image/webp",
+        "sha256": "b551340dafd4e4a0549970e0fb51924907b69a46462a9c318530f110f2b67d90"
+      },
+      "detail": {
+        "path": "assets/cards/generic/cinder-grasp.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 140796,
+        "mimeType": "image/webp",
+        "sha256": "b551340dafd4e4a0549970e0fb51924907b69a46462a9c318530f110f2b67d90"
+      },
+      "legacyShared": true,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "docs/CARD_ARTWORK.md",
+      "revision": "cinder-grasp-r1",
+      "authorization": "approved-for-soulforge"
+    },
+    {
+      "cardId": "card.core.arcana.p4-2",
+      "thumbnail": {
+        "path": "assets/cards/generic/floating-eye.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 74116,
+        "mimeType": "image/webp",
+        "sha256": "6fd1006ccf9e088ddfd88c2254d95666e1736815ef8ac3540b7c0a12d2997cda"
+      },
+      "detail": {
+        "path": "assets/cards/generic/floating-eye.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 74116,
+        "mimeType": "image/webp",
+        "sha256": "6fd1006ccf9e088ddfd88c2254d95666e1736815ef8ac3540b7c0a12d2997cda"
+      },
+      "legacyShared": true,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "docs/CARD_ARTWORK.md",
+      "revision": "floating-eye-r1",
+      "authorization": "approved-for-soulforge"
+    },
+    {
+      "cardId": "card.core.blade.p1-4",
+      "thumbnail": {
+        "path": "assets/cards/generic/get-back-up.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 107084,
+        "mimeType": "image/webp",
+        "sha256": "f53ef5b2108d90a437434cee44770b255656031a44a15bef767b78eaf7dd85c0"
+      },
+      "detail": {
+        "path": "assets/cards/generic/get-back-up.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 107084,
+        "mimeType": "image/webp",
+        "sha256": "f53ef5b2108d90a437434cee44770b255656031a44a15bef767b78eaf7dd85c0"
+      },
+      "legacyShared": true,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "docs/CARD_ARTWORK.md",
+      "revision": "20261026-r2",
+      "authorization": "approved-for-soulforge"
+    },
+    {
+      "cardId": "card.core.blade.p1-5",
+      "thumbnail": {
+        "path": "assets/cards/generic/not-good-enough.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 101964,
+        "mimeType": "image/webp",
+        "sha256": "832357d1d672c571916d11e54609809a7e546006e0894c21ddde68fda702668f"
+      },
+      "detail": {
+        "path": "assets/cards/generic/not-good-enough.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 101964,
+        "mimeType": "image/webp",
+        "sha256": "832357d1d672c571916d11e54609809a7e546006e0894c21ddde68fda702668f"
+      },
+      "legacyShared": true,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "docs/CARD_ARTWORK.md",
+      "revision": "20261026-r3",
+      "authorization": "approved-for-soulforge"
+    },
+    {
+      "cardId": "card.core.blade.p1-6",
+      "thumbnail": {
+        "path": "assets/cards/generic/whirlwind.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 120716,
+        "mimeType": "image/webp",
+        "sha256": "47e0a96ff06ddc3b25f60df0e3829aecd3f6d638885aaebd5f339f5754789507"
+      },
+      "detail": {
+        "path": "assets/cards/generic/whirlwind.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 120716,
+        "mimeType": "image/webp",
+        "sha256": "47e0a96ff06ddc3b25f60df0e3829aecd3f6d638885aaebd5f339f5754789507"
+      },
+      "legacyShared": true,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "docs/CARD_ARTWORK.md",
+      "revision": "20261027-r8",
+      "authorization": "approved-for-soulforge"
+    },
+    {
+      "cardId": "card.core.codex.p2-1",
+      "thumbnail": {
+        "path": "assets/cards/generic/book-of-ava.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 141956,
+        "mimeType": "image/webp",
+        "sha256": "124d4d438923b1a124e2fe0c6b84ff443eb072ac0417a270b6235d5d8b726a77"
+      },
+      "detail": {
+        "path": "assets/cards/generic/book-of-ava.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 141956,
+        "mimeType": "image/webp",
+        "sha256": "124d4d438923b1a124e2fe0c6b84ff443eb072ac0417a270b6235d5d8b726a77"
+      },
+      "legacyShared": true,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "docs/CARD_ARTWORK.md",
+      "revision": "20261011-r2",
+      "authorization": "approved-for-soulforge"
+    },
+    {
+      "cardId": "card.core.codex.p2-2",
+      "thumbnail": {
+        "path": "assets/cards/generic/book-of-illiat.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 116152,
+        "mimeType": "image/webp",
+        "sha256": "32187f58a236b405d17277026fc57a858b7bfe54d12bdd9f83096df98575c950"
+      },
+      "detail": {
+        "path": "assets/cards/generic/book-of-illiat.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 116152,
+        "mimeType": "image/webp",
+        "sha256": "32187f58a236b405d17277026fc57a858b7bfe54d12bdd9f83096df98575c950"
+      },
+      "legacyShared": true,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "docs/CARD_ARTWORK.md",
+      "revision": "20261011-r2",
+      "authorization": "approved-for-soulforge"
+    },
+    {
+      "cardId": "card.core.codex.p2-3",
+      "thumbnail": {
+        "path": "assets/cards/generic/book-of-tyfar.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 111504,
+        "mimeType": "image/webp",
+        "sha256": "6504016a5d7ca0e01b26a91105c4636a96e1e8dd501a9efa4b9d0cc510977d07"
+      },
+      "detail": {
+        "path": "assets/cards/generic/book-of-tyfar.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 111504,
+        "mimeType": "image/webp",
+        "sha256": "6504016a5d7ca0e01b26a91105c4636a96e1e8dd501a9efa4b9d0cc510977d07"
+      },
+      "legacyShared": true,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "docs/CARD_ARTWORK.md",
+      "revision": "20261011-r2",
+      "authorization": "approved-for-soulforge"
+    },
+    {
+      "cardId": "card.core.codex.p4-7",
+      "thumbnail": {
+        "path": "assets/cards/generic/book-of-sitil.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 105936,
+        "mimeType": "image/webp",
+        "sha256": "f2f34d3396d11f379ec6ddbb2256ec08f235282172b7712ff346ff2446d8b6f9"
+      },
+      "detail": {
+        "path": "assets/cards/generic/book-of-sitil.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 105936,
+        "mimeType": "image/webp",
+        "sha256": "f2f34d3396d11f379ec6ddbb2256ec08f235282172b7712ff346ff2446d8b6f9"
+      },
+      "legacyShared": true,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "docs/CARD_ARTWORK.md",
+      "revision": "20261027-r1",
+      "authorization": "approved-for-soulforge"
+    },
+    {
+      "cardId": "card.core.codex.p4-8",
+      "thumbnail": {
+        "path": "assets/cards/generic/book-of-vagras.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 141626,
+        "mimeType": "image/webp",
+        "sha256": "69d2192d76736ffe2c5c9db6470f747b3ab14764c681b7a01b61ea9a483f9a44"
+      },
+      "detail": {
+        "path": "assets/cards/generic/book-of-vagras.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 141626,
+        "mimeType": "image/webp",
+        "sha256": "69d2192d76736ffe2c5c9db6470f747b3ab14764c681b7a01b61ea9a483f9a44"
+      },
+      "legacyShared": true,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "docs/CARD_ARTWORK.md",
+      "revision": "20261027-r1",
+      "authorization": "approved-for-soulforge"
+    },
+    {
+      "cardId": "card.core.bone.p1-7",
+      "thumbnail": {
+        "path": "assets/cards/generic/deft-maneuvers.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 73594,
+        "mimeType": "image/webp",
+        "sha256": "345d76a349e6764b8703d4abaf14c4cde780867ecbc6593ae50c3e871ecddff4"
+      },
+      "detail": {
+        "path": "assets/cards/generic/deft-maneuvers.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 73594,
+        "mimeType": "image/webp",
+        "sha256": "345d76a349e6764b8703d4abaf14c4cde780867ecbc6593ae50c3e871ecddff4"
+      },
+      "legacyShared": true,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "docs/CARD_ARTWORK.md",
+      "revision": "20261027-r1",
+      "authorization": "approved-for-soulforge"
+    },
+    {
+      "cardId": "card.core.bone.p1-8",
+      "thumbnail": {
+        "path": "assets/cards/generic/i-see-it-coming.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 84262,
+        "mimeType": "image/webp",
+        "sha256": "0229d652fc282ded4dba2b0f00c280a39f044499377b7f71f541cb0d6a38ebe4"
+      },
+      "detail": {
+        "path": "assets/cards/generic/i-see-it-coming.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 84262,
+        "mimeType": "image/webp",
+        "sha256": "0229d652fc282ded4dba2b0f00c280a39f044499377b7f71f541cb0d6a38ebe4"
+      },
+      "legacyShared": true,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "docs/CARD_ARTWORK.md",
+      "revision": "20261027-r1",
+      "authorization": "approved-for-soulforge"
+    },
+    {
+      "cardId": "card.core.bone.p1-9",
+      "thumbnail": {
+        "path": "assets/cards/generic/untouchable.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 114044,
+        "mimeType": "image/webp",
+        "sha256": "790d9983b00c1f309cc8c9c6b3d3cc1b6522701dc96295a104ad64453fdc1834"
+      },
+      "detail": {
+        "path": "assets/cards/generic/untouchable.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 114044,
+        "mimeType": "image/webp",
+        "sha256": "790d9983b00c1f309cc8c9c6b3d3cc1b6522701dc96295a104ad64453fdc1834"
+      },
+      "legacyShared": true,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "docs/CARD_ARTWORK.md",
+      "revision": "20261027-r1",
+      "authorization": "approved-for-soulforge"
+    },
+    {
+      "cardId": "card.core.bone.p4-5",
+      "thumbnail": {
+        "path": "assets/cards/generic/ferocity.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 139108,
+        "mimeType": "image/webp",
+        "sha256": "c9d39f3a401e3f867ad51abd1df4921931af9ec01359a87a195458b06d22d175"
+      },
+      "detail": {
+        "path": "assets/cards/generic/ferocity.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 139108,
+        "mimeType": "image/webp",
+        "sha256": "c9d39f3a401e3f867ad51abd1df4921931af9ec01359a87a195458b06d22d175"
+      },
+      "legacyShared": true,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "docs/CARD_ARTWORK.md",
+      "revision": "ferocity-r1",
+      "authorization": "approved-for-soulforge"
+    },
+    {
+      "cardId": "card.core.bone.p4-6",
+      "thumbnail": {
+        "path": "assets/cards/generic/strategic-approach.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 74200,
+        "mimeType": "image/webp",
+        "sha256": "f61c53e110a9ce5bdc9f10ad867d9113422a55a4378255ad07c7d8046fb15679"
+      },
+      "detail": {
+        "path": "assets/cards/generic/strategic-approach.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 74200,
+        "mimeType": "image/webp",
+        "sha256": "f61c53e110a9ce5bdc9f10ad867d9113422a55a4378255ad07c7d8046fb15679"
+      },
+      "legacyShared": true,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "docs/CARD_ARTWORK.md",
+      "revision": "strategic-approach-r1",
+      "authorization": "approved-for-soulforge"
+    },
+    {
+      "cardId": "card.core.grace.p2-4",
+      "thumbnail": {
+        "path": "assets/cards/generic/deft-deceiver.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 67484,
+        "mimeType": "image/webp",
+        "sha256": "6a0b4df6026af324c5c8cfbf2ca3596552df7aaeb296cc4d05b1b48e586e57f7"
+      },
+      "detail": {
+        "path": "assets/cards/generic/deft-deceiver.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 67484,
+        "mimeType": "image/webp",
+        "sha256": "6a0b4df6026af324c5c8cfbf2ca3596552df7aaeb296cc4d05b1b48e586e57f7"
+      },
+      "legacyShared": true,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "docs/CARD_ARTWORK.md",
+      "authorization": "approved-for-soulforge"
+    },
+    {
+      "cardId": "card.core.grace.p2-5",
+      "thumbnail": {
+        "path": "assets/cards/generic/enrapture.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 57868,
+        "mimeType": "image/webp",
+        "sha256": "269c981847ac77d36083bdddbe128c3de111f15693e7b8fba12a34bb0e9e96ea"
+      },
+      "detail": {
+        "path": "assets/cards/generic/enrapture.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 57868,
+        "mimeType": "image/webp",
+        "sha256": "269c981847ac77d36083bdddbe128c3de111f15693e7b8fba12a34bb0e9e96ea"
+      },
+      "legacyShared": true,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "docs/CARD_ARTWORK.md",
+      "authorization": "approved-for-soulforge"
+    },
+    {
+      "cardId": "card.core.grace.p2-6",
+      "thumbnail": {
+        "path": "assets/cards/generic/inspirational-words.jpg",
+        "width": 960,
+        "height": 960,
+        "bytes": 133972,
+        "mimeType": "image/jpeg",
+        "sha256": "52d88510d9b9f50c31cc88cd8e705b0587c81edc40a4372185df8a4b7d3930bb"
+      },
+      "detail": {
+        "path": "assets/cards/generic/inspirational-words.jpg",
+        "width": 960,
+        "height": 960,
+        "bytes": 133972,
+        "mimeType": "image/jpeg",
+        "sha256": "52d88510d9b9f50c31cc88cd8e705b0587c81edc40a4372185df8a4b7d3930bb"
+      },
+      "legacyShared": true,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "docs/CARD_ARTWORK.md",
+      "authorization": "approved-for-soulforge"
+    },
+    {
+      "cardId": "card.core.midnight.p2-7",
+      "thumbnail": {
+        "path": "assets/cards/generic/pick-and-pull.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 138916,
+        "mimeType": "image/webp",
+        "sha256": "8826da5f4a5355fcf7618fcfc320a94ea6d7d3b89a9085da5a959c360850bc64"
+      },
+      "detail": {
+        "path": "assets/cards/generic/pick-and-pull.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 138916,
+        "mimeType": "image/webp",
+        "sha256": "8826da5f4a5355fcf7618fcfc320a94ea6d7d3b89a9085da5a959c360850bc64"
+      },
+      "legacyShared": true,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "docs/CARD_ARTWORK.md",
+      "revision": "20261108-r1",
+      "authorization": "approved-for-soulforge"
+    },
+    {
+      "cardId": "card.core.midnight.p2-8",
+      "thumbnail": {
+        "path": "assets/cards/generic/rain-of-blades.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 148080,
+        "mimeType": "image/webp",
+        "sha256": "dd2f63b6c91342d6564864dfa4d32d4b5e019e4978da9a62049e0277b186719a"
+      },
+      "detail": {
+        "path": "assets/cards/generic/rain-of-blades.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 148080,
+        "mimeType": "image/webp",
+        "sha256": "dd2f63b6c91342d6564864dfa4d32d4b5e019e4978da9a62049e0277b186719a"
+      },
+      "legacyShared": true,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "docs/CARD_ARTWORK.md",
+      "revision": "20261108-r1",
+      "authorization": "approved-for-soulforge"
+    },
+    {
+      "cardId": "card.core.sage.p3-1",
+      "thumbnail": {
+        "path": "assets/cards/generic/gifted-tracker.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 131984,
+        "mimeType": "image/webp",
+        "sha256": "88e834c6e787c9de86684d0474ff2755d20892aecf964d1f35ca43e08c987790"
+      },
+      "detail": {
+        "path": "assets/cards/generic/gifted-tracker.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 131984,
+        "mimeType": "image/webp",
+        "sha256": "88e834c6e787c9de86684d0474ff2755d20892aecf964d1f35ca43e08c987790"
+      },
+      "legacyShared": true,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "docs/CARD_ARTWORK.md",
+      "revision": "20261027-r3",
+      "authorization": "approved-for-soulforge"
+    },
+    {
+      "cardId": "card.core.sage.p3-2",
+      "thumbnail": {
+        "path": "assets/cards/generic/natures-tongue.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 120626,
+        "mimeType": "image/webp",
+        "sha256": "783dd7ceff9dc5c1e39992b6f33c62815eac7ecfb2c70849b305fab4f9d6d35b"
+      },
+      "detail": {
+        "path": "assets/cards/generic/natures-tongue.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 120626,
+        "mimeType": "image/webp",
+        "sha256": "783dd7ceff9dc5c1e39992b6f33c62815eac7ecfb2c70849b305fab4f9d6d35b"
+      },
+      "legacyShared": true,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "docs/CARD_ARTWORK.md",
+      "revision": "20261027-r2",
+      "authorization": "approved-for-soulforge"
+    },
+    {
+      "cardId": "card.core.sage.p3-3",
+      "thumbnail": {
+        "path": "assets/cards/generic/vicious-entangle.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 144074,
+        "mimeType": "image/webp",
+        "sha256": "85ada3aef6b73edd26a27ec8bf335bc9833ca03c3109f58de4797532ec86ca2f"
+      },
+      "detail": {
+        "path": "assets/cards/generic/vicious-entangle.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 144074,
+        "mimeType": "image/webp",
+        "sha256": "85ada3aef6b73edd26a27ec8bf335bc9833ca03c3109f58de4797532ec86ca2f"
+      },
+      "legacyShared": true,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "docs/CARD_ARTWORK.md",
+      "revision": "20261027-r2",
+      "authorization": "approved-for-soulforge"
+    },
+    {
+      "cardId": "card.core.splendor.p3-4",
+      "thumbnail": {
+        "path": "assets/cards/generic/bolt-beacon.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 147290,
+        "mimeType": "image/webp",
+        "sha256": "564809836dfd89e4b84dbfc945ad1f59b7bfc749b39d5f04e41afecaa9c4054f"
+      },
+      "detail": {
+        "path": "assets/cards/generic/bolt-beacon.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 147290,
+        "mimeType": "image/webp",
+        "sha256": "564809836dfd89e4b84dbfc945ad1f59b7bfc749b39d5f04e41afecaa9c4054f"
+      },
+      "legacyShared": true,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "docs/CARD_ARTWORK.md",
+      "revision": "20261010-r2",
+      "authorization": "approved-for-soulforge"
+    },
+    {
+      "cardId": "card.core.splendor.p3-5",
+      "thumbnail": {
+        "path": "assets/cards/generic/mending-touch.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 132124,
+        "mimeType": "image/webp",
+        "sha256": "f6a4fc574dbe7cf7c3c79c32425af87d4192e19411066e8a377fa00298ef213f"
+      },
+      "detail": {
+        "path": "assets/cards/generic/mending-touch.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 132124,
+        "mimeType": "image/webp",
+        "sha256": "f6a4fc574dbe7cf7c3c79c32425af87d4192e19411066e8a377fa00298ef213f"
+      },
+      "legacyShared": true,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "docs/CARD_ARTWORK.md",
+      "revision": "20261010-r2",
+      "authorization": "approved-for-soulforge"
+    },
+    {
+      "cardId": "card.core.splendor.p3-6",
+      "thumbnail": {
+        "path": "assets/cards/generic/reassurance.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 116728,
+        "mimeType": "image/webp",
+        "sha256": "96b973213ebafc94c29d827f83002c70e4bb0da3c4fc295ff22433ba31f6a009"
+      },
+      "detail": {
+        "path": "assets/cards/generic/reassurance.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 116728,
+        "mimeType": "image/webp",
+        "sha256": "96b973213ebafc94c29d827f83002c70e4bb0da3c4fc295ff22433ba31f6a009"
+      },
+      "legacyShared": true,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "docs/CARD_ARTWORK.md",
+      "revision": "20261011-r3",
+      "authorization": "approved-for-soulforge"
+    },
+    {
+      "cardId": "card.core.splendor.p5-6",
+      "thumbnail": {
+        "path": "assets/cards/generic/final-words.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 95784,
+        "mimeType": "image/webp",
+        "sha256": "921add3daa9e6fdae12cfa77ed1a982250f1989a98c61d77fb8339c4fec02e61"
+      },
+      "detail": {
+        "path": "assets/cards/generic/final-words.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 95784,
+        "mimeType": "image/webp",
+        "sha256": "921add3daa9e6fdae12cfa77ed1a982250f1989a98c61d77fb8339c4fec02e61"
+      },
+      "legacyShared": true,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "docs/CARD_ARTWORK.md",
+      "revision": "final-words-r1",
+      "authorization": "approved-for-soulforge"
+    },
+    {
+      "cardId": "card.core.valor.p3-7",
+      "thumbnail": {
+        "path": "assets/cards/generic/barebones.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 104144,
+        "mimeType": "image/webp",
+        "sha256": "9b8f0f05e3029b47e8ab6281640155ad30fddd56955c843b8120891abe30d0ae"
+      },
+      "detail": {
+        "path": "assets/cards/generic/barebones.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 104144,
+        "mimeType": "image/webp",
+        "sha256": "9b8f0f05e3029b47e8ab6281640155ad30fddd56955c843b8120891abe30d0ae"
+      },
+      "legacyShared": true,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "docs/CARD_ARTWORK.md",
+      "revision": "20261017-r3",
+      "authorization": "approved-for-soulforge"
+    },
+    {
+      "cardId": "card.core.valor.p3-8",
+      "thumbnail": {
+        "path": "assets/cards/generic/forceful-push.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 130828,
+        "mimeType": "image/webp",
+        "sha256": "acbb28791b9a7675c116f2779d30fcae6d707ac8e9691f7dbfe49da9e83d05ba"
+      },
+      "detail": {
+        "path": "assets/cards/generic/forceful-push.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 130828,
+        "mimeType": "image/webp",
+        "sha256": "acbb28791b9a7675c116f2779d30fcae6d707ac8e9691f7dbfe49da9e83d05ba"
+      },
+      "legacyShared": true,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "docs/CARD_ARTWORK.md",
+      "revision": "20261017-r2",
+      "authorization": "approved-for-soulforge"
+    },
+    {
+      "cardId": "card.core.valor.p3-9",
+      "thumbnail": {
+        "path": "assets/cards/generic/i-am-your-shield.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 111844,
+        "mimeType": "image/webp",
+        "sha256": "73499024bc07d5eb4d22b5027be8988fcef14ed4a385d189595f8c1caac006b7"
+      },
+      "detail": {
+        "path": "assets/cards/generic/i-am-your-shield.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 111844,
+        "mimeType": "image/webp",
+        "sha256": "73499024bc07d5eb4d22b5027be8988fcef14ed4a385d189595f8c1caac006b7"
+      },
+      "legacyShared": true,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "docs/CARD_ARTWORK.md",
+      "revision": "20261017-r1",
+      "authorization": "approved-for-soulforge"
+    },
+    {
+      "cardId": "card.hope-fear.dread.voice-of-dread",
+      "thumbnail": {
+        "path": "assets/cards/generic/voice-of-dread.jpg",
+        "width": 960,
+        "height": 960,
+        "bytes": 123253,
+        "mimeType": "image/jpeg",
+        "sha256": "2777310ec52d6ff90259c2108994fb4cab551d146cdd6e16ebe5c2e7975ba001"
+      },
+      "detail": {
+        "path": "assets/cards/generic/voice-of-dread.jpg",
+        "width": 960,
+        "height": 960,
+        "bytes": 123253,
+        "mimeType": "image/jpeg",
+        "sha256": "2777310ec52d6ff90259c2108994fb4cab551d146cdd6e16ebe5c2e7975ba001"
+      },
+      "legacyShared": true,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "docs/CARD_ARTWORK.md",
+      "authorization": "approved-for-soulforge"
+    },
+    {
+      "cardId": "card.hope-fear.dread.blighting-strike",
+      "thumbnail": {
+        "path": "assets/cards/generic/blighting-strike.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 77102,
+        "mimeType": "image/webp",
+        "sha256": "4ec47210845f9f3313fe1c151d74ab264b46f6c1e33c6759c745e6beb233ed4e"
+      },
+      "detail": {
+        "path": "assets/cards/generic/blighting-strike.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 77102,
+        "mimeType": "image/webp",
+        "sha256": "4ec47210845f9f3313fe1c151d74ab264b46f6c1e33c6759c745e6beb233ed4e"
+      },
+      "legacyShared": true,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "docs/CARD_ARTWORK.md",
+      "revision": "20261027-r1",
+      "authorization": "approved-for-soulforge"
+    },
+    {
+      "cardId": "card.hope-fear.dread.umbral-veil",
+      "thumbnail": {
+        "path": "assets/cards/generic/umbral-veil.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 87374,
+        "mimeType": "image/webp",
+        "sha256": "c7dd15001136e36f53e4a4b573ecd5594ba3cc39d480f18eaeb3cb7ee95c757c"
+      },
+      "detail": {
+        "path": "assets/cards/generic/umbral-veil.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 87374,
+        "mimeType": "image/webp",
+        "sha256": "c7dd15001136e36f53e4a4b573ecd5594ba3cc39d480f18eaeb3cb7ee95c757c"
+      },
+      "legacyShared": true,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "docs/CARD_ARTWORK.md",
+      "revision": "20261027-r2",
+      "authorization": "approved-for-soulforge"
+    },
+    {
+      "cardId": "card.hope-fear.dread.siphon-essence",
+      "thumbnail": {
+        "path": "assets/cards/generic/siphon-essence.jpg",
+        "width": 960,
+        "height": 960,
+        "bytes": 191606,
+        "mimeType": "image/jpeg",
+        "sha256": "a487893cee38ea48be51106c0e1e22fc2876f5fac665b36447a10d0aa5abefd2"
+      },
+      "detail": {
+        "path": "assets/cards/generic/siphon-essence.jpg",
+        "width": 960,
+        "height": 960,
+        "bytes": 191606,
+        "mimeType": "image/jpeg",
+        "sha256": "a487893cee38ea48be51106c0e1e22fc2876f5fac665b36447a10d0aa5abefd2"
+      },
+      "legacyShared": true,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "CHANGELOG.md#0.26.16",
+      "authorization": "approved-for-soulforge"
+    },
+    {
+      "cardId": "card.core.grace.p6-9",
+      "thumbnail": {
+        "path": "assets/cards/generic/hypnotic-shimmer.jpg",
+        "width": 960,
+        "height": 960,
+        "bytes": 173817,
+        "mimeType": "image/jpeg",
+        "sha256": "7274020577217ff24ac0ee54039ab6296424ea629650a88b711026cdee507328"
+      },
+      "detail": {
+        "path": "assets/cards/generic/hypnotic-shimmer.jpg",
+        "width": 960,
+        "height": 960,
+        "bytes": 173817,
+        "mimeType": "image/jpeg",
+        "sha256": "7274020577217ff24ac0ee54039ab6296424ea629650a88b711026cdee507328"
+      },
+      "legacyShared": true,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "CHANGELOG.md#0.26.16",
+      "authorization": "approved-for-soulforge"
+    },
+    {
+      "cardId": "card.hope-fear.dread.chains-of-affliction",
+      "thumbnail": {
+        "path": "assets/cards/generic/chains-of-affliction.jpg",
+        "width": 960,
+        "height": 960,
+        "bytes": 147416,
+        "mimeType": "image/jpeg",
+        "sha256": "d3ecdc4e5848f74ffc7e8652272a029f451054c9d4f0b5e7a5dff2a66ce4a5d6"
+      },
+      "detail": {
+        "path": "assets/cards/generic/chains-of-affliction.jpg",
+        "width": 960,
+        "height": 960,
+        "bytes": 147416,
+        "mimeType": "image/jpeg",
+        "sha256": "d3ecdc4e5848f74ffc7e8652272a029f451054c9d4f0b5e7a5dff2a66ce4a5d6"
+      },
+      "legacyShared": true,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "CHANGELOG.md#0.26.16",
+      "authorization": "approved-for-soulforge"
+    },
+    {
+      "cardId": "card.hope-fear.dread.spectral-mist",
+      "thumbnail": {
+        "path": "assets/cards/generic/spectral-mist.jpg",
+        "width": 960,
+        "height": 960,
+        "bytes": 187033,
+        "mimeType": "image/jpeg",
+        "sha256": "a1f7583f2c25b3646ca7368a8f45b412e2c25c0d2ff4319d5ba5bc9aa4d6e9e6"
+      },
+      "detail": {
+        "path": "assets/cards/generic/spectral-mist.jpg",
+        "width": 960,
+        "height": 960,
+        "bytes": 187033,
+        "mimeType": "image/jpeg",
+        "sha256": "a1f7583f2c25b3646ca7368a8f45b412e2c25c0d2ff4319d5ba5bc9aa4d6e9e6"
+      },
+      "legacyShared": true,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "CHANGELOG.md#0.26.16",
+      "authorization": "approved-for-soulforge"
+    }
+  ]
+}

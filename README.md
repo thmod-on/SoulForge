@@ -2,7 +2,7 @@
 
 SoulForge é uma PWA *offline-first* para acompanhar personagens de Daggerheart sem depender de servidor durante a mesa.
 
-Versão atual `0.50.2`.
+Versão atual `0.50.3`.
 
 ## Recursos principais
 
@@ -99,6 +99,10 @@ Para preparar artes, instale também as dependências opcionais com
 `python -m pip install -r requirements-artwork.txt`. O comando
 `pnpm run artwork:derive -- --help` documenta a geração de WebP de detalhe e
 miniatura.
+
+As artes de cartas incorporadas são conferidas por `pnpm run check:artwork`.
+O [plano do Estágio 2](docs/ARTWORK_STAGE2_PLAN.md) acompanha a separação de
+miniatura e detalhe e a futura incorporação das artes aprovadas.
 
 ```bash
 pnpm install

@@ -1,6 +1,6 @@
 {
   "name": "soulforge",
-  "version": "0.50.2",
+  "version": "0.50.3",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.11.2",
@@ -16,16 +16,18 @@
     "db:migrate:local": "wrangler d1 migrations apply soulforge --local",
     "db:migrate:remote": "wrangler d1 migrations apply soulforge --remote",
     "test": "pnpm run test:app && pnpm run test:worker",
-    "test:app": "vitest run --config vitest.config.ts && node --test scripts/pack-library-publication.test.mjs",
+    "test:app": "vitest run --config vitest.config.ts && node --test scripts/pack-library-publication.test.mjs scripts/check-card-artwork.test.mjs",
     "test:worker": "vitest run --config vitest.worker.config.ts",
     "artwork:derive": "python scripts/process-artwork.py",
+    "artwork:manifest:generate": "node scripts/check-card-artwork.mjs --write-runtime",
     "packs:publish": "node scripts/publish-pack-library.mjs",
     "check:architecture": "node scripts/check-architecture.mjs",
+    "check:artwork": "node scripts/check-card-artwork.mjs",
     "check:cloudflare-build": "node scripts/check-cloudflare-build.mjs",
     "check:production": "node scripts/check-cloudflare-production.mjs",
     "check:release": "node scripts/check-release.mjs",
     "check:performance": "node scripts/check-performance-budget.mjs",
-    "check": "pnpm run check:release && pnpm run check:architecture && tsc --noEmit && tsc -p tsconfig.worker.json --noEmit && tsc -p tsconfig.worker-test.json --noEmit && pnpm test"
+    "check": "pnpm run check:artwork && pnpm run check:release && pnpm run check:architecture && tsc --noEmit && tsc -p tsconfig.worker.json --noEmit && tsc -p tsconfig.worker-test.json --noEmit && pnpm test"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^1.63.1",

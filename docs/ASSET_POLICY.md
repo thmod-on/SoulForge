@@ -172,9 +172,9 @@ Aplicável quando houver centenas de artes ou coleções independentes.
 - Mostrar tamanho antes do download e permitir uso sem arte.
 - Definir política de quota e limpeza antes de implementar sincronização ou downloads automáticos.
 
-## Manifesto futuro de artes
+## Manifesto de artes
 
-O Estágio 2 deve introduzir um manifesto legível por ferramentas, com pelo menos:
+O Estágio 2 usa um manifesto legível por ferramentas, com pelo menos:
 
 - ID estável da Definition;
 - caminho da miniatura e do detalhe;
@@ -186,6 +186,10 @@ O Estágio 2 deve introduzir um manifesto legível por ferramentas, com pelo men
 - hash para detectar duplicatas e alterações.
 
 O manifesto descreve apresentação. Ele não cria um novo conceito central no domínio e não deve ser persistido no Character.
+
+Para cartas já incorporadas, `src/content/cardArtworkManifest.json` é a fonte das associações por ID. O script `pnpm run artwork:manifest:generate` produz `src/content/cardArtwork.generated.ts`, índice leve usado pelo resolvedor durante a execução; não edite o índice gerado. `pnpm run check:artwork`, também chamado por `pnpm run check`, valida os IDs conferidos, origem, autorização, referência editorial, caminho, formato real, dimensões, bytes, SHA-256 e correspondência do índice gerado. A lista pública `scripts/card-artwork-verified-ids.json` guarda apenas IDs previamente conferidos; quando os Packs privados estão disponíveis no ambiente local, o script também verifica esses IDs contra eles, sem incluí-los no build.
+
+Nesta etapa de transição, as 40 cartas legadas apontam miniatura e detalhe para o mesmo arquivo e registram `legacyShared: true`. O verificador impede ultrapassar 40 entradas enquanto houver essa representação compartilhada. As miniaturas distintas, seu uso nas telas e a mudança de cache pertencem às etapas seguintes do [plano do Estágio 2](ARTWORK_STAGE2_PLAN.md). O [inventário inicial](CARD_ARTWORK_STAGE2_INVENTORY.md) registra medidas e proveniência.
 
 ## Fluxo obrigatório para novos lotes
 
@@ -423,7 +427,7 @@ Ferramenta, data da geração e prompts originais não acompanham os arquivos;
 o registro desta incorporação é de 20/12/2026. A direção preserva animais
 naturais em seus ambientes, sem moldura, texto ou arte oficial.
 
-1. Criar o manifesto e o verificador automatizado antes de ultrapassar 40 artes.
+1. Concluir miniaturas distintas, carregamento nas telas e cache sob demanda antes de ultrapassar 40 artes associadas.
 2. Padronizar a geração de WebP e miniaturas em um script reproduzível.
 3. Medir carregamento, memória e rolagem no iPad ao completar cada lote relevante.
 4. Medir a taxa real de reutilização do cache sob demanda dos banners antes de ampliar artes para classes de Packs adicionais.
