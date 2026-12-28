@@ -145,7 +145,7 @@ Aplicável enquanto o projeto permanecer dentro da faixa saudável.
 - Artes selecionadas ficam em `public/assets/` e podem integrar o precache.
 - Uma única representação otimizada pode servir à miniatura e ao detalhe.
 - O resolvedor central associa a arte pelo ID exato e preserva imagens próprias.
-- É o estágio atual do SoulForge.
+- As 40 artes de cartas existentes já têm miniaturas próprias e detalhes em cache sob demanda. Novos lotes continuam sujeitos à validação editorial e técnica do Estágio 2.
 - Previews essenciais podem permanecer no precache; banners de detalhe de classe usam cache sob demanda mesmo no Estágio 1 para preservar uma instalação inicial enxuta.
 
 ### Estágio 2 — catálogo ilustrado
@@ -189,7 +189,7 @@ O manifesto descreve apresentação. Ele não cria um novo conceito central no d
 
 Para cartas já incorporadas, `src/content/cardArtworkManifest.json` é a fonte das associações por ID. O script `pnpm run artwork:manifest:generate` produz `src/content/cardArtwork.generated.ts`, índice leve usado pelo resolvedor durante a execução; não edite o índice gerado. `pnpm run check:artwork`, também chamado por `pnpm run check`, valida os IDs conferidos, origem, autorização, referência editorial, caminho, formato real, dimensões, bytes, SHA-256 e correspondência do índice gerado. A lista pública `scripts/card-artwork-verified-ids.json` guarda apenas IDs previamente conferidos; quando os Packs privados estão disponíveis no ambiente local, o script também verifica esses IDs contra eles, sem incluí-los no build.
 
-Nesta etapa de transição, as 40 cartas legadas apontam miniatura e detalhe para o mesmo arquivo e registram `legacyShared: true`. O verificador impede ultrapassar 40 entradas enquanto houver essa representação compartilhada. As miniaturas distintas, seu uso nas telas e a mudança de cache pertencem às etapas seguintes do [plano do Estágio 2](ARTWORK_STAGE2_PLAN.md). O [inventário inicial](CARD_ARTWORK_STAGE2_INVENTORY.md) registra medidas e proveniência.
+As 40 cartas legadas agora possuem miniaturas WebP distintas de 384 × 384, derivadas dos detalhes existentes sem ampliar nem alterar o recorte. Os detalhes preservam seus arquivos e URLs anteriores. O precache contém miniaturas e o símbolo do SoulForge; detalhes incorporados usam cache de execução `CacheFirst`, limitado a 64 entradas e 90 dias. O [plano do Estágio 2](ARTWORK_STAGE2_PLAN.md) acompanha a migração; o [inventário inicial](CARD_ARTWORK_STAGE2_INVENTORY.md) registra medidas e proveniência.
 
 ## Fluxo obrigatório para novos lotes
 

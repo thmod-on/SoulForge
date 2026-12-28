@@ -1,6 +1,7 @@
 import type { CardDefinition, Character, ProgressionAdvanceKind } from "../../domain/types";
 import type { ProgressionDraftChoice, ProgressionTierNumber } from "../../app/types";
 import { getProgressionChoiceCost, progressionAdvanceLabels, progressionAdvanceRules } from "./progressionRules";
+import { renderCardThumbnailImage } from "../cards/renderCardArtwork";
 
 export type ProgressionWorkspaceState = {
   progressionDraft: ProgressionDraftChoice[];
@@ -57,7 +58,7 @@ export function renderProgressionDomainStep(character: Character, dependencies: 
   const selectedCard = state.progressionCardId ? findCard(state.progressionCardId) : undefined;
   const hasRequiredCard = Boolean(selectedCard);
   const cardStatus = candidates.length ? "Pendente: escolha uma carta elegível." : "Nenhuma carta elegível encontrada nos Domínios da classe.";
-  const selectedCardPreview = selectedCard ? `<div class="progression-selected-card" aria-label="Carta selecionada: ${escapeHtml(selectedCard.name)}"><span class="progression-selected-card-art">${selectedCard.image ? `<img src="${escapeHtml(selectedCard.image)}" alt="" />` : "DOM"}</span><strong title="${escapeHtml(selectedCard.name)}">${escapeHtml(selectedCard.name)}</strong></div>` : `<p>${escapeHtml(cardStatus)}</p>`;
+  const selectedCardPreview = selectedCard ? `<div class="progression-selected-card" aria-label="Carta selecionada: ${escapeHtml(selectedCard.name)}"><span class="progression-selected-card-art">${renderCardThumbnailImage(selectedCard, escapeHtml) || "DOM"}</span><strong title="${escapeHtml(selectedCard.name)}">${escapeHtml(selectedCard.name)}</strong></div>` : `<p>${escapeHtml(cardStatus)}</p>`;
   return `<aside class="progression-domain-card-step ${hasRequiredCard ? "is-complete" : "is-pending"}" aria-label="Carta obrigatória de Domínio"><div class="progression-step-heading"><strong>Carta de Domínio</strong></div>${selectedCardPreview}<button class="sf-action ${hasRequiredCard ? "sf-action--secondary secondary-action" : "sf-action--primary primary-action"}" type="button" data-action="open-progression-card-picker" ${candidates.length ? "" : "disabled"}>${hasRequiredCard ? "Alterar carta" : "Selecionar carta"}</button>${hasRequiredCard ? "<small class=\"progression-card-vault-note\">A carta será aprendida no Vault. Ative-a no Loadout quando quiser usá-la.</small>" : ""}</aside>`;
 }
 
@@ -95,7 +96,7 @@ export function renderProgressionReview(_character: Character, dependencies: Pro
 }
 
 function renderSwapCard(card: CardDefinition, label: string, escapeHtml: (value: string) => string): string {
-  return `<article class="progression-card-swap-card"><span>${card.image ? `<img src="${escapeHtml(card.image)}" alt="" />` : "DOM"}</span><div><small>${label}</small><strong>${escapeHtml(card.name)}</strong><em>Nível ${card.tier}</em></div></article>`;
+  return `<article class="progression-card-swap-card"><span>${renderCardThumbnailImage(card, escapeHtml) || "DOM"}</span><div><small>${label}</small><strong>${escapeHtml(card.name)}</strong><em>Nível ${card.tier}</em></div></article>`;
 }
 
 function renderProgressionOption(option: { kind: ProgressionAdvanceKind; description: string; disabled?: boolean }, character: Character, tier: ProgressionTierNumber, usedChoices: number, dependencies: ProgressionWorkspaceDependencies): string {

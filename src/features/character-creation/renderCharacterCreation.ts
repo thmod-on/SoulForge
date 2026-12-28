@@ -1,5 +1,6 @@
 import { getSpellcastAttributeId } from "../../content/spellcastAttributes";
 import { renderCardEffect } from "../cards/renderCardEffect";
+import { renderCardThumbnailImage } from "../cards/renderCardArtwork";
 import { findDomain, type Catalog } from "../../domain/catalog";
 import type { AncestryDefinition, FeatureDefinition } from "../../domain/types";
 import { getPackDisplayName } from "../compendium/packPresentation";
@@ -111,7 +112,7 @@ export function renderCharacterCreationModal(deps: CharacterCreationRenderDepend
             const selectionDisabled = !selected && state.characterCreationCardIds.length >= startingCardCount;
             const detailsId = `creation-card-details-${card.id}`;
             return `<article class="card-choice character-domain-card ${selected ? "is-selected" : ""} ${expanded ? "is-expanded" : ""}">
-              <span class="character-domain-card-art">${card.image ? `<img src="${escapeHtml(card.image)}" alt="" />` : ""}</span>
+              <span class="character-domain-card-art">${renderCardThumbnailImage(card, escapeHtml)}</span>
               <div class="card-choice-copy"><strong>${escapeHtml(card.name)}</strong><small>${escapeHtml(findDomain(catalog, card.domainId)?.name ?? "Domínio")} · Nível ${card.tier}</small>${selected ? '<span class="card-choice-selected-badge"><span aria-hidden="true">✓</span> Selecionada</span>' : ""}<p>${escapeHtml(card.summary)}</p></div>
               <div class="card-choice-actions"><button type="button" class="card-choice-select-control" data-action="toggle-character-starting-card" data-character-starting-card-id="${escapeHtml(card.id)}" aria-pressed="${selected}" ${selectionDisabled ? "disabled" : ""}>${selected ? "Remover seleção" : "Selecionar carta"}</button><button type="button" class="card-choice-details-control" data-action="toggle-character-starting-card-details" data-character-starting-card-id="${escapeHtml(card.id)}" aria-expanded="${expanded}" aria-controls="${escapeHtml(detailsId)}">${expanded ? "Ocultar detalhes" : "Ver detalhes"}</button></div>
               ${expanded ? `<div class="character-domain-card-detail" id="${escapeHtml(detailsId)}">${renderCardEffect(card, escapeHtml)}</div>` : ""}

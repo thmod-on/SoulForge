@@ -96,7 +96,7 @@ Geração, formatos, dimensões, orçamento de cache e gatilhos para evolução 
 | Uso | Proporção de referência | Encaixe | Fallback |
 | --- | --- | --- | --- |
 | Retrato de personagem | 3:4 | `cover` na sidebar; visualização completa no modal | área abstrata da ficha, sem ilustração inventada |
-| Carta | 2:3 | `cover` em miniatura; `contain` no detalhe | gradiente arcano do domínio |
+| Carta | 2:3 | `cover` em miniatura; `contain` no detalhe | símbolo do SoulForge sobre fundo escuro |
 | Item | 4:3 ou objeto isolado | `contain`, sem cortar a peça | sigla de categoria (`WPN`, `ARM`, etc.) |
 | Classe, ancestralidade e comunidade | quadrada ou 4:3 | `cover` em lista e detalhe | símbolo discreto de categoria |
 

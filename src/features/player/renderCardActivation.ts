@@ -1,4 +1,5 @@
 import type { CardDefinition, ResourceTrack } from "../../domain/types";
+import { renderCardThumbnailImage } from "../cards/renderCardArtwork";
 
 type CardActivationRenderOptions = {
   incomingCard: CardDefinition;
@@ -10,9 +11,7 @@ type CardActivationRenderOptions = {
 };
 
 function renderCardArt(card: CardDefinition, escapeHtml: (value: string) => string): string {
-  return card.image
-    ? `<img src="${escapeHtml(card.image)}" alt="" />`
-    : '<span aria-hidden="true">✦</span>';
+  return renderCardThumbnailImage(card, escapeHtml) || '<span aria-hidden="true">✦</span>';
 }
 
 function renderSwapCard(card: CardDefinition, options: CardActivationRenderOptions): string {

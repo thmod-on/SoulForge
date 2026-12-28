@@ -9,6 +9,7 @@ import type { Catalog } from "../../domain/catalog";
 import { renderSceneStates } from "./characterConditions";
 import { resolveActiveBeastform } from "../../domain/beastform";
 import { renderBeastformEffect } from "../beastform/beastformView";
+import { renderCardThumbnailImage } from "../cards/renderCardArtwork";
 
 export type PlayerOverviewDependencies = {
   catalog: Catalog;
@@ -57,7 +58,8 @@ export function renderCardTile(card: CardDefinition, dependencies: Pick<PlayerOv
   const domainColor = domain?.color ?? "#8e4fc4";
   const unavailable = character ? getUnavailableCard(character, card.id) : undefined;
   if (unavailable) return `<button class="ability-card is-unavailable" data-card-modal-id="${card.id}" style="--card-domain-color: ${escapeHtml(domainColor)}" aria-label="${escapeHtml(card.name)}, indisponível ${cardReactivationLabels[unavailable.reactivation]}"><span class="unavailable-card-back" aria-hidden="true"><img class="unavailable-card-watermark" src="assets/brand/soulforge-symbol.png" alt="" /><strong class="unavailable-card-name">${escapeHtml(card.name)}</strong><span class="unavailable-card-status"><strong>Carta indisponível</strong><small>Reativa ${cardReactivationLabels[unavailable.reactivation]}</small></span></span></button>`;
-  return `<button class="ability-card" data-card-modal-id="${card.id}" style="--card-domain-color: ${escapeHtml(domainColor)}"><div class="card-tier" aria-label="Nível ${card.tier}"><small>Nível</small><strong>${card.tier}</strong></div><div class="card-recall" aria-label="Custo de recall: ${card.recallCost ?? 0} Stress" title="Custo de recall: ${card.recallCost ?? 0} Stress"><span aria-hidden="true">⚡</span><strong>${card.recallCost ?? 0}</strong></div><div class="card-art ${card.image ? "has-image" : ""}" ${card.image ? `style="background-image: url('${escapeHtml(card.image)}')"` : ""}></div><h3>${escapeHtml(card.name)}</h3><span class="card-domain">${escapeHtml(domain?.name ?? "Domínio")}</span><p>${escapeHtml(card.summary)}</p></button>`;
+  const thumbnail = renderCardThumbnailImage(card, escapeHtml);
+  return `<button class="ability-card" data-card-modal-id="${card.id}" style="--card-domain-color: ${escapeHtml(domainColor)}"><div class="card-tier" aria-label="Nível ${card.tier}"><small>Nível</small><strong>${card.tier}</strong></div><div class="card-recall" aria-label="Custo de recall: ${card.recallCost ?? 0} Stress" title="Custo de recall: ${card.recallCost ?? 0} Stress"><span aria-hidden="true">⚡</span><strong>${card.recallCost ?? 0}</strong></div><div class="card-art ${thumbnail ? "has-image" : ""}">${thumbnail}</div><h3>${escapeHtml(card.name)}</h3><span class="card-domain">${escapeHtml(domain?.name ?? "Domínio")}</span><p>${escapeHtml(card.summary)}</p></button>`;
 }
 
 function renderSubclassTrack(character: Character, dependencies: PlayerOverviewDependencies): string {

@@ -4,6 +4,17 @@ Todas as mudanças relevantes do SoulForge serão registradas neste arquivo.
 
 O formato segue, de maneira simplificada, a convenção de *Keep a Changelog* e as versões seguem o Versionamento Semântico.
 
+## [0.50.4]
+
+### Adicionado
+
+- Artes para Mãos Curativas, Espírito da Meia-noite, Laço de Soldado e Não Diga Mentiras.
+
+### Alterado
+
+- As listas usam miniaturas leves. A arte completa carrega quando a carta é aberta e fica disponível offline enquanto estiver no cache.
+- Cartas sem arte exibem o símbolo do SoulForge. Se o detalhe ainda estiver indisponível offline, a descrição continua acessível e o modal explica a ausência da imagem.
+
 ## [0.50.3]
 
 ### Alterado

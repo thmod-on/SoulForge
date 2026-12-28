@@ -44,6 +44,10 @@ export default defineConfig(({ mode }) => ({
       workbox: {
         globPatterns: ["**/*.{js,css,html,ico,jpg,jpeg,png,svg,webp,json}"],
         globIgnores: ["assets/classes/**/*-banner.webp"],
+        manifestTransforms: [async (entries) => ({
+          manifest: entries.filter(({ url }) => !/^assets\/cards\/generic\/[^/]+\.(?:webp|jpe?g|png)$/.test(url) || url.endsWith(".thumb.webp")),
+          warnings: []
+        })],
         runtimeCaching: [
           {
             urlPattern: /\/assets\/classes\/.*-banner\.webp$/,
@@ -52,6 +56,17 @@ export default defineConfig(({ mode }) => ({
               cacheName: "class-detail-artwork",
               expiration: {
                 maxEntries: 16,
+                maxAgeSeconds: 60 * 60 * 24 * 90
+              }
+            }
+          },
+          {
+            urlPattern: ({ url }) => url.origin === globalThis.location.origin && /^\/assets\/cards\/generic\/[^/]+\.(?:webp|jpe?g|png)$/.test(url.pathname) && !url.pathname.endsWith(".thumb.webp"),
+            handler: "CacheFirst",
+            options: {
+              cacheName: "card-detail-artwork",
+              expiration: {
+                maxEntries: 64,
                 maxAgeSeconds: 60 * 60 * 24 * 90
               }
             }

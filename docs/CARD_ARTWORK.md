@@ -1,6 +1,6 @@
 # Artes de cartas
 
-As associações de imagens incorporadas ao SoulForge ficam em `src/content/cardArtworkManifest.json` e são verificadas por `pnpm run check:artwork`. O índice de execução é gerado a partir desse manifesto; imagens próprias ou fornecidas por Packs mantêm prioridade. O [plano do Estágio 2](ARTWORK_STAGE2_PLAN.md) e o [inventário inicial](CARD_ARTWORK_STAGE2_INVENTORY.md) acompanham a separação de miniatura e detalhe. Os quatro pares finais em `output/artwork/` permanecem sem associação até a conclusão das etapas de interface e cache.
+As associações de imagens incorporadas ao SoulForge ficam em `src/content/cardArtworkManifest.json` e são verificadas por `pnpm run check:artwork`. O índice de execução é gerado a partir desse manifesto; imagens próprias ou fornecidas por Packs mantêm prioridade. As miniaturas das 40 artes existentes foram derivadas em 384 × 384 com `sharp 0.35.5`, qualidade 82 e esforço 6, preservando o quadrado e os detalhes originais. Uma segunda derivação produziu os mesmos hashes. O [plano do Estágio 2](ARTWORK_STAGE2_PLAN.md) e o [inventário inicial](CARD_ARTWORK_STAGE2_INVENTORY.md) acompanham as medidas. Os quatro pares finais foram incorporados na etapa 4 e estão documentados no inventário. A validação na PWA de iPad físico permanece registrada no plano.
 
 ## Arcano — Garra de Brasa
 

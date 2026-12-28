@@ -55,6 +55,8 @@ Consulte também [UX_GUIDELINES.md](UX_GUIDELINES.md).
 ## Conteúdo visual
 
 - cartas, itens e elementos de defesa usam silhuetas e bordas próprias para reforçar o universo do produto;
+- listas e escolhas de cartas usam miniaturas decorativas com carregamento preguiçoso; o detalhe abre a imagem integral somente quando solicitado. Imagens da pessoa e do Pack preservam a prioridade e o texto permanece legível durante falhas de imagem;
+- cartas sem arte e imagens que falham usam o símbolo do SoulForge. Quando um detalhe ainda não foi visitado e falta conexão, o modal informa “Arte ainda não disponível offline” sem ocultar a regra;
 - alvos de toque devem permanecer confortáveis para uso em tablet;
 - componentes densos podem reduzir espaçamento e tipografia nos breakpoints de tablet, sem sacrificar legibilidade;
 - rótulos e estados não devem depender apenas de cor.

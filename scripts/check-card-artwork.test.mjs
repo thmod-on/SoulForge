@@ -48,15 +48,13 @@ test("aceita um arquivo legado validado e vinculado a um ID conferido", (context
   assert.deepEqual(validateCardArtworkManifest(manifest, options), []);
 });
 
-test("rejeita ID desconhecido, repetido e uma coleção acima do estágio atual", (context) => {
+test("rejeita ID desconhecido ou repetido", (context) => {
   const { manifest, options } = fixture(context);
   manifest.artworks[0].cardId = "card.synthetic.unknown";
   assert.match(validateCardArtworkManifest(manifest, options).join(" "), /não consta da lista conferida/);
   manifest.artworks[0].cardId = "card.synthetic.valid";
   manifest.artworks.push({ ...manifest.artworks[0] });
   assert.match(validateCardArtworkManifest(manifest, options).join(" "), /ID duplicado/);
-  manifest.artworks = Array.from({ length: 41 }, (_, index) => ({ ...manifest.artworks[0], cardId: `card.synthetic.${index}` }));
-  assert.match(validateCardArtworkManifest(manifest, options).join(" "), /Mais de 40 artes exigem miniaturas distintas/);
 });
 
 test("rejeita arquivo ausente, caminho inseguro e MIME incorreto", (context) => {

@@ -12,6 +12,12 @@ const limits = {
 const serviceWorker = await readFile(path.join(clientDirectory, "sw.js"), "utf8");
 const urls = [...new Set([...serviceWorker.matchAll(/url:"([^"]+)"/g)].map((match) => match[1]))];
 if (!urls.length) throw new Error("Não foi possível localizar o precache no Service Worker gerado.");
+const artworkManifest = JSON.parse(await readFile("src/content/cardArtworkManifest.json", "utf8"));
+for (const artwork of artworkManifest.artworks) {
+  if (!urls.includes(artwork.thumbnail.path)) throw new Error(`Miniatura fora do precache: ${artwork.thumbnail.path}`);
+  if (urls.includes(artwork.detail.path)) throw new Error(`Detalhe incluído no precache: ${artwork.detail.path}`);
+}
+if (!serviceWorker.includes('card-detail-artwork')) throw new Error("Cache sob demanda de detalhes de cartas ausente do Service Worker.");
 
 const precacheBytes = await Promise.all(urls.map(async (url) => {
   const file = path.join(clientDirectory, ...url.split("/"));

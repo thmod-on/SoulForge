@@ -125,6 +125,7 @@ import {
 } from "./features/player/renderPlayerOverview";
 import { renderTraits as renderTraitsView } from "./features/player/renderTraits";
 import { handleBeastformAction, refreshAfterBeastformDialog } from "./features/beastform/beastformActions";
+import { bindCardArtworkImageEvents } from "./features/cards/renderCardArtwork";
 import { handleStanceChoices, renderProgressionStances } from "./features/martial-stances/renderMartialStances";
 import { handleCharacterFieldAction } from "./features/feature-fields/characterFieldActions";
 import {
@@ -1281,6 +1282,7 @@ async function adjustResource(resourceId: string | undefined, delta: number): Pr
 }
 
 function bindEvents(): void {
+  bindCardArtworkImageEvents(document);
   window.addEventListener("resize", () => {
     syncCharacterCarousel(appRoot);
     syncActiveCardCarousel(appRoot);
@@ -2643,10 +2645,9 @@ function bindEvents(): void {
     }
   });
 }
-
 async function boot(): Promise<void> {
-  render();
   bindEvents();
+  render();
   bindInventoryDragEvents(getInventoryDragDependencies());
   bindRestLoadoutDragEvents({ isActive: () => Boolean(state.character && state.restDialogKind && state.restLoadoutStage === "loadout" && !state.restLoadoutDetailCardId), getDraft: () => state.restLoadoutDraftIds, setDraft: (draft) => { state.restLoadoutDraftIds = draft; renderRestInPlace(); } });
   await applyLocalDataCompatibility();
@@ -2664,5 +2665,4 @@ async function boot(): Promise<void> {
   render();
   void initializeBackgroundServices();
 }
-
 void boot();

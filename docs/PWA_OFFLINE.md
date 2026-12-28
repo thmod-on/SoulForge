@@ -25,6 +25,8 @@ O Service Worker registra a casca do aplicativo e os arquivos gerados no build, 
 
 Artes incorporadas devem respeitar os orçamentos e estágios definidos em [Política de artes e assets visuais](ASSET_POLICY.md). Ao atingir os gatilhos documentados, imagens de detalhe deixam o precache global e passam a usar carregamento e cache sob demanda; o conteúdo textual permanece offline e independente da arte.
 
+Nas cartas incorporadas, as miniaturas e o símbolo do SoulForge ficam disponíveis na instalação. A imagem integral é guardada no dispositivo após ser aberta online, com limite de 64 detalhes e expiração de 90 dias. Se um detalhe ainda não estiver guardado quando faltar conexão, o modal mostra o símbolo e “Arte ainda não disponível offline”; texto e ações continuam disponíveis. Ao recuperar a conexão com o modal aberto, o carregamento é tentado novamente. Imagens próprias ou fornecidas por Packs não entram nessa regra de cache de detalhes incorporados.
+
 Depois de uma abertura bem-sucedida com internet, a aplicação deve iniciar novamente sem conexão. Os dados dos personagens continuam no IndexedDB do próprio navegador.
 
 Em uma instalação já preparada, a lista de fichas e o catálogo são carregados a

@@ -35,7 +35,8 @@ describe("renderRestModal", () => {
     expect(html).toContain('data-action="rest-loadout-add"');
     expect(html.match(/data-rest-loadout-slot-index/g) ?? []).toHaveLength(5);
     expect(html.match(/data-rest-loadout-slot-empty="true"/g) ?? []).toHaveLength(4);
-    expect(html).toContain('<img src="/art.webp" alt="" draggable="false" />');
+    expect(html).toContain('src="/art.webp" alt="" loading="lazy" decoding="async" draggable="false" />');
+    expect(html).toContain("soulforge-symbol.png");
     expect(html).toContain('class="rest-modal rest-modal--loadout"');
     const root = document.createElement("div");
     root.innerHTML = html;

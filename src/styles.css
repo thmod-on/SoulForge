@@ -4726,40 +4726,61 @@ button.attribute-badge:active {
   background: linear-gradient(135deg, #21152b, #100b19);
 }
 
-.card-art:not(.has-image) {
+.sf-card-artwork {
+  position: relative;
   display: grid;
   place-items: center;
-  isolation: isolate;
-  background:
-    linear-gradient(135deg, rgba(195, 155, 255, 0.12), transparent 46%),
-    repeating-linear-gradient(135deg, transparent 0 0.6rem, rgba(195, 155, 255, 0.055) 0.6rem 0.68rem),
-    linear-gradient(135deg, #21152b, #100b19);
+  width: 100%;
+  height: 100%;
+  min-height: inherit;
+  overflow: hidden;
+  background: linear-gradient(135deg, #21152b, #100b19);
 }
 
-.card-art:not(.has-image)::before {
-  content: "";
+.sf-card-artwork > .sf-card-artwork-fallback {
+  width: min(48%, 8rem);
+  height: 65%;
+  object-fit: contain;
+  opacity: 0.28;
+  mix-blend-mode: screen;
+}
+
+.sf-card-artwork > .sf-card-artwork-image {
   position: absolute;
-  width: 2.75rem;
-  height: 2.75rem;
-  border: 1px solid rgba(195, 155, 255, 0.62);
-  transform: rotate(45deg);
-  box-shadow: inset 0 0 0 0.28rem rgba(8, 5, 17, 0.72), 0 0 0 0.32rem rgba(195, 155, 255, 0.08);
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-.card-art:not(.has-image)::after {
-  content: "✦";
-  position: relative;
-  z-index: 1;
-  color: rgba(225, 207, 255, 0.84);
-  font-size: 1.45rem;
-  text-shadow: 0 0 0.9rem rgba(195, 155, 255, 0.4);
+.sf-card-artwork.is-image-missing > .sf-card-artwork-image { display: none; }
+.sf-card-artwork--detail > .sf-card-artwork-image { object-fit: contain; }
+.sf-card-artwork-status {
+  position: absolute;
+  bottom: 1rem;
+  left: 1rem;
+  right: 1rem;
+  color: var(--color-text);
+  text-align: center;
+  font-size: 0.82rem;
 }
+.sf-card-artwork-status[hidden] { display: none; }
 
 .card-art.has-image {
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
   background-color: #090511;
+}
+
+.card-art img,
+.compendium-card-result-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
 }
 
 /* Contrato de mídia: cards podem recortar a atmosfera; itens preservam o objeto. */
@@ -9860,6 +9881,7 @@ body:has(.modal-backdrop) {
   display: block;
   aspect-ratio: 1.45 / 1;
   min-height: 0;
+  overflow: hidden;
   border: 1px solid rgba(244, 234, 219, 0.11);
   background:
     radial-gradient(circle at 50% 30%, rgba(142, 79, 196, 0.2), transparent 48%),
@@ -10556,6 +10578,8 @@ body:has(.modal-backdrop) {
   background-size: auto, auto, cover, auto;
   background-blend-mode: normal, normal, soft-light, normal;
 }
+
+.modal-card-art .sf-card-artwork { min-height: 26rem; }
 
 .vault-content > .band {
   background:

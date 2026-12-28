@@ -94,6 +94,14 @@ describe("card artwork", () => {
 
   it("preserves artwork provided by a definition", () => {
     expect(getCardArtwork({ ...card, image: "custom.webp" })).toBe("custom.webp");
+    expect(getCardArtwork({ ...card, image: "custom.webp" }, "thumbnail")).toBe("custom.webp");
+  });
+
+  it("uses the smaller image for a materialized fallback without changing the detail", () => {
+    const fallback = getCardArtwork(card);
+    expect(fallback).toContain("voice-of-dread.jpg");
+    expect(getCardArtwork({ ...card, image: fallback }, "thumbnail")).toContain("voice-of-dread.thumb.webp");
+    expect(getCardArtwork({ ...card, image: fallback })).toBe(fallback);
   });
 
   it("does not assign artwork to an unrelated card", () => {

@@ -7,7 +7,7 @@ const root = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
 const manifestPath = path.join(root, "src/content/cardArtworkManifest.json");
 const verifiedIdsPath = path.join(root, "scripts/card-artwork-verified-ids.json");
 const runtimePath = path.join(root, "src/content/cardArtwork.generated.ts");
-const imagePathPattern = /^assets\/cards\/[a-z0-9-]+\/[a-z0-9-]+\.(?:webp|jpe?g|png)$/;
+const imagePathPattern = /^assets\/cards\/[a-z0-9-]+\/[a-z0-9-]+(?:\.thumb)?\.(?:webp|jpe?g|png)$/;
 const imageMimeTypes = { ".webp": "image/webp", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png" };
 
 function imageInfo(bytes) {
@@ -46,9 +46,6 @@ export function validateCardArtworkManifest(manifest, { publicRoot, sourceRoot, 
   const ids = new Set();
   const paths = new Map();
   const hashes = new Map();
-  if (manifest.artworks.length > 40 && manifest.artworks.some((entry) => entry.legacyShared)) {
-    errors.push("Mais de 40 artes exigem miniaturas distintas antes da incorporação.");
-  }
   const checkAsset = (asset, role, cardId, legacyShared) => {
     if (!asset || typeof asset !== "object" || typeof asset.path !== "string" || !imagePathPattern.test(asset.path)) {
       errors.push(`${cardId}: caminho de ${role} inválido.`);
