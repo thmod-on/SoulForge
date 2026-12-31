@@ -1,5 +1,70 @@
 # Artes de cartas
 
+## Lâmina — Imprudente
+
+Arte original gerada e editada pela ferramenta integrada, aprovada pela pessoa
+usuária. O esgrimista de Laço de Soldado avança para a lateral de um adversário
+com um sorriso cansado, sugerindo o esforço e a ousadia do ataque. A arte de
+Laço de Soldado orientou sua aparência e figurino; uma imagem fornecida pela
+pessoa usuária serviu de referência para a pose. Prompt: duelo de fantasia
+medieval realista, rapieira, abertura na guarda, postura apoiada e luz natural
+contida. A revisão reposicionou o adversário para expor sua lateral. A imagem
+vertical foi mantida no quadrado com margens escuras laterais.
+
+| ID | Arquivo | Dimensões | Tamanho |
+| --- | --- | ---: | ---: |
+| `card.core.blade.p4-4` | `reckless.webp` | 960 × 960 | 90.056 bytes |
+| `card.core.blade.p4-4` | `reckless.thumb.webp` | 384 × 384 | 19.884 bytes |
+
+## Graça — Encrenqueiro
+
+Arte original gerada pela ferramenta integrada e aprovada pela pessoa usuária:
+o goblin recorrente de Não Diga Mentiras corre por uma rua medieval, olhando por
+cima do ombro e mostrando a língua a um guarda irritado. A arte anterior orientou
+seu porte, orelhas, chapéu e vestes escuras. Prompt: fantasia medieval realista,
+fuga com postura natural, um guarda visível em perspectiva e luz prática contida,
+sem efeitos mágicos ou texto. No recorte central 2:3, parte do guarda e do cenário
+fica cortada; seu rosto, o goblin e a provocação permanecem visíveis.
+
+| ID | Arquivo | Dimensões | Tamanho |
+| --- | --- | ---: | ---: |
+| `card.core.grace.p5-1` | `troublemaker.webp` | 960 × 960 | 145.348 bytes |
+| `card.core.grace.p5-1` | `troublemaker.thumb.webp` | 384 × 384 | 35.462 bytes |
+
+## Dread — Retaliação Hedionda
+
+Arte gerada e editada pela ferramenta integrada, aprovada pela pessoa usuária.
+A conjuradora recorrente de Dread reage ao dano sofrido por um aliado com escudo
+e envia uma sombra violeta ao atacante no telhado de uma casa próxima. A cena
+ocorre em uma ruela úmida à noite, iluminada por candeeiros. Prompt: fantasia
+medieval realista, cabelos negros e vestes preto-ameixa, cajado, inimigo visível
+no telhado e magia localizada, sem excesso de brilho ou texto. A revisão trouxe
+para a frente o braço que segura o cajado. A imagem vertical foi preservada no
+quadrado com margens laterais escuras; o alvo distante fica pequeno na miniatura.
+
+| ID | Arquivo | Dimensões | Tamanho |
+| --- | --- | ---: | ---: |
+| `card.hope-fear.dread.hideous-retribution` | `hideous-retribution.webp` | 960 × 960 | 66.896 bytes |
+| `card.hope-fear.dread.hideous-retribution` | `hideous-retribution.thumb.webp` | 384 × 384 | 12.740 bytes |
+
+## Valor — Esmagador Corporal
+
+Arte gerada e editada pela ferramenta integrada em 31 de dezembro de 2026,
+aprovada pela pessoa usuária. Uma guerreira orc adulta de cabelo branco trançado,
+vestes de couro e pele e pequenas presas acerta um adversário com uma soqueira
+em um pátio de fortaleza sob chuva. A referência fornecida pela pessoa usuária
+orientou cabelo, porte e vestuário; o golpe, a base, a chuva nos personagens e
+o sangue discreto foram revisados. Prompt: fantasia medieval realista, soco em
+contato com o rosto, pose de combate equilibrada, chão úmido e luz prática
+baixa, sem magia ou efeitos excessivos. A imagem vertical aprovada foi ajustada
+ao quadrado com margens escuras laterais, preservando pés, rostos e impacto no
+recorte central 2:3.
+
+| ID | Arquivo | Dimensões | Tamanho |
+| --- | --- | ---: | ---: |
+| `card.core.valor.p5-8` | `body-basher.webp` | 960 × 960 | 118.728 bytes |
+| `card.core.valor.p5-8` | `body-basher.thumb.webp` | 384 × 384 | 21.124 bytes |
+
 As associações de imagens incorporadas ao SoulForge ficam em `src/content/cardArtworkManifest.json` e são verificadas por `pnpm run check:artwork`. O índice de execução é gerado a partir desse manifesto; imagens próprias ou fornecidas por Packs mantêm prioridade. As miniaturas das 40 artes existentes foram derivadas em 384 × 384 com `sharp 0.35.5`, qualidade 82 e esforço 6, preservando o quadrado e os detalhes originais. Uma segunda derivação produziu os mesmos hashes. O [plano do Estágio 2](ARTWORK_STAGE2_PLAN.md) e o [inventário inicial](CARD_ARTWORK_STAGE2_INVENTORY.md) acompanham as medidas. Os quatro pares finais foram incorporados na etapa 4 e estão documentados no inventário. A validação na PWA de iPad físico permanece registrada no plano.
 
 ## Arcano — Garra de Brasa

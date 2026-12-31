@@ -373,6 +373,33 @@ da faixa saudável do Estágio 1.
 
 ## Pendências planejadas
 
+A arte aprovada de Imprudente (`reckless.webp`) tem detalhe de 960 × 960 e
+90.056 bytes e miniatura de 384 × 384 e 19.884 bytes. A imagem vertical mantém
+margens escuras laterais no quadrado. A miniatura entra no precache e o detalhe
+usa cache sob demanda; imagens próprias continuam prioritárias. O build contém
+113 entradas, com precache medido de 5.423,1 KiB, ante 5.403,5 KiB na integração
+anterior.
+
+A arte aprovada de Encrenqueiro (`troublemaker.webp`) tem detalhe de 960 × 960
+e 145.348 bytes e miniatura de 384 × 384 e 35.462 bytes. A miniatura integra o
+precache, e o detalhe usa cache sob demanda; imagens próprias continuam
+prioritárias. O build contém 112 entradas, com precache medido de 5.403,5 KiB,
+ante 5.368,8 KiB na integração anterior.
+
+A arte aprovada de Retaliação Hedionda (`hideous-retribution.webp`) tem detalhe
+de 960 × 960 e 66.896 bytes e miniatura de 384 × 384 e 12.740 bytes. A imagem
+vertical mantém margens escuras laterais no quadrado. A miniatura entra no
+precache e o detalhe usa cache sob demanda, preservando imagens próprias. Após
+a associação, o build contém 111 entradas e o precache medido passou de
+5.356,1 para 5.368,8 KiB.
+
+A arte aprovada de Esmagador Corporal (`body-basher.webp`) tem detalhe de
+960 × 960 e 118.728 bytes e miniatura de 384 × 384 e 21.124 bytes. A associação
+usa o manifesto do Estágio 2, preserva imagens próprias e mantém o detalhe sob
+demanda. O precache medido passou de 5.335,3 KiB no lote anterior para
+5.356,1 KiB; o build contém 110 entradas. A composição usa margens laterais
+escuras para preservar a imagem vertical inteira no quadrado.
+
 A arte de Garra de Brasa (`cinder-grasp.webp`) tem 960 × 960 e 140.796 bytes.
 O build após sua inclusão registra 105 entradas e 8.627,54 KiB de precache,
 ante 104 entradas e 8.489,96 KiB; a verificação de desempenho mediu 8.628,0 KiB.

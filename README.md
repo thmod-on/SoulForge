@@ -2,11 +2,11 @@
 
 SoulForge é uma PWA *offline-first* para acompanhar personagens de Daggerheart sem depender de servidor durante a mesa.
 
-Versão atual `0.50.4`.
+Versão atual `0.50.5`.
 
 ## Recursos principais
 
-- cartas com miniaturas leves e artes completas carregadas sob demanda. Os
+- 48 cartas ilustradas com miniaturas leves e artes completas carregadas sob demanda. Os
   detalhes visitados podem ser consultados offline enquanto estiverem no cache;
 
 - criação, seleção e acompanhamento de personagens com armazenamento local,

@@ -33,8 +33,10 @@ export const cardArtworkById: Readonly<Record<string, { thumbnail: string; detai
   "card.core.valor.p3-7": { thumbnail: "assets/cards/generic/barebones.thumb.webp", detail: "assets/cards/generic/barebones.webp", revision: "20261017-r3" },
   "card.core.valor.p3-8": { thumbnail: "assets/cards/generic/forceful-push.thumb.webp", detail: "assets/cards/generic/forceful-push.webp", revision: "20261017-r2" },
   "card.core.valor.p3-9": { thumbnail: "assets/cards/generic/i-am-your-shield.thumb.webp", detail: "assets/cards/generic/i-am-your-shield.webp", revision: "20261017-r1" },
+  "card.core.valor.p5-8": { thumbnail: "assets/cards/generic/body-basher.thumb.webp", detail: "assets/cards/generic/body-basher.webp", revision: "body-basher-r1" },
   "card.hope-fear.dread.voice-of-dread": { thumbnail: "assets/cards/generic/voice-of-dread.thumb.webp", detail: "assets/cards/generic/voice-of-dread.jpg" },
   "card.hope-fear.dread.blighting-strike": { thumbnail: "assets/cards/generic/blighting-strike.thumb.webp", detail: "assets/cards/generic/blighting-strike.webp", revision: "20261027-r1" },
+  "card.hope-fear.dread.hideous-retribution": { thumbnail: "assets/cards/generic/hideous-retribution.thumb.webp", detail: "assets/cards/generic/hideous-retribution.webp", revision: "hideous-retribution-r1" },
   "card.hope-fear.dread.umbral-veil": { thumbnail: "assets/cards/generic/umbral-veil.thumb.webp", detail: "assets/cards/generic/umbral-veil.webp", revision: "20261027-r2" },
   "card.hope-fear.dread.siphon-essence": { thumbnail: "assets/cards/generic/siphon-essence.thumb.webp", detail: "assets/cards/generic/siphon-essence.jpg" },
   "card.core.grace.p6-9": { thumbnail: "assets/cards/generic/hypnotic-shimmer.thumb.webp", detail: "assets/cards/generic/hypnotic-shimmer.jpg" },
@@ -43,5 +45,7 @@ export const cardArtworkById: Readonly<Record<string, { thumbnail: string; detai
   "card.core.splendor.p5-7": { thumbnail: "assets/cards/generic/healing-hands.thumb.webp", detail: "assets/cards/generic/healing-hands.webp", revision: "71d463511018" },
   "card.core.midnight.p5-2": { thumbnail: "assets/cards/generic/midnight-spirit.thumb.webp", detail: "assets/cards/generic/midnight-spirit.webp", revision: "15f497b83178" },
   "card.core.blade.p4-3": { thumbnail: "assets/cards/generic/soldiers-bond.thumb.webp", detail: "assets/cards/generic/soldiers-bond.webp", revision: "1cbf72e68c18" },
-  "card.core.grace.p4-9": { thumbnail: "assets/cards/generic/tell-no-lies.thumb.webp", detail: "assets/cards/generic/tell-no-lies.webp", revision: "08955e03aa67" }
+  "card.core.blade.p4-4": { thumbnail: "assets/cards/generic/reckless.thumb.webp", detail: "assets/cards/generic/reckless.webp", revision: "reckless-r1" },
+  "card.core.grace.p4-9": { thumbnail: "assets/cards/generic/tell-no-lies.thumb.webp", detail: "assets/cards/generic/tell-no-lies.webp", revision: "08955e03aa67" },
+  "card.core.grace.p5-1": { thumbnail: "assets/cards/generic/troublemaker.thumb.webp", detail: "assets/cards/generic/troublemaker.webp", revision: "troublemaker-r1" }
 };

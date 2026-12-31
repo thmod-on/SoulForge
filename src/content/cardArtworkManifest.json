@@ -824,6 +824,31 @@
       "authorization": "approved-for-soulforge"
     },
     {
+      "cardId": "card.core.valor.p5-8",
+      "thumbnail": {
+        "path": "assets/cards/generic/body-basher.thumb.webp",
+        "width": 384,
+        "height": 384,
+        "bytes": 21124,
+        "mimeType": "image/webp",
+        "sha256": "62c5a5eeeec08727805b987b53e43a2b7498c81688f0bc72d47d9fab02d8f293"
+      },
+      "detail": {
+        "path": "assets/cards/generic/body-basher.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 118728,
+        "mimeType": "image/webp",
+        "sha256": "ea6ee6731c747c3b580a0cc91968816a8dfac9241292cc26c3809c5d824c340b"
+      },
+      "legacyShared": false,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "docs/CARD_ARTWORK.md",
+      "revision": "body-basher-r1",
+      "authorization": "approved-for-soulforge"
+    },
+    {
       "cardId": "card.hope-fear.dread.voice-of-dread",
       "thumbnail": {
         "path": "assets/cards/generic/voice-of-dread.thumb.webp",
@@ -870,6 +895,31 @@
       "distribution": "soulforge-public",
       "sourceRecord": "docs/CARD_ARTWORK.md",
       "revision": "20261027-r1",
+      "authorization": "approved-for-soulforge"
+    },
+    {
+      "cardId": "card.hope-fear.dread.hideous-retribution",
+      "thumbnail": {
+        "path": "assets/cards/generic/hideous-retribution.thumb.webp",
+        "width": 384,
+        "height": 384,
+        "bytes": 12740,
+        "mimeType": "image/webp",
+        "sha256": "4aff6565843a75ccf6628f48f5da3241f2152d007b2096ae5a1b1cf9182c7ad3"
+      },
+      "detail": {
+        "path": "assets/cards/generic/hideous-retribution.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 66896,
+        "mimeType": "image/webp",
+        "sha256": "eb5111f929a856642e83c76fa103108b9b8b5dfacabcb68132df3f92a9684b82"
+      },
+      "legacyShared": false,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "docs/CARD_ARTWORK.md",
+      "revision": "hideous-retribution-r1",
       "authorization": "approved-for-soulforge"
     },
     {
@@ -1069,6 +1119,31 @@
       "authorization": "approved-for-soulforge"
     },
     {
+      "cardId": "card.core.blade.p4-4",
+      "thumbnail": {
+        "path": "assets/cards/generic/reckless.thumb.webp",
+        "width": 384,
+        "height": 384,
+        "bytes": 19884,
+        "mimeType": "image/webp",
+        "sha256": "50a86e7f2ea5f071854d20f9a28d5f497f84dd810ed3b36d98eda8c5946f4403"
+      },
+      "detail": {
+        "path": "assets/cards/generic/reckless.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 90056,
+        "mimeType": "image/webp",
+        "sha256": "a469b112f4ab7250433312e5eefdf7d25f5977efbe34b4c381b76f4068ce89f0"
+      },
+      "legacyShared": false,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "docs/CARD_ARTWORK.md",
+      "revision": "reckless-r1",
+      "authorization": "approved-for-soulforge"
+    },
+    {
       "cardId": "card.core.grace.p4-9",
       "thumbnail": {
         "path": "assets/cards/generic/tell-no-lies.thumb.webp",
@@ -1091,6 +1166,31 @@
       "distribution": "soulforge-public",
       "sourceRecord": "docs/CARD_ARTWORK_STAGE2_INVENTORY.md",
       "revision": "08955e03aa67",
+      "authorization": "approved-for-soulforge"
+    },
+    {
+      "cardId": "card.core.grace.p5-1",
+      "thumbnail": {
+        "path": "assets/cards/generic/troublemaker.thumb.webp",
+        "width": 384,
+        "height": 384,
+        "bytes": 35462,
+        "mimeType": "image/webp",
+        "sha256": "003acfc12ac6131c8b331043a2bdfa6825955028c2079fe46812a8b4f3aacba2"
+      },
+      "detail": {
+        "path": "assets/cards/generic/troublemaker.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 145348,
+        "mimeType": "image/webp",
+        "sha256": "4d9df9e6a2991dbcdd3f0d8fa61b75553e6e34daa0ea93691fe0c61a1586a7d2"
+      },
+      "legacyShared": false,
+      "origin": "original-soulforge",
+      "distribution": "soulforge-public",
+      "sourceRecord": "docs/CARD_ARTWORK.md",
+      "revision": "troublemaker-r1",
       "authorization": "approved-for-soulforge"
     }
   ]

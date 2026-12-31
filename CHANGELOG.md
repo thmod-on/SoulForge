@@ -4,6 +4,12 @@ Todas as mudanças relevantes do SoulForge serão registradas neste arquivo.
 
 O formato segue, de maneira simplificada, a convenção de *Keep a Changelog* e as versões seguem o Versionamento Semântico.
 
+## [0.50.5]
+
+### Adicionado
+
+- Artes para Imprudente, Encrenqueiro, Retaliação Hedionda e Esmagador Corporal, com miniaturas disponíveis offline e detalhes carregados sob demanda.
+
 ## [0.50.4]
 
 ### Adicionado

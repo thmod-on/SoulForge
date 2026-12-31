@@ -84,4 +84,6 @@ Ao executar, atualizar [ASSET_POLICY.md](ASSET_POLICY.md) e [PWA_OFFLINE.md](PWA
 
 ## Direção para as etapas seguintes
 
+A `0.50.5` acrescenta Imprudente, Encrenqueiro, Retaliação Hedionda e Esmagador Corporal. O Compendium local exibiu os quatro pares corretos em desktop e em viewport de iPad de 1024 × 768. O catálogo chega a 48 cartas. O precache passou de 5.335,3 para 5.423,1 KiB, com 113 entradas. O roteiro de iPad físico pode ser executado com a `0.50.5`.
+
 Adotar detalhe sob demanda e miniaturas leves nas listas, mantendo no precache somente o conjunto que respeitar o limite de 10 MiB. A arte de detalhe ainda não visitada pode faltar offline; o texto e as ações da carta permanecem disponíveis. As confirmações e medições acima precedem as etapas que alteram esse comportamento ou incorporam os quatro pares.
