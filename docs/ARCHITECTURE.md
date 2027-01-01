@@ -116,6 +116,12 @@ Toda funcionalidade nova deve ser criada em `src/features/<area>/` e agrupada po
 
 A linha de base está em `scripts/architecture-baseline.json`. Ela representa apenas o legado já existente e deve diminuir durante as refatorações; aumentar seus limites exige uma decisão arquitetural documentada. A checagem roda em `pnpm run check` e no GitHub Actions antes do build.
 
+O build do cliente encurta somente os nomes de propriedades listados em
+`vite.config.ts`. A lista é restrita a estado transitório da interface e
+dependências internas. Chaves de `dataset`, dados de ficha, Packs e contratos
+de rede conservam seus nomes. Ao alterar a lista, valide o build compilado no
+navegador e execute `pnpm run check:performance`.
+
 # Objetivo
 
 Este documento define os princípios arquiteturais do SoulForge.

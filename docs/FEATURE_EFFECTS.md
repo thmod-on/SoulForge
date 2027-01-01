@@ -103,3 +103,11 @@ somente fichas e lembretes; ela não altera outras fichas automaticamente.
 Evasão; abaixo do limite, o cartão permanece visível e explica a perda do bônus.
 
 Após gerar uma nova versão do Pack, o arquivo em `local-packs/imports/` deve ser reimportado no navegador para atualizar as Definitions instaladas.
+## Posturas em cena
+
+Uma Fundação com `martialStancePlay` aponta para seu contador de Foco e pode
+referenciar uma Feature de maestria da mesma subclasse para permitir trocar
+Foco por Estresse no custo de uma troca. `defenseModifiers` nas posturas aceita
+somente Evasão e limiares menor e maior. Os valores contínuos afetam a projeção
+da ficha enquanto a postura está ativa. Dano severo sofrido e fim de cena usam
+confirmação explícita. Marcar o último PV encerra automaticamente a postura.

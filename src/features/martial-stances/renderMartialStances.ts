@@ -1,6 +1,8 @@
 import type { Catalog } from "../../domain/catalog";
+import { hasMarkedLastStanceHitPoint } from "../../domain/martialStance";
 import type { Character, CharacterMulticlass, FeatureDefinition, MartialStance } from "../../domain/types";
-import { getKnownStanceIds, getProgressionStanceSlots, getStanceAcquisitionLevel, getStanceFeature, getStanceHistorySlots, getStanceValues, hasPendingStanceHistory, stanceAcquisitionField, storeStanceChoices, validateStanceSlots, type StanceSlot } from "./martialStances";
+import { getKnownStanceIds, getKnownStances, getProgressionStanceSlots, getStanceFeature, getStanceValues, type StanceSlot } from "./martialStances";
+import { getStancePaymentOptions, getStancePlay } from "./stancePlay";
 
 type EscapeHtml = (value: string) => string;
 
@@ -8,10 +10,10 @@ export function renderStanceCatalog(stances: MartialStance[], escapeHtml: Escape
   return stances.map(({ name, tier, description }) => `<details class="class-choice-card"><summary>${escapeHtml(name)} · Tier ${tier}</summary><p>${escapeHtml(description)}</p></details>`).join("");
 }
 
-function renderStanceOptions(feature: FeatureDefinition, slots: StanceSlot[], values: Record<string, string>, known: Record<string, string>, attribute: string, escapeHtml: EscapeHtml): string {
+function renderStanceOptions(feature: FeatureDefinition, slots: StanceSlot[], values: Record<string, string>, known: Record<string, string>, escapeHtml: EscapeHtml): string {
   const knownIds = getKnownStanceIds(known);
   const available = (slot: StanceSlot) => (feature.martialStances ?? []).filter(({ id, tier }) => tier <= slot.tier && !knownIds.has(id));
-  const fieldMarkup = slots.map((slot) => `<label class="form-field"><span>${slot.label} · até Tier ${slot.tier}</span><select ${attribute}="${slot.id}"><option value="">Selecione</option>${available(slot).map(({ id, name, tier }) => `<option value="${escapeHtml(id)}" ${values[slot.id] === id ? "selected" : ""}>${escapeHtml(name)} · Tier ${tier}</option>`).join("")}</select></label>`).join("");
+  const fieldMarkup = slots.map((slot) => `<label class="form-field"><span>${slot.label} · até Tier ${slot.tier}</span><select data-progression-stance="${slot.id}"><option value="">Selecione</option>${available(slot).map(({ id, name, tier }) => `<option value="${escapeHtml(id)}" ${values[slot.id] === id ? "selected" : ""}>${escapeHtml(name)} · Tier ${tier}</option>`).join("")}</select></label>`).join("");
   const options = [...new Map(slots.flatMap(available).map((entry) => [entry.id, entry])).values()];
   return `<div class="form-grid">${fieldMarkup}</div><details><summary>Consultar posturas disponíveis</summary>${renderStanceCatalog(options, escapeHtml)}</details>`;
 }
@@ -19,50 +21,36 @@ function renderStanceOptions(feature: FeatureDefinition, slots: StanceSlot[], va
 export function renderProgressionStances(character: Character, catalog: Catalog, multiclass: CharacterMulticlass | undefined, draft: Record<string, string>, escapeHtml: EscapeHtml): string {
   const model = getProgressionStanceSlots(character, catalog, multiclass);
   if (!model) return "";
-  if (!model.initial && hasPendingStanceHistory(character, model.feature)) return '<section class="class-choice-card"><h3>Posturas pendentes</h3><p>Complete as escolhas anteriores em Aptidões para liberar a postura deste nível.</p><button type="button" class="sf-action sf-action--secondary" data-page="skills">Ir para Aptidões</button></section>';
-  return `<section class="class-choice-card"><h3>Escolher ${model.initial ? "posturas iniciais" : "nova postura"}</h3>${renderStanceOptions(model.feature, model.slots, draft, getStanceValues(character, model.feature), "data-progression-stance", escapeHtml)}</section>`;
+  return `<section class="class-choice-card"><h3>Escolher ${model.initial ? "posturas iniciais" : "nova postura"}</h3>${renderStanceOptions(model.feature, model.slots, draft, getStanceValues(character, model.feature), escapeHtml)}</section>`;
 }
 
 export function renderKnownStances(character: Character, catalog: Catalog, escapeHtml: EscapeHtml): string {
   const feature = getStanceFeature(character, catalog);
   if (!feature) return "";
-  const values = getStanceValues(character, feature);
-  const knownIds = getKnownStanceIds(values);
-  const known = feature.martialStances?.filter(({ id }) => knownIds.has(id)) ?? [];
-  const acquiredAt = getStanceAcquisitionLevel(character, feature);
-  const slots = acquiredAt === undefined ? [] : getStanceHistorySlots(acquiredAt, character.identity.level).filter(({ id }) => !values[id]);
-  const complete = acquiredAt === undefined
-    ? `<label class="form-field"><span>Em que nível você adquiriu Lutador de Posturas?</span><input data-stance-acquired-level type="number" min="5" max="${character.identity.level}" step="1"></label>`
-    : slots.length ? renderStanceOptions(feature, slots, {}, values, "data-retroactive-stance", escapeHtml) : "";
-  return `<section class="band traits-class-choice-section" data-known-stances><div class="section-heading"><div><h2>Posturas marciais</h2><p>Posturas conhecidas. Controle a postura ativa e o Foco durante o jogo.</p></div></div>${known.length ? renderStanceCatalog(known, escapeHtml) : "<p>Nenhuma postura registrada.</p>"}${complete ? `<details><summary>Completar escolhas</summary>${complete}<p role="alert" class="form-error" data-stance-error hidden></p><button type="button" class="sf-action sf-action--primary" data-action="save-stance-choices">Salvar escolhas</button></details>` : ""}</section>`;
-}
-
-export function handleStanceChoices(target: HTMLElement, character: Character | undefined, catalog: Catalog, save: (character: Character) => Promise<void>): boolean {
-  if (!target.closest('[data-action="save-stance-choices"]')) return false;
-  const section = target.closest<HTMLElement>("[data-known-stances]");
-  const feature = character && getStanceFeature(character, catalog);
-  if (!character || !feature || !section) return true;
-  const acquisition = getStanceAcquisitionLevel(character, feature);
-  const report = (message: string) => {
-    const error = section.querySelector<HTMLElement>("[data-stance-error]");
-    if (error) { error.hidden = false; error.textContent = message; }
-  };
-  let values: Record<string, string>;
-  if (acquisition === undefined) {
-    const level = section.querySelector<HTMLInputElement>("[data-stance-acquired-level]")?.valueAsNumber ?? 0;
-    if (!Number.isInteger(level) || level < 5 || level > character.identity.level) { report("Informe um nível de aquisição válido, a partir do nível 5."); return true; }
-    values = { [stanceAcquisitionField]: String(level) };
-  } else {
-    const current = getStanceValues(character, feature);
-    const slots = getStanceHistorySlots(acquisition, character.identity.level).filter(({ id }) => !current[id]);
-    values = Object.fromEntries([...section.querySelectorAll<HTMLSelectElement>("[data-retroactive-stance]")].map((select) => [select.dataset.retroactiveStance!, select.value]));
-    const error = validateStanceSlots(feature, slots, values, current);
-    if (error) { report(error); return true; }
-    values = Object.fromEntries(slots.map(({ id }) => [id, values[id]]));
-  }
-  const button = section.querySelector<HTMLButtonElement>('[data-action="save-stance-choices"]');
-  if (button?.disabled) return true;
-  if (button) button.disabled = true;
-  void save(storeStanceChoices(character, feature, values)).catch(() => report("Não foi possível salvar as posturas. Suas escolhas continuam no formulário.")).finally(() => { if (button) button.disabled = false; });
-  return true;
+  const play = getStancePlay(character, catalog);
+  const current = play?.active?.active ? play.active.stance : undefined;
+  const { focus, stress } = getStancePaymentOptions(character, play);
+  const blocked = !play ? "Atualize o Pack para assumir posturas."
+    : hasMarkedLastStanceHitPoint(character) ? "O último PV está marcado."
+    : !focus && !stress ? (play.canPayStress ? "A troca requer 1 Foco ou um espaço livre de Estresse." : "É necessário ter pelo menos 1 Foco.") : "";
+  const verb = current ? "Trocar" : "Assumir";
+  const chooseCost = Boolean(focus && stress);
+  const cost = focus ? "focus" : "stress";
+  const costLabel = focus ? "1 Foco" : "marque 1 Estresse";
+  const actionLabel = chooseCost ? `${verb} postura` : `${verb} · ${costLabel}`;
+  const cards = getKnownStances(character, feature).map(({ id, name, description }) => {
+    const active = current?.id === id;
+    const label = escapeHtml(name);
+    const action = active ? "" : blocked ? `<p>${blocked}</p>` : `
+      ${chooseCost ? `<label class="form-field">Custo da troca<select data-stance-cost aria-label="Custo da troca para ${label}"><option value="">Escolha o custo</option><option value="focus">Gastar 1 Foco</option><option value="stress">Marcar 1 Estresse</option></select></label>` : ""}
+      <button type="button" class="sf-action sf-action--primary" data-stance-play="assume" ${chooseCost ? "" : `data-stance-cost="${cost}"`}
+        aria-label="${actionLabel} · ${label}">${actionLabel}</button>
+      <p data-stance-feedback role="status" hidden></p>`;
+    return `<li><article class="martial-stance-card${active ? " is-active" : ""}" data-stance-id="${escapeHtml(id)}">
+      <header class="martial-stance-card-header"><h3 tabindex="-1"${active ? ` aria-label="${label}, ativa"` : ""}>${label}</h3>${active ? '<span class="martial-stance-card-status" aria-hidden="true">Ativa</span>' : ""}</header>
+      <p class="martial-stance-rule">${escapeHtml(description)}</p>
+      ${action ? `<footer class="martial-stance-card-actions">${action}</footer>` : ""}
+    </article></li>`;
+  }).join("");
+  return `<section class="band traits-class-choice-section" data-known-stances><div class="section-heading"><div><h2 tabindex="-1">Posturas marciais</h2>${current ? `<p>Uma troca encerra a postura atual (${escapeHtml(current.name)}).</p>` : ""}</div></div>${cards ? `<ul class="martial-stance-grid" role="list">${cards}</ul>` : "<p>Nenhuma postura registrada.</p>"}</section>`;
 }

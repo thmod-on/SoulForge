@@ -284,6 +284,12 @@ Ele não descreve o jogo.
 
 Ele apenas registra como aquele personagem interage com o jogo.
 
+`martialStance` guarda o ID da Feature, a postura usada em cena, seu eventual
+motivo de encerramento e a marca opcional de recuperação de Foco já usada.
+Posturas conhecidas continuam em `definitionSelections`. O valor de Foco continua
+no marcador da Feature. O Pack declara os modificadores e a ficha os deriva
+somente enquanto a postura estiver ativa e disponível no catálogo.
+
 ---
 
 ## Contém

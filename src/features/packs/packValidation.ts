@@ -46,7 +46,7 @@ export function validatePackBundle(value: unknown, options: { strictItemProfiles
     if (feature.type === "feature" && feature.startingDomainCardBonus !== undefined && (!Number.isInteger(feature.startingDomainCardBonus) || feature.startingDomainCardBonus < 0)) throw new Error(`A Feature “${feature.name}” possui bônus inicial de cartas inválido.`);
     if (feature.type === "feature" && !isFeatureCharacterFieldsValid(feature.characterFields)) throw new Error(`A Feature “${feature.name}” possui campos de personagem inválidos.`);
     if (feature.type === "feature" && !isGrantedWeaponValid(feature)) throw new Error(`A Feature “${feature.name}” possui arma concedida inválida.`);
-    if (feature.type === "feature" && feature.martialStances !== undefined && !isMartialStancesValid(feature)) throw new Error(`A Feature “${feature.name}” possui posturas marciais inválidas.`);
+    if (feature.type === "feature" && (feature.martialStances !== undefined || feature.martialStancePlay !== undefined) && !isMartialStancesValid(feature)) throw new Error(`A Feature “${feature.name}” possui posturas marciais inválidas.`);
   }
   for (const item of definitions.filter((definition) => definition.type === "item")) {
     if (!isItemDerivedDefenseModifierListValid(item.derivedDefenseModifiers)) throw new Error(`O item “${item.name}” possui modificadores derivados de defesa inválidos.`);
@@ -187,11 +187,23 @@ export function validatePackBundle(value: unknown, options: { strictItemProfiles
     const ids = new Set<string>();
     if (feature.sourceType !== "subclass" || feature.tier !== "foundation" || !Array.isArray(stances)) return false;
     if (feature.characterFields?.some(({ id }) => id.startsWith("stance."))) return false;
+    const play = feature.martialStancePlay;
+    if (play !== undefined) {
+      if (!play || typeof play !== "object" || typeof play.focusMarkerId !== "string" || !feature.gameMarkers?.some((marker) =>
+        marker.id === play.focusMarkerId && marker.kind === "counter" && marker.max === 6)) return false;
+      const owner = definitions.find((entry) => entry.type === "subclass" && entry.id === feature.sourceId);
+      if (owner?.type !== "subclass" || !Array.isArray(owner.foundationFeatureIds) || !owner.foundationFeatureIds.includes(feature.id)) return false;
+      if (play.stressSwitchFeatureId !== undefined && (!Array.isArray(owner.masteryFeatureIds) || !owner.masteryFeatureIds.includes(play.stressSwitchFeatureId)
+        || !definitions.some((entry) => entry.type === "feature" && entry.id === play.stressSwitchFeatureId && entry.sourceId === owner.id && entry.tier === "mastery"))) return false;
+    }
     return stances.every((value: unknown) => {
       if (!value || typeof value !== "object") return false;
       const stance = value as Partial<MartialStance>;
       if (typeof stance.id !== "string" || !/^[a-z0-9][a-z0-9.-]*$/.test(stance.id) || ids.has(stance.id)) return false;
       ids.add(stance.id);
+      const defense = stance.defenseModifiers;
+      if (defense !== undefined && (!play || !defense || typeof defense !== "object" || Array.isArray(defense)
+        || !Object.entries(defense).every(([field, amount]) => ["evasion", "minor", "major"].includes(field) && Number.isSafeInteger(amount)))) return false;
       return typeof stance.name === "string" && Boolean(stance.name.trim()) && typeof stance.description === "string" && Boolean(stance.description.trim()) && [1, 2, 3, 4].includes(stance.tier ?? 0);
     }) && stances.filter(({ tier }) => tier === 1).length >= 2;
   }

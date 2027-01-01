@@ -3,7 +3,7 @@ import type { CardDefinition, Character, CharacterProgression, CharacterProgress
 import type { ProgressionDraftChoice, ProgressionFlowStep, ProgressionTierNumber } from "../../app/types";
 import { canLearnMulticlassDomainCard, isMulticlassBlockedBySubclass, isSubclassAdvanceBlockedByMulticlass } from "./multiclassRules";
 import { getProgressionChoiceCost as getProgressionChoiceCostForKind } from "./progressionRules";
-import { getProgressionStanceSlots, getStanceValues, hasPendingStanceHistory, stanceAcquisitionField, storeStanceChoices, validateStanceSlots } from "../martial-stances/martialStances";
+import { getProgressionStanceSlots, getStanceValues, storeStanceChoices, validateStanceSlots } from "../martial-stances/martialStances";
 
 export type ProgressionActionState = {
   character?: Character;
@@ -120,10 +120,6 @@ export async function applyProgression(deps: ApplyProgressionDependencies): Prom
   const stanceModel = getProgressionStanceSlots(character, catalog, multiclassChoice?.multiclass);
   const stanceDraft = state.progressionStanceChoices ?? {};
   if (stanceModel) {
-    if (!stanceModel.initial && hasPendingStanceHistory(character, stanceModel.feature)) {
-      state.progressionError = "Complete as posturas anteriores em Aptidões antes de aplicar a evolução.";
-      return undefined;
-    }
     const error = validateStanceSlots(stanceModel.feature, stanceModel.slots, stanceDraft, getStanceValues(character, stanceModel.feature));
     if (error) { state.progressionError = error; return undefined; }
   }
@@ -177,7 +173,6 @@ export async function applyProgression(deps: ApplyProgressionDependencies): Prom
   };
   if (stanceModel) {
     const values = Object.fromEntries(stanceModel.slots.map(({ id }) => [id, stanceDraft[id]]));
-    if (stanceModel.initial) values[stanceAcquisitionField] = String(nextLevel);
     updatedCharacter = storeStanceChoices(updatedCharacter, stanceModel.feature, values);
   }
 

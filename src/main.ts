@@ -126,7 +126,8 @@ import {
 import { renderTraits as renderTraitsView } from "./features/player/renderTraits";
 import { handleBeastformAction, refreshAfterBeastformDialog } from "./features/beastform/beastformActions";
 import { bindCardArtworkImageEvents } from "./features/cards/renderCardArtwork";
-import { handleStanceChoices, renderProgressionStances } from "./features/martial-stances/renderMartialStances";
+import { renderProgressionStances } from "./features/martial-stances/renderMartialStances";
+import { handleMartialStanceAction } from "./features/martial-stances/stancePlayUi";
 import { handleCharacterFieldAction } from "./features/feature-fields/characterFieldActions";
 import {
   removeCompendiumDomain as removeCompendiumDomainAction,
@@ -1320,9 +1321,8 @@ function bindEvents(): void {
     if (consumeRestLoadoutDragClickSuppression() && event.detail > 0) { event.preventDefault(); return; }
     if (state.restSaving && target.closest(".rest-modal, [data-modal-backdrop]")) return;
     if (handleCompendiumCardDelete(target, appRoot, getCardFeatureDependencies, refreshCompendiumResults, modalBackdropPointerDown)) { modalBackdropPointerDown = false; return; }
-
     if (handleCharacterFieldAction(target, { catalog, character: state.character, update: (character) => { state.character = character; void saveCharacter(character).then(() => render({ preserveMainScroll: true })); } })) return;
-    if (handleStanceChoices(target, state.character, catalog, async (character) => { await saveCharacter(character, () => {}); if (state.character?.id === character.id) { state.character = character; render({ preserveMainScroll: true }); } })) return;
+    if (handleMartialStanceAction(target, { state, get catalog() { return catalog; }, resolveCharacterSheet, save: saveSyncedCharacterIfUnchanged, render })) return;
     if (handleCharacterScarAction(target, getCharacterScarDependencies())) { event.preventDefault(); return; } if (handleAncestryAction(target, getAncestryFeatureDependencies())) return;
     if (state.character && handleCharacterConditionAction(target, getCharacterConditionDependencies())) return;
     if (handleCommunityAction(target, { state, catalog, escapeHtml, getPackDisplayName: (packId) => getPackDisplayName(packId, catalog.packs), saveCustomDefinition, deleteCustomDefinition, refreshCatalog, render })) return;

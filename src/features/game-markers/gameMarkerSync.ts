@@ -106,6 +106,10 @@ function getActiveMarkerSources(character: Character, catalog: Catalog): MarkerS
     const featureIds = [...subclass.foundationFeatureIds, ...(acquired.has("specialized") ? subclass.specializationFeatureIds : []), ...(acquired.has("mastery") ? subclass.masteryFeatureIds : [])];
     for (const featureId of featureIds) { const feature = catalog.features.find((entry) => entry.id === featureId); if (feature) sources.push({ definition: feature, label: feature.name }); }
   }
+  const multiclassFocus = catalog.features.find((feature) => feature.id === character.progression?.multiclass?.foundationFeatureId && feature.martialStancePlay);
+  if (multiclassFocus && !sources.some(({ definition }) => definition.id === multiclassFocus.id)) {
+    sources.push({ definition: multiclassFocus, label: multiclassFocus.name });
+  }
   const community = getCharacterCommunity(character, catalog);
   const communityFeature = getCharacterCommunityFeature(character, catalog);
   if (community && communityFeature) sources.push({ definition: communityFeature, label: `${community.name} — ${communityFeature.name}` });

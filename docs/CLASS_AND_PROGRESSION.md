@@ -250,7 +250,41 @@ Efeitos específicos de classe, recurso próprio, duração, gatilho narrativo o
 O Pack Hope & Fear `2.0.1-local` oferece duas posturas de Tier 1 ao adquirir
 Lutador de Posturas. Cada nível ganho depois disso concede uma postura de até
 o Tier alcançado. As escolhas fazem parte da criação ou do rascunho de avanço
-e são registradas junto com a ficha. Personagens existentes podem preencher
-as vagas anteriores em **Aptidões → Posturas marciais → Completar escolhas**
-antes de registrar a postura de um novo nível. O uso das posturas durante o
-jogo e a recuperação de Foco seguem na CLS-004.
+e são registradas junto com a ficha. Fichas com escolhas antigas incompletas conservam as
+posturas já registradas e podem escolher a postura do próximo nível.
+
+Em **Aptidões → Posturas marciais**, as cartas verticais mostram o nome no
+cabeçalho, a regra completa no corpo e o selo **Ativa** na postura em uso.
+O Tier continua nas escolhas de criação e progressão. O Pack Hope & Fear
+Classes `2.0.2-local` habilita assumir ou trocar diretamente pelo botão no
+rodapé da carta, que informa o custo quando há uma única opção. Quando
+**Estado de Fluxo** oferece Foco e Estresse, a pessoa escolhe o custo na
+carta antes de trocar. A troca encerra a postura anterior e aplica o custo
+uma vez. Se a ação estiver indisponível, a carta mostra o motivo junto à regra.
+**Estados em cena** informa a postura, seus efeitos e o motivo do encerramento.
+O último PV marcado encerra a postura automaticamente. Fim de cena e dano
+severo sofrido são informados na ficha por ações explícitas.
+
+**Recuperar Foco** aparece ao lado do contador, ou logo abaixo quando faltar
+espaço. O primeiro uso fica disponível ao adquirir a Fundação. Um descanso
+breve ou longo concluído libera outro uso. Em um momento de calma, a pessoa
+pode rolar no aplicativo ou digitar o
+maior resultado dos dados físicos. Com Instinto zero ou negativo, registra de
+0 a 6 conforme a decisão da mesa. Confirmar substitui o Foco atual e consome
+o uso. Cancelar mantém ambos. A recuperação não ocupa um movimento de descanso.
+
+Ancorada concede +2 aos limiares menor e maior. Agressiva aplica −1 à Evasão.
+Os valores são calculados apenas enquanto a postura estiver ativa e disponível.
+Os efeitos sobre ataques, dano e alvos ficam como instruções de mesa. A falta
+temporária do Pack mantém as escolhas e o Foco, com os bônus suspensos.
+
+Para conferir a entrega, instale o Pack `2.0.2-local`, abra um Artista Marcial
+que conheça Ancorada e Agressiva, recupere Foco e compare a defesa ao assumir,
+trocar e encerrar as posturas. Alterne entre confirmar e cancelar, conclua um
+descanso e confira se a recuperação volta a ficar disponível.
+
+A suíte cobre recuperação manual e cancelamento, custos, troca, defesa,
+multiclasse, sincronização e remoção temporária do Pack. O bundle foi aceito
+pelo importador e uma segunda geração produziu o mesmo SHA-256. A inspeção
+visual em desktop e iPad segue pendente. O build gerou 152,8 KiB de JavaScript
+comprimido frente ao limite de 150 KiB da publicação.

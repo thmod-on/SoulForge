@@ -1,5 +1,6 @@
 import type { Catalog } from "../../domain/catalog";
 import { isRestRecoveryValid } from "../../domain/restRecovery";
+import { resetMartialFocusRecovery } from "../../domain/martialStance";
 import type { Character } from "../../domain/types";
 import { getCharacterCommunityFeature } from "../communities/communityRules";
 import { endFeatureEffectsForCondition } from "../feature-effects/featureEffects";
@@ -21,7 +22,7 @@ type RestRecoveryPreview = {
 };
 
 export function projectRest(character: Character, kind: RestKind, choices: RestMoveChoice[], activeCardIds: string[], catalog: Catalog): { character: Character; recovery?: RestRecoveryPreview } {
-  let updated = applyRestLoadout(character, activeCardIds);
+  let updated = applyRestLoadout(resetMartialFocusRecovery(character), activeCardIds);
   updated = applyRestMoves(updated, kind, choices);
   for (const choice of choices) if (choice.id === "definition-action") updated = applyDefinitionRestMoveChoice(updated, choice);
   updated = reactivateCardsForEvent(updated, kind === "long" ? "long-rest" : "rest");

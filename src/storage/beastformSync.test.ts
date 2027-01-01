@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { demoCharacter } from "../domain/demoCharacter";
 import type { SyncEnvelope } from "../sync/types";
+import type { Character } from "../domain/types";
 import { loadCharacter } from "./characterRepository";
 import { applyRemoteSyncPage, beginSyncSnapshot, commitSyncSnapshot, loadSyncCursor, stageSyncSnapshot } from "./syncRepository";
 
@@ -47,4 +48,16 @@ describe("sincronização de Forma Bestial", () => {
     expect((await loadCharacter(id))?.activeBeastform).toEqual(composed);
     expect(await loadSyncCursor()).toBe(54);
   });
+});
+
+it("sincroniza postura e uso de recuperação sem depender do Pack e encerra no último PV", async () => {
+  const id = "stance.incremental.active";
+  const stance = { featureId: "feature.test.stance", stanceId: "anchored", focusRecoveryUsed: true as const };
+  const header = { type: "character", id, updatedAt: "2026-12-17T00:00:00.000Z" } as const;
+  const character: Character = { ...demoCharacter, id, martialStance: stance };
+  await applyRemoteSyncPage([{ ...header, revision: 1, payload: character }], 60);
+  expect((await loadCharacter(id))?.martialStance).toEqual(stance);
+  const resources = character.resources.map((resource) => resource.tone === "hp" ? { ...resource, value: resource.max } : resource);
+  await applyRemoteSyncPage([{ ...header, revision: 2, payload: { ...character, resources } }], 61);
+  expect((await loadCharacter(id))?.martialStance).toEqual({ ...stance, endedBy: "last-hp" });
 });

@@ -2,6 +2,7 @@ import type { SyncConflict, SyncEnvelope, SyncPushChange, SyncResourceType } fro
 import { syncKey } from "../sync/types";
 import type { Character, Definition } from "../domain/types";
 import { normalizeBeastform } from "../domain/beastform";
+import { normalizeMartialStance } from "../domain/martialStance";
 import type { DefinitionOverride } from "./compendiumRepository";
 
 const databaseName = "soulforge";
@@ -271,9 +272,9 @@ export async function commitSyncSnapshot(baselineCursor: number): Promise<{ chan
 }
 
 function normalizeSyncPayload(type: SyncResourceType, payload: unknown): unknown {
-  if (type !== "character" || !payload || typeof payload !== "object" || !("activeBeastform" in payload)
+  if (type !== "character" || !payload || typeof payload !== "object" || !("activeBeastform" in payload || "martialStance" in payload)
     || !("resources" in payload) || !Array.isArray(payload.resources)) return payload;
-  return normalizeBeastform(payload as Character);
+  return normalizeMartialStance(normalizeBeastform(payload as Character));
 }
 
 function resourceStore(type: SyncResourceType): string {

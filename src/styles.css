@@ -5001,6 +5001,89 @@ button.attribute-badge:active {
 .class-choice-card .form-grid { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
 .class-choice-card > button { justify-self: end; }
 .class-choice-card [hidden] { display: none; }
+
+.martial-stance-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.martial-stance-card {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 0.65rem;
+  max-width: 14rem;
+  height: 100%;
+  min-height: 16rem;
+  padding: 0 0.8rem 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--color-action) 28%, transparent);
+  border-radius: 0.75rem;
+  color: var(--color-text);
+  background: var(--color-panel);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.martial-stance-card.is-active {
+  border-color: var(--color-action);
+  background: linear-gradient(var(--color-action-soft), var(--color-panel));
+}
+
+.martial-stance-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  min-height: 2.75rem;
+  margin-inline: -0.8rem;
+  padding: 0.5rem 0.8rem;
+  border-bottom: 1px solid var(--color-action-soft);
+  border-radius: 0.7rem 0.7rem 0 0;
+  background: var(--color-action-soft);
+  font-size: 0.75rem;
+}
+
+.martial-stance-card-header h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.martial-stance-card-status {
+  padding: 0 0.35rem;
+  border-radius: 0.25rem;
+  color: var(--color-bg);
+  background: var(--color-action);
+  font-weight: 700;
+}
+
+.martial-stance-card p {
+  margin: 0;
+}
+
+.martial-stance-rule {
+  white-space: pre-line;
+  color: var(--color-muted);
+}
+
+.martial-stance-card-actions {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+}
+
+.martial-stance-card-actions :is(select, button) {
+  min-width: 0;
+  min-height: 44px;
+  white-space: normal;
+}
+
+.martial-stance-card-actions button[aria-disabled="true"] {
+  opacity: 0.65;
+}
 .class-choice-values { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.7rem; margin: 0; }
 .class-choice-values > div { display: grid; gap: 0.2rem; border-left: 2px solid rgba(195, 155, 255, 0.34); padding-left: 0.65rem; }
 .class-choice-values dt { color: var(--color-muted); font-size: 0.68rem; letter-spacing: 0.05em; text-transform: uppercase; }
@@ -11220,6 +11303,17 @@ body:has(.modal-backdrop) {
 
 .game-marker-counter-preview {
   gap: 0.35rem;
+}
+
+.game-marker-counter-recovery {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.75rem;
+}
+
+.game-marker-counter-recovery > .sf-action {
+  min-height: 44px;
 }
 
 .game-marker-counter-controls {

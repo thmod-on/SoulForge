@@ -1,16 +1,20 @@
 import type { ActiveGameMarker } from "./gameMarkerSync";
 
-export function renderGameMarkers(markers: ActiveGameMarker[], escapeHtml: (value: string) => string): string {
+type FocusRecovery = { key: string; used: boolean };
+
+export function renderGameMarkers(markers: ActiveGameMarker[], escapeHtml: (value: string) => string, focusRecovery?: FocusRecovery): string {
   if (!markers.length) return "";
-  return `<section class="game-markers-preview band" aria-label="Marcadores de jogo"><div class="section-heading"><h2>Marcadores de jogo</h2></div><div class="game-markers-preview-grid">${markers.map((marker) => renderMarker(marker, escapeHtml)).join("")}</div></section>`;
+  return `<section class="game-markers-preview band" aria-label="Marcadores de jogo"><div class="section-heading"><h2>Marcadores de jogo</h2></div><div class="game-markers-preview-grid">${markers.map((marker) => renderMarker(marker, escapeHtml, focusRecovery?.key === marker.key ? focusRecovery : undefined)).join("")}</div></section>`;
 }
 
-function renderMarker(marker: ActiveGameMarker, escapeHtml: (value: string) => string): string {
+function renderMarker(marker: ActiveGameMarker, escapeHtml: (value: string) => string, focusRecovery?: FocusRecovery): string {
   if (marker.state.kind === "counter") {
+    const recovery = focusRecovery ? (focusRecovery.used ? '<em data-stance-recovery-status tabindex="-1" aria-live="polite">Recuperação disponível após um descanso.</em>' : '<button type="button" class="sf-action sf-action--secondary sf-action--compact" data-stance-play="recover">Recuperar Foco</button>') : "";
     const canDecrease = marker.state.value > 0;
     const canIncrease = marker.state.max === undefined || marker.state.value < marker.state.max;
     const maximum = marker.state.max === undefined ? "" : `<small>/${marker.state.max}</small>`;
-    return `<article class="game-marker-preview game-marker-counter-preview"><small>${escapeHtml(marker.definition.label)}</small><div class="game-marker-counter-controls"><button type="button" data-game-marker-adjust="${escapeHtml(marker.key)}" data-game-marker-delta="-1" aria-label="Diminuir ${escapeHtml(marker.definition.label)}" ${canDecrease ? "" : "disabled"}>−</button><div class="game-marker-counter-token" aria-label="${marker.state.value}${marker.state.max === undefined ? "" : ` de ${marker.state.max}`}"><strong>${marker.state.value}</strong>${maximum}</div><button type="button" data-game-marker-adjust="${escapeHtml(marker.key)}" data-game-marker-delta="1" aria-label="Aumentar ${escapeHtml(marker.definition.label)}" ${canIncrease ? "" : "disabled"}>+</button></div></article>`;
+    const controls = `<div class="game-marker-counter-controls"><button type="button" data-game-marker-adjust="${escapeHtml(marker.key)}" data-game-marker-delta="-1" aria-label="Diminuir ${escapeHtml(marker.definition.label)}" ${canDecrease ? "" : "disabled"}>−</button><div class="game-marker-counter-token" aria-label="${marker.state.value}${marker.state.max === undefined ? "" : ` de ${marker.state.max}`}"><strong>${marker.state.value}</strong>${maximum}</div><button type="button" data-game-marker-adjust="${escapeHtml(marker.key)}" data-game-marker-delta="1" aria-label="Aumentar ${escapeHtml(marker.definition.label)}" ${canIncrease ? "" : "disabled"}>+</button></div>`;
+    return `<article class="game-marker-preview game-marker-counter-preview"><small>${escapeHtml(marker.definition.label)}</small>${recovery ? `<div class="game-marker-counter-recovery">${controls}${recovery}</div>` : controls}</article>`;
   }
 
   if (marker.state.kind === "stored-dice") {

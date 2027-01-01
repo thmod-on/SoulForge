@@ -4,7 +4,7 @@ import { demoCharacter } from "../../domain/demoCharacter";
 import type { CardDefinition, Character, ClassDefinition, FeatureDefinition, SubclassDefinition } from "../../domain/types";
 import { getCreationCharacterFieldSources, validateCharacterFieldValues } from "../feature-fields/featureFields";
 import { applyProgression, type ProgressionActionState } from "../progression/progressionActions";
-import { getProgressionStanceSlots, getStanceAcquisitionLevel, getStanceHistorySlots, getStanceValues, storeStanceChoices, validateStanceSlots } from "./martialStances";
+import { getProgressionStanceSlots, getStanceValues, storeStanceChoices, validateStanceSlots } from "./martialStances";
 
 const feature: FeatureDefinition = {
   id: "feature.stances", type: "feature", packId: "test", sourceId: "subclass.stances", sourceType: "subclass", tier: "foundation", name: "Posturas", summary: "",
@@ -28,9 +28,9 @@ it("exige duas posturas iniciais distintas e de Tier 1 na etapa de classe", () =
   expect(validateCharacterFieldValues(source.feature, { ...initial, "stance.initial.2": "three" })).toMatch(/válida/);
 });
 
-it("salva a escolha de nível junto com a progressão e preserva as posturas iniciais", async () => {
+it.each([{ ...initial }, { "stance.initial.1": "one" }])("salva a postura do novo nível com escolhas anteriores completas ou incompletas (%j)", async (known) => {
   const state: ProgressionActionState = {
-    character: storeStanceChoices(primary, feature, initial), progressionStep: "review", progressionCardId: card.id,
+    character: storeStanceChoices(primary, feature, known), progressionStep: "review", progressionCardId: card.id,
     progressionTierExperience: { name: "Veterano", description: "" },
     progressionDraft: [{ kind: "hp", tier: 2, label: "PV" }, { kind: "stress", tier: 2, label: "Estresse" }]
   };
@@ -42,18 +42,17 @@ it("salva a escolha de nível junto com a progressão e preserva as posturas ini
   expect(await applyProgression(deps)).toBeUndefined();
   state.progressionStanceChoices = { "stance.level.2": "three" };
   expect(await applyProgression(deps)).toBe(saved);
-  expect(getStanceValues(saved!, feature)).toEqual({ ...initial, "stance.level.2": "three" });
+  expect(getStanceValues(saved!, feature)).toEqual({ ...known, "stance.level.2": "three" });
   expect(saved?.progression?.history.at(-1)?.choices).toContain("Posturas: Três");
 });
 
-it("usa o histórico de aquisição da Fundação e limita cada vaga retroativa pelo Tier da época", () => {
+it("oferece duas posturas iniciais na multiclasse e uma por nível subsequente", () => {
   const multiclass = { classId: baseClass.id, subclassId: subclass.id, foundationFeatureId: feature.id } as NonNullable<NonNullable<Character["progression"]>["multiclass"]>;
   const legacy: Character = {
     ...primary, identity: { ...primary.identity, primaryClassId: undefined, primarySubclassId: undefined, level: 8 },
     progression: { acquiredSubclassTiers: ["foundation"], attributeMarks: {}, multiclass, advancementSelections: [{ kind: "multiclass", level: 5, tier: 3 }], history: [] }
   };
-  expect(getStanceAcquisitionLevel(legacy, feature)).toBe(5);
-  expect(getStanceHistorySlots(5, 8).map(({ tier }) => tier)).toEqual([1, 1, 3, 3, 4]);
+  expect(getProgressionStanceSlots(legacy, catalog)?.slots).toMatchObject([{ id: "stance.level.9", tier: 4 }]);
   const incoming = getProgressionStanceSlots({ ...legacy, progression: undefined }, catalog, multiclass);
   expect(incoming?.slots.map(({ tier }) => tier)).toEqual([1, 1]);
   expect(validateStanceSlots(feature, [{ id: "stance.level.6", label: "Postura", tier: 3 }], { "stance.level.6": "one" }, initial)).toMatch(/diferentes/);

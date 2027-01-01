@@ -2,11 +2,60 @@ import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 import { cloudflare } from "@cloudflare/vite-plugin";
 
+// Somente propriedades internas da interface. IDs, campos persistidos e chaves de dataset
+// precisam conservar o nome original para manter a compatibilidade do aplicativo.
+const internalUiProperties = `
+addContainerOpen addItemCatalogFilter addItemCatalogScrollTop addItemCatalogSearch
+addItemCatalogTierFilter addItemToCompartmentId addResourceModalOpen armorReplacement
+attributeDetailId backupError backupRestoreOpen characterConditionPickerOpen
+characterConditionPickerSearch characterCreationActiveAttributeId characterCreationAncestryIds characterCreationAncestrySearch
+characterCreationAttributeTokenIds characterCreationAttributeValues characterCreationBottomFeatureId characterCreationCardDomainId
+characterCreationCardIds characterCreationClassId characterCreationCommunity characterCreationCommunityId
+characterCreationCommunityPackId characterCreationCommunitySearch characterCreationDefinitionSelections characterCreationError
+characterCreationExpandedCardId characterCreationExperiences characterCreationName characterCreationOpen
+characterCreationPortraitImage characterCreationStep characterCreationSubclassId characterCreationTopFeatureId
+characterImportError characterImportOpen characterPortraitModalOpen characterPortraitPreviewOpen
+characterSelectionOpen characterTransformationDetailOpen characterTransformationError characterTransformationPickerOpen
+characterTransformationRemoveOpen characterTransformationSelectedId compendiumAncestryPreviewId compendiumAncestrySearch
+compendiumCardSearch compendiumCommunityPackId compendiumCommunityPreviewId
+compendiumCommunitySearch compendiumConditionPreviewId compendiumConditionSearch compendiumItemAdditionalFilters
+compendiumItemSearch
+compendiumTransformationPreviewId compendiumTransformationSearch compendiumView contentImportError
+contentImportOpen deletingCompendiumAncestryId deletingCompendiumCardId deletingCompendiumClassId
+deletingCompendiumCommunityId deletingCompendiumConditionId deletingCompendiumItemId deletingCompendiumTransformationId
+deletingInstalledPackError deletingInstalledPackId deletingInstalledPackImpact deletingItemQuantity
+duplicatingCompendiumItemId editingCompendiumAncestryId editingCompendiumCardId editingCompendiumClassId
+editingCompendiumCommunityId editingCompendiumConditionId editingCompendiumItemId editingCompendiumTransformationId
+escapeHtml featureActivationError gameMarkerDieDialog
+inventorySearch itemDefinitionModalOpen lastPlayerPage pendingBackup
+pendingCharacterImport pendingContentImport pendingPackBundles pendingPackImportImpact
+preserveMainScroll progressionCardDomainFilter progressionCardPickerExpandedId progressionCardPickerMode
+progressionCardPickerScrollTop progressionCardPickerSelectionId progressionCardPickerTier progressionCardTierFilter
+progressionCompletionLevel progressionDraft progressionError progressionHistoryOpen
+progressionMulticlassDraft progressionMulticlassOpen progressionMulticlassTier progressionPicker
+progressionPickerIds progressionPickerTier progressionStanceChoices progressionStep
+progressionSwapFromCardId progressionSwapToCardId progressionTierExperience progressionTierExperienceError
+progressionTierExperienceOpen refreshCatalog removeAllInstalledPacksError removeAllInstalledPacksImpact
+removeAllInstalledPacksOpen render renderResources resolveCharacterSheet
+restChoices restDialogKind restError restKindChangePending
+restLoadoutDetailCardId restLoadoutDraftIds restLoadoutStage restSaving
+saveCharacter storedDiceDialog
+`.trim().split(/\s+/);
+
 export default defineConfig(({ mode }) => ({
   base: "/",
   build: {
     // Vite 8 baseline: Safari 16.4+, Chrome/Edge 111+ e Firefox 114+.
     target: ["chrome111", "edge111", "firefox114", "safari16.4"]
+  },
+  environments: {
+    client: {
+      build: {
+        rolldownOptions: {
+          output: { minify: { mangleProps: { include: new RegExp(`^(?:${internalUiProperties.join("|")})$`) } } }
+        }
+      }
+    }
   },
   plugins: [
     ...(mode === "test" || mode === "development" ? [] : [cloudflare()]),

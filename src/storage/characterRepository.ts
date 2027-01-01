@@ -1,5 +1,6 @@
 import { migrateCharacter } from "../domain/characterMigrations";
 import { normalizeBeastform } from "../domain/beastform";
+import { normalizeMartialStance } from "../domain/martialStance";
 import type { Character } from "../domain/types";
 import { ensureSyncStores } from "./syncRepository";
 
@@ -38,7 +39,7 @@ export async function saveCharacter(character: Character): Promise<void> {
 
   await new Promise<void>((resolve, reject) => {
     const transaction = database.transaction(storeName, "readwrite");
-    transaction.objectStore(storeName).put(normalizeBeastform(character));
+    transaction.objectStore(storeName).put(normalizeMartialStance(normalizeBeastform(character)));
     transaction.oncomplete = () => resolve();
     transaction.onerror = () => reject(transaction.error);
   });
@@ -57,7 +58,7 @@ export async function saveCharacterIfUnchanged(previous: Character, next: Charac
       let saved = false;
       request.onsuccess = () => {
         if (JSON.stringify(request.result) !== JSON.stringify(previous)) return;
-        store.put(normalizeBeastform(next));
+        store.put(normalizeMartialStance(normalizeBeastform(next)));
         saved = true;
       };
       transaction.oncomplete = () => resolve(saved);

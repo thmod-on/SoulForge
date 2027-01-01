@@ -4,6 +4,17 @@ Todas as mudanças relevantes do SoulForge serão registradas neste arquivo.
 
 O formato segue, de maneira simplificada, a convenção de *Keep a Changelog* e as versões seguem o Versionamento Semântico.
 
+## [0.51.0]
+
+### Adicionado
+
+- O Artista Marcial pode assumir e trocar posturas pela ficha, acompanhar a postura ativa e recuperar Foco nos Marcadores de jogo.
+- As posturas conhecidas aparecem em cartas verticais com a regra completa e o custo da ação. Ancorada e Agressiva atualizam os valores de defesa da ficha enquanto estão ativas.
+
+### Alterado
+
+- O build encurta os nomes de propriedades internas da interface para caber no orçamento de JavaScript. As chaves persistidas e as referências de Packs conservam os nomes originais.
+
 ## [0.50.5]
 
 ### Adicionado

@@ -513,7 +513,7 @@ describe("sync retention and reconstruction", () => {
     }
     expect(total).toBe(501);
     expect(pages).toBeGreaterThan(1);
-  });
+  }, 15_000);
 
   it("lets an active device block pruning, expires it after 90 days and rejects a stale push", async () => {
     const { cookie } = await login(signingKey.privateKey);

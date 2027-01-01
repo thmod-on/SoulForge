@@ -501,7 +501,11 @@ export type GrantedWeaponProfile = {
   condition: { kind: "no-active-weapons" };
 };
 
-export type MartialStance = { id: string; name: string; tier: 1 | 2 | 3 | 4; description: string };
+export type MartialStanceDefense = Partial<Pick<Defense, "evasion" | "minor" | "major">>;
+export type MartialStance = { id: string; name: string; tier: 1 | 2 | 3 | 4; description: string; defenseModifiers?: MartialStanceDefense };
+export type MartialStancePlay = { focusMarkerId: string; stressSwitchFeatureId?: string };
+export type MartialStanceEnd = "scene-end" | "severe-damage" | "last-hp";
+export type CharacterMartialStance = { featureId: string; stanceId?: string; endedBy?: MartialStanceEnd; focusRecoveryUsed?: true };
 
 type BeastformOptionBase = { id: string; name: string; tier: 1 | 2 | 3 | 4; summary: string };
 type BeastformProfile = {
@@ -543,6 +547,7 @@ export type FeatureDefinition = BaseDefinition & {
   characterFields?: FeatureCharacterFieldDefinition[];
   grantedWeapon?: GrantedWeaponProfile;
   martialStances?: MartialStance[];
+  martialStancePlay?: MartialStancePlay;
   restRecovery?: { resourceId: "hp"; amount: number };
   beastform?: BeastformCatalog;
 };
@@ -620,6 +625,8 @@ export type Character = {
   activeFeatureEffects?: CharacterActiveFeatureEffect[];
   /** Referência e escolha transitórias da ativação de Forma Bestial. */
   activeBeastform?: CharacterActiveBeastform;
+  /** Postura em cena e uso da recuperação de Foco no descanso atual. */
+  martialStance?: CharacterMartialStance;
   /** Condições em vigor e suas origens independentes. */
   activeConditions?: CharacterActiveCondition[];
   skills: CharacterSkill[];

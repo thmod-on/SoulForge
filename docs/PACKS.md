@@ -227,7 +227,10 @@ pelos arquivos atuais de `local-packs/imports/`:
   se aplicam. A geração repetida produziu SHA-256
   `CD5E96993A1AAB49BF47B27EEC28884D1DF704516BB2B3E57F7CB331EDFEA356`;
 - `daggerheart-hope-and-fear-classes-and-subclasses.soulforge-pack.json`
-  (`2.0.1-local`) contém Eu Sou a Arma e o catálogo de posturas.
+  (`2.0.2-local`) contém Eu Sou a Arma e o catálogo de posturas. A atualização
+  acrescenta os metadados de postura ativa, Foco e defesa da CLS-004. Os IDs
+  e as escolhas salvas na `2.0.1-local` são preservados. A cópia da Biblioteca
+  será atualizada no fluxo de publicação autorizado.
 
 O navegador conserva os Packs instalados por origem. Um Core de teste com a
 mesma versão pode ter sido instalado antes da inclusão do modificador. A
