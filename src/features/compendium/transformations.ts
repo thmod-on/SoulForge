@@ -1,3 +1,4 @@
+import { readEditorValue, renderCompendiumEditor, renderEditorTextField, renderEditorTextarea, showEditorError } from "./compendiumEditor";
 import type { Catalog } from "../../domain/catalog";
 import type { TransformationDefinition } from "../../domain/types";
 import type { CompendiumChapter } from "./renderCompendiumIndex";
@@ -67,7 +68,15 @@ function renderTransformationPreviewModal(deps: TransformationFeatureDependencie
 export function renderTransformationFormModal(deps: TransformationFeatureDependencies): string {
   if (!deps.state.transformationModalOpen) return "";
   const entry = deps.catalog.transformations.find((transformation) => transformation.id === deps.state.editingCompendiumTransformationId);
-  return `<div class="modal-backdrop" data-modal-backdrop><form class="modal form-modal transformation-form-modal compendium-form-modal" onsubmit="return false;"><button class="modal-close" type="button" data-action="cancel-compendium-transformation">×</button><header class="compendium-form-header"><div class="modal-title"><span>Compendium</span><h2>${entry ? "Editar transformação" : "Nova transformação"}</h2><p>Uma escolha opcional de identidade, com benefício, desvantagem e perguntas narrativas.</p></div></header><div class="compendium-form-body"><label class="form-field"><span>Nome</span><input data-transformation-name required value="${deps.escapeHtml(entry?.name ?? "")}" /></label><label class="form-field"><span>Descrição narrativa</span><textarea data-transformation-summary required>${deps.escapeHtml(entry?.summary ?? "")}</textarea></label><label class="form-field"><span>Benefício</span><textarea data-transformation-benefit required>${deps.escapeHtml(entry?.benefit ?? "")}</textarea></label><label class="form-field"><span>Desvantagem</span><textarea data-transformation-drawback required>${deps.escapeHtml(entry?.drawback ?? "")}</textarea></label><label class="form-field"><span>Perguntas narrativas</span><textarea data-transformation-questions required placeholder="Uma pergunta por linha">${deps.escapeHtml(entry?.narrativeQuestions.join("\n") ?? "")}</textarea></label></div><footer class="compendium-form-footer"><p class="form-error" data-transformation-error hidden></p><div class="modal-actions"><button class="sf-action sf-action--secondary secondary-action" type="button" data-action="cancel-compendium-transformation">Cancelar</button><button class="sf-action sf-action--primary primary-action" type="button" data-action="save-compendium-transformation">Salvar transformação</button></div></footer></form></div>`;
+  return renderCompendiumEditor({
+    kind: "transformation",
+    className: "modal form-modal transformation-form-modal",
+    title: entry ? "Editar transformação" : "Nova transformação",
+    description: "Uma escolha opcional de identidade, com benefício, desvantagem e perguntas narrativas.",
+    headingStyle: "wrapped",
+    form: true,
+    saveText: "Salvar transformação"
+  }, `${renderEditorTextField("Nome", "data-transformation-name", deps.escapeHtml(entry?.name ?? ""), "required")}${renderEditorTextarea("Descrição narrativa", "data-transformation-summary", deps.escapeHtml(entry?.summary ?? ""), "required")}${renderEditorTextarea("Benefício", "data-transformation-benefit", deps.escapeHtml(entry?.benefit ?? ""), "required")}${renderEditorTextarea("Desvantagem", "data-transformation-drawback", deps.escapeHtml(entry?.drawback ?? ""), "required")}${renderEditorTextarea("Perguntas narrativas", "data-transformation-questions", deps.escapeHtml(entry?.narrativeQuestions.join("\n") ?? ""), "required placeholder=\"Uma pergunta por linha\"")}`);
 }
 
 function renderTransformationDeleteModal(deps: TransformationFeatureDependencies): string {
@@ -76,11 +85,10 @@ function renderTransformationDeleteModal(deps: TransformationFeatureDependencies
 }
 
 async function saveTransformation(deps: TransformationFeatureDependencies): Promise<void> {
-  const value = (selector: string) => document.querySelector<HTMLInputElement | HTMLTextAreaElement>(selector)?.value.trim() ?? "";
-  const name = value("[data-transformation-name]"), summary = value("[data-transformation-summary]"), benefit = value("[data-transformation-benefit]"), drawback = value("[data-transformation-drawback]"), narrativeQuestions = value("[data-transformation-questions]").split("\n").map((question) => question.trim()).filter(Boolean);
+  const name = readEditorValue("[data-transformation-name]"), summary = readEditorValue("[data-transformation-summary]"), benefit = readEditorValue("[data-transformation-benefit]"), drawback = readEditorValue("[data-transformation-drawback]"), narrativeQuestions = readEditorValue("[data-transformation-questions]").split("\n").map((question) => question.trim()).filter(Boolean);
   const error = document.querySelector<HTMLElement>("[data-transformation-error]");
   const existing = deps.catalog.transformations.find((transformation) => transformation.id === deps.state.editingCompendiumTransformationId);
-  if (!name || !summary || !benefit || !drawback || !narrativeQuestions.length || (existing && existing.packId !== "local")) { if (error) { error.hidden = false; error.textContent = "Preencha todos os campos da transformação."; } return; }
+  if (!name || !summary || !benefit || !drawback || !narrativeQuestions.length || (existing && existing.packId !== "local")) { showEditorError(error, "Preencha todos os campos da transformação."); return; }
   await deps.saveCustomDefinition({ id: existing?.id ?? `transformation.local.${crypto.randomUUID()}`, type: "transformation", packId: "local", name, summary, benefit, drawback, narrativeQuestions });
   await deps.refreshCatalog(); deps.state.transformationModalOpen = false; deps.state.editingCompendiumTransformationId = undefined; deps.render();
 }

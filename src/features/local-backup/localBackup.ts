@@ -111,7 +111,7 @@ export function parseBackupBundle(serialized: string): SoulforgeBackupBundle {
   }
   const characters = validateCharacters(parsed.characters);
   const packs = validatePacks(parsed.packs);
-  const localDefinitions = validateLocalDefinitions(parsed.localDefinitions);
+  const localDefinitions = parsed.localDefinitions.length ? validateLocalDefinitions(parsed.localDefinitions) : [];
   const overrides = validateOverrides(parsed.overrides);
   assertUniqueIds(characters, "id", "O backup possui fichas com o mesmo identificador.");
   assertUniqueIds(packs.map((pack) => pack.manifest), "id", "O backup possui Packs com o mesmo identificador.");

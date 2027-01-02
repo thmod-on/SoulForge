@@ -1,3 +1,4 @@
+import { hasDuplicateEditorName, readEditorValue, renderCompendiumEditor, renderEditorOptions, renderEditorTextField, renderEditorTextarea, showEditorError } from "./compendiumEditor";
 import type { Catalog } from "../../domain/catalog";
 import type { ConditionDefinition } from "../../domain/types";
 import { getConditionArtwork } from "../../content/conditionArtwork";
@@ -71,7 +72,15 @@ function renderConditionPreviewModal(deps: ConditionFeatureDependencies): string
 export function renderConditionFormModal(deps: ConditionFeatureDependencies): string {
   if (!deps.state.conditionModalOpen) return "";
   const entry = deps.catalog.conditions.find((condition) => condition.id === deps.state.editingCompendiumConditionId);
-  return `<div class="modal-backdrop" data-modal-backdrop><form class="modal form-modal compendium-form-modal condition-form-modal" onsubmit="return false;"><button class="modal-close" type="button" data-action="cancel-compendium-condition">×</button><header class="compendium-form-header"><div class="modal-title"><span>Compendium</span><h2>${entry ? "Editar condição" : "Nova condição"}</h2><p>Registre o significado, o efeito e quando a condição termina.</p></div></header><div class="compendium-form-body"><label class="form-field"><span>Nome</span><input data-condition-name required value="${deps.escapeHtml(entry?.name ?? "")}" /></label><label class="form-field"><span>Categoria</span><select data-condition-category><option value="standard" ${entry?.category === "standard" ? "selected" : ""}>Padrão</option><option value="special" ${entry?.category === "special" ? "selected" : ""}>Especial</option></select></label><label class="form-field"><span>Descrição</span><textarea data-condition-summary required>${deps.escapeHtml(entry?.summary ?? "")}</textarea></label><label class="form-field"><span>Efeito</span><textarea data-condition-effect required>${deps.escapeHtml(entry?.effect ?? "")}</textarea></label><label class="form-field"><span>Como encerrar</span><textarea data-condition-clearing required>${deps.escapeHtml(entry?.clearing ?? "")}</textarea></label><label class="form-field"><span>Observações de regra</span><textarea data-condition-rules placeholder="Uma observação por linha">${deps.escapeHtml(entry?.rulesNotes?.join("\n") ?? "")}</textarea></label></div><footer class="compendium-form-footer"><p class="form-error" data-condition-error hidden></p><div class="modal-actions"><button class="sf-action sf-action--secondary secondary-action" type="button" data-action="cancel-compendium-condition">Cancelar</button><button class="sf-action sf-action--primary primary-action" type="button" data-action="save-compendium-condition">Salvar condição</button></div></footer></form></div>`;
+  return renderCompendiumEditor({
+    kind: "condition",
+    className: "modal form-modal condition-form-modal",
+    title: entry ? "Editar condição" : "Nova condição",
+    description: "Registre o significado, o efeito e quando a condição termina.",
+    headingStyle: "wrapped",
+    form: true,
+    saveText: "Salvar condição"
+  }, `${renderEditorTextField("Nome", "data-condition-name", deps.escapeHtml(entry?.name ?? ""), "required")}<label class="form-field"><span>Categoria</span><select data-condition-category>${renderEditorOptions({ standard: "Padrão", special: "Especial" }, entry?.category ?? "")}</select></label>${renderEditorTextarea("Descrição", "data-condition-summary", deps.escapeHtml(entry?.summary ?? ""), "required")}${renderEditorTextarea("Efeito", "data-condition-effect", deps.escapeHtml(entry?.effect ?? ""), "required")}${renderEditorTextarea("Como encerrar", "data-condition-clearing", deps.escapeHtml(entry?.clearing ?? ""), "required")}${renderEditorTextarea("Observações de regra", "data-condition-rules", deps.escapeHtml(entry?.rulesNotes?.join("\n") ?? ""), "placeholder=\"Uma observação por linha\"")}`);
 }
 
 function renderConditionDeleteModal(deps: ConditionFeatureDependencies): string {
@@ -80,14 +89,13 @@ function renderConditionDeleteModal(deps: ConditionFeatureDependencies): string 
 }
 
 async function saveCondition(deps: ConditionFeatureDependencies): Promise<void> {
-  const value = (selector: string) => document.querySelector<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>(selector)?.value.trim() ?? "";
-  const name = value("[data-condition-name]"), summary = value("[data-condition-summary]"), effect = value("[data-condition-effect]"), clearing = value("[data-condition-clearing]");
-  const category = value("[data-condition-category]") as ConditionDefinition["category"];
-  const rulesNotes = value("[data-condition-rules]").split("\n").map((note) => note.trim()).filter(Boolean);
+  const name = readEditorValue("[data-condition-name]"), summary = readEditorValue("[data-condition-summary]"), effect = readEditorValue("[data-condition-effect]"), clearing = readEditorValue("[data-condition-clearing]");
+  const category = readEditorValue("[data-condition-category]") as ConditionDefinition["category"];
+  const rulesNotes = readEditorValue("[data-condition-rules]").split("\n").map((note) => note.trim()).filter(Boolean);
   const error = document.querySelector<HTMLElement>("[data-condition-error]");
   const existing = deps.catalog.conditions.find((condition) => condition.id === deps.state.editingCompendiumConditionId);
-  const duplicate = deps.catalog.conditions.some((condition) => condition.id !== existing?.id && condition.name.toLocaleLowerCase("pt-BR") === name.toLocaleLowerCase("pt-BR"));
-  if (!name || !summary || !effect || !clearing || !["standard", "special"].includes(category) || duplicate) { if (error) { error.hidden = false; error.textContent = duplicate ? "Já existe uma condição com este nome." : "Preencha nome, descrição, efeito e encerramento."; } return; }
+  const duplicate = hasDuplicateEditorName(deps.catalog.conditions, name, existing?.id);
+  if (!name || !summary || !effect || !clearing || !["standard", "special"].includes(category) || duplicate) { showEditorError(error, duplicate ? "Já existe uma condição com este nome." : "Preencha nome, descrição, efeito e encerramento."); return; }
   await deps.saveCustomDefinition({ id: existing?.id ?? `condition.local.${crypto.randomUUID()}`, type: "condition", packId: "local", name, summary, category, effect, clearing, ...(rulesNotes.length ? { rulesNotes } : {}) });
   await deps.refreshCatalog(); deps.state.conditionModalOpen = false; deps.state.editingCompendiumConditionId = undefined; deps.render();
 }

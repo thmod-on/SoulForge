@@ -14,14 +14,12 @@ const feature = {
 };
 
 describe("validação de Packs", () => {
-  it("exige perfis canônicos dos bundles oficiais e preserva a leitura de versões legadas", () => {
+  it("preserva a leitura de armas com perfil legado ou ausente", () => {
     const item = { id: "item.test.weapon", type: "item", packId: manifest.id, name: "Arma de teste", summary: "Teste", category: "arma", weight: 0 };
     const profile = { category: "primaria", range: "muito-longe", damage: "d10+3", damageType: "magico", burden: 2 };
-    const bundle = (attackTrait: string) => ({ format: "soulforge-pack-v1", manifest, definitions: [{ ...item, weaponProfile: { ...profile, attackTrait } }] });
-    expect(validatePackBundle(bundle("dex"), { strictItemProfiles: true }).definitions).toHaveLength(1);
-    expect(() => validatePackBundle(bundle("agi"), { strictItemProfiles: true })).toThrow("perfil de arma inválido");
-    expect(validatePackBundle(bundle("agi")).definitions).toHaveLength(1);
-    expect(() => validatePackBundle({ ...bundle("dex"), definitions: [item] }, { strictItemProfiles: true })).toThrow("perfil de arma inválido");
+    const legacyWeapon = { ...item, weaponProfile: { ...profile, attackTrait: "agi" } };
+    const bundle = { format: "soulforge-pack-v1", manifest, definitions: [legacyWeapon, { ...item, id: "item.test.no-profile" }] };
+    expect(validatePackBundle(bundle).definitions).toMatchObject(bundle.definitions);
   });
 
   it("aceita catálogo de posturas da Fundação e rejeita IDs repetidos e Tier fora do intervalo", () => {

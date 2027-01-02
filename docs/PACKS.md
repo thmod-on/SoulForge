@@ -107,7 +107,12 @@ Um pack de itens pode declarar, além dos campos comuns, `weaponProfile` e `armo
 
 O Core e *Hope & Fear* não recebem um peso universal nem uma capacidade geral de mochila no SoulForge. Por isso, seus itens oficiais usam `weight: 0`: o aplicativo não impõe limite de armas, poções ou itens similares. A carga em mãos das armas continua declarada em `weaponProfile.burden`; limites narrativos e de quantidade ficam a critério da mesa.
 
-O publicador exige perfis de arma e armadura válidos para os bundles oficiais de itens Core e Hope & Fear. A importação local continua aceitando perfis legados. As revisões da ITM-006 preservam os IDs e os ajustes pessoais existentes. [Mecânicas de itens](ITEM_MECHANICS.md)
+O publicador e a auditoria dos bundles oficiais de itens Core e Hope & Fear
+exigem perfis de arma e armadura válidos. Essa checagem roda em
+`scripts/validate-official-item-profiles.ts`. Na PWA, a validação de
+importação e restauração aceita perfis legados e valida a estrutura e os
+metadados do Pack. As revisões da ITM-006 preservam os IDs e os ajustes
+pessoais existentes. [Mecânicas de itens](ITEM_MECHANICS.md)
 
 Quando um Pack acrescentar Classes, Subclasses, Features ou conteúdo de progressão, ele deve ser compatível com o ruleset ativo. As regras comuns do Core são definidas em [PROGRESSION_IMPLEMENTATION.md](PROGRESSION_IMPLEMENTATION.md); um Pack não deve sobrescrevê-las implicitamente.
 

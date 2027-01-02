@@ -7,6 +7,7 @@ import { parseArgs } from "node:util";
 import { validatePackBundle } from "../src/features/packs/packValidation.ts";
 import { comparePackVersions } from "../src/features/packs/packVersion.ts";
 import { checksum, planPackPublication, publishPackBatch } from "./pack-library-publication.mjs";
+import { validateOfficialItemProfiles } from "./validate-official-item-profiles.ts";
 
 const { values } = parseArgs({ options: {
   "dry-run": { type: "boolean" },
@@ -29,8 +30,8 @@ for (const name of (await readdir(sourceDirectory)).filter((name) => name.endsWi
   const bytes = await readFile(join(sourceDirectory, name));
   const input = JSON.parse(bytes.toString("utf8").replace(/^\uFEFF/, ""));
   if (requested.size && !requested.has(input?.manifest?.id)) continue;
-  const officialItems = ["pack.local.core-items", "pack.local.hope-and-fear-items"].includes(input?.manifest?.id);
-  const { manifest, definitions } = validatePackBundle(input, { strictItemProfiles: officialItems });
+  const { manifest, definitions } = validatePackBundle(input);
+  if (["pack.local.core-items", "pack.local.hope-and-fear-items"].includes(manifest.id)) validateOfficialItemProfiles(definitions);
   const safeKey = (value) => /^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(value);
   if (!safeKey(manifest.id) || !safeKey(manifest.version) || comparePackVersions(manifest.version, manifest.version) !== 0 || !(manifest.source || input.manifest.sources?.length) || manifest.distribution !== "private-local-only") {
     throw new Error(`${name} não atende ao contrato da Biblioteca privada.`);

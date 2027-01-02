@@ -102,6 +102,59 @@ precache. O CI limita JavaScript a 150 KiB gzip, CSS a 50 KiB gzip e o precache
 a 10 MiB. Não há telemetria externa: a medição de abertura continua manual nos
 dispositivos de referência.
 
+### Diagnóstico da 0.51.0
+
+O build contém um único arquivo JavaScript de entrada de **153.253 bytes
+gzip (149,7 KiB)**. Ele também representa todo o JavaScript medido no
+precache. Sobram **347 bytes** até o teto do CI. O CSS ficou em 40,2 KiB
+gzip e o precache total em 5.403,1 KiB.
+
+Em um perfil isolado do Edge no PC, o build da 0.51.0 foi servido localmente
+com seu Service Worker, 11 Packs locais (1.154 Definitions) e 12 fichas
+sintéticas. Em cada cenário, foram abertas dez novas abas sem limpar o
+cache. O marco foi o segundo frame após os 12 botões das fichas aparecerem.
+
+| Cenário | Mediana | p90 |
+| --- | ---: | ---: |
+| Online com o servidor local | 92 ms | 116 ms |
+| Offline simulado, com Service Worker ativo | 104,5 ms | 111 ms |
+
+Em uma segunda rodada com marcas instrumentadas em um build temporário,
+a leitura do snapshot no IndexedDB levou 40–51 ms na mediana por cenário.
+A montagem do catálogo levou aproximadamente 3 ms. Esses números são do
+desktop. A meta de 1,5 s segue pendente de medição na PWA do iPad físico.
+
+A versão instalada do Rolldown rejeitou a divisão em mais de um arquivo
+JavaScript com a configuração atual de encurtamento de propriedades
+internas. Sem essa configuração, a entrada única mede 152,3 KiB gzip e o
+experimento estático de separar backup mede 153,2 KiB somando os dois
+arquivos. A divisão sob demanda deve ser reavaliada com uma medida do
+tempo de abertura e com todos os módulos necessários no precache.
+
+### Consolidação dos editores do Compendium na 0.51.1
+
+O build local com a estrutura compartilhada dos editores saiu de 604.406
+para 596.230 bytes de JavaScript. Em gzip, passou de 153.253 para 153.077
+bytes (149,5 KiB), um ganho de 176 bytes. A folga até o teto de 150 KiB ficou
+em 523 bytes. A checagem passou com o JavaScript de entrada no precache.
+
+Em um perfil isolado do Edge, com rede desativada e Service Worker ativo,
+os oito editores abriram e fecharam pelo fluxo normal do Compendium. Uma
+condição criada e editada offline permaneceu salva ao reabrir a PWA.
+
+### Validação editorial de Packs fora do cliente na 0.51.1
+
+Mover a verificação estrita dos perfis oficiais para os scripts de auditoria
+e publicação reduziu o JavaScript de 153.077 para 152.839 bytes gzip. O build
+final da 0.51.1, que também corrige a leitura de backups sem criações locais,
+ficou em 152.848 bytes gzip (149,3 KiB). O ganho líquido desta etapa foi de
+229 bytes, com uma folga de 752 bytes até o teto de 150 KiB.
+
+No Edge, em um perfil isolado com Service Worker ativo e rede desativada, um
+Pack com perfil legado foi importado e um backup sem criações locais restaurou
+um Pack e uma ficha. A ficha reapareceu após reabrir a PWA offline. A importação
+e a restauração rejeitaram arquivos de teste com modificadores inválidos.
+
 Para uma atualização de toolchain ou Service Worker, complementar a lista com:
 
 - instalar a PWA em um dispositivo sem instalação anterior;

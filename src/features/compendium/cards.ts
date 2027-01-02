@@ -1,6 +1,6 @@
+import { hasDuplicateEditorName, readEditorImage, readEditorValue, renderCompendiumEditor, renderEditorTextField, renderEditorTextarea, showEditorError } from "./compendiumEditor";
 import type { Catalog } from "../../domain/catalog";
 import type { CardDefinition, Character, GameMarkerDefinition } from "../../domain/types";
-import { readLocalImage } from "../../app/media";
 import { readGameMarker, renderGameMarkerFields } from "./gameMarkerForm";
 import { cardReactivationLabels, getUnavailableCard } from "../player/cardAvailability";
 import { isEvasionSheetModifier } from "../player/sheetModifiers";
@@ -44,10 +44,27 @@ export function renderCompendiumCardFormModal(dependencies: CardFeatureDependenc
   if (!state.cardModalOpen) return "";
   const card = state.editingCompendiumCardId ? catalog.cards.find((entry) => entry.id === state.editingCompendiumCardId) : undefined;
   if (card && card.packId !== "local") {
-    return `<div class="modal-backdrop" data-modal-backdrop><section class="form-modal card-form-modal compendium-form-modal" role="dialog" aria-modal="true" aria-labelledby="card-form-modal-title"><button class="modal-close" data-modal-close aria-label="Fechar marcador">x</button><header class="compendium-form-header"><h2 id="card-form-modal-title">Complementar marcador</h2><p><strong>${escapeHtml(card.name)}</strong> pertence a um pack e permanece inalterada. Este complemento e salvo somente neste dispositivo.</p></header><div class="compendium-form-body">${renderGameMarkerFields("pack-card", card.gameMarkers?.[0], escapeHtml)}</div><footer class="compendium-form-footer"><p class="form-error" data-compendium-card-error hidden></p><div class="modal-actions"><button class="sf-action sf-action--secondary secondary-action" type="button" data-modal-close aria-label="Cancelar" title="Cancelar">Cancelar</button><button class="sf-action sf-action--primary primary-action" type="button" data-action="save-pack-card-marker" aria-label="Salvar marcador" title="Salvar marcador">Salvar</button></div></footer></section></div>`;
+    return renderCompendiumEditor({
+      kind: "card",
+      className: "form-modal card-form-modal",
+      title: "Complementar marcador",
+      description: `<strong>${escapeHtml(card.name)}</strong> pertence a um pack e permanece inalterada. Este complemento e salvo somente neste dispositivo.`,
+      titleId: "card-form-modal-title",
+      closeLabel: "Fechar marcador",
+      saveAction: "save-pack-card-marker",
+      saveLabel: "Salvar marcador"
+    }, `${renderGameMarkerFields("pack-card", card.gameMarkers?.[0], escapeHtml)}`);
   }
   const domains = [...catalog.domains].sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
-  return `<div class="modal-backdrop" data-modal-backdrop><section class="form-modal card-form-modal compendium-form-modal" role="dialog" aria-modal="true" aria-labelledby="card-form-modal-title"><button class="modal-close" data-modal-close aria-label="Fechar carta">x</button><header class="compendium-form-header"><h2 id="card-form-modal-title">${card ? "Editar carta" : "Nova carta"}</h2><p>A carta sera salva localmente e ficara disponivel para os fluxos compativeis deste dispositivo.</p></header><div class="compendium-form-body"><div class="form-grid"><label class="form-field"><span>Nome *</span><input data-compendium-card-name value="${escapeHtml(card?.name ?? "")}" placeholder="Ex.: Passo Sombrio" /></label><label class="form-field"><span>Dominio *</span><select data-compendium-card-domain>${domains.map((domain) => `<option value="${domain.id}" ${domain.id === card?.domainId ? "selected" : ""}>${escapeHtml(domain.name)}</option>`).join("")}</select></label><label class="form-field"><span>Nível *</span><select data-compendium-card-tier>${[1, 2, 3, 4].map((tier) => `<option value="${tier}" ${tier === (card?.tier ?? 1) ? "selected" : ""}>Nível ${tier}</option>`).join("")}</select></label><label class="form-field"><span>Tipo *</span><select data-compendium-card-type>${(["acao", "reacao", "passiva"] as const).map((type) => `<option value="${type}" ${type === (card?.cardType ?? "acao") ? "selected" : ""}>${type}</option>`).join("")}</select></label><label class="form-field"><span>Custo de uso</span><input data-compendium-card-cost value="${escapeHtml(card?.cost ?? "")}" placeholder="Ex.: 1 Esperanca" /></label><label class="form-field"><span>Custo de recall</span><input data-compendium-card-recall-cost type="number" min="0" step="1" value="${card?.recallCost ?? 0}" /><small>Stress para trazer esta carta do Vault fora de um descanso.</small></label></div><label class="form-field"><span>Imagem</span><input data-compendium-card-image type="file" accept="image/png,image/jpeg,image/webp" /><small>${card?.image ? "Uma imagem ja esta associada; envie outra para substitui-la." : "PNG, JPG ou WebP; ate 1,5 MB."}</small></label><label class="form-field"><span>Efeito *</span><textarea data-compendium-card-effect placeholder="Descreva a regra e o efeito completo da carta.">${escapeHtml(card?.effect ?? "")}</textarea></label></div><footer class="compendium-form-footer"><p class="form-error" data-compendium-card-error hidden></p><div class="modal-actions"><button class="sf-action sf-action--secondary secondary-action" type="button" data-modal-close aria-label="Cancelar" title="Cancelar">Cancelar</button><button class="sf-action sf-action--primary primary-action" type="button" data-action="save-compendium-card" aria-label="Gravar carta" title="Gravar carta">Salvar</button></div></footer></section></div>`;
+  return renderCompendiumEditor({
+    kind: "card",
+    className: "form-modal card-form-modal",
+    title: card ? "Editar carta" : "Nova carta",
+    description: "A carta sera salva localmente e ficara disponivel para os fluxos compativeis deste dispositivo.",
+    titleId: "card-form-modal-title",
+    closeLabel: "Fechar carta",
+    saveLabel: "Gravar carta"
+  }, `<div class="form-grid">${renderEditorTextField("Nome *", "data-compendium-card-name", escapeHtml(card?.name ?? ""), "placeholder=\"Ex.: Passo Sombrio\"")}<label class="form-field"><span>Dominio *</span><select data-compendium-card-domain>${domains.map((domain) => `<option value="${domain.id}" ${domain.id === card?.domainId ? "selected" : ""}>${escapeHtml(domain.name)}</option>`).join("")}</select></label><label class="form-field"><span>Nível *</span><select data-compendium-card-tier>${[1, 2, 3, 4].map((tier) => `<option value="${tier}" ${tier === (card?.tier ?? 1) ? "selected" : ""}>Nível ${tier}</option>`).join("")}</select></label><label class="form-field"><span>Tipo *</span><select data-compendium-card-type>${(["acao", "reacao", "passiva"] as const).map((type) => `<option value="${type}" ${type === (card?.cardType ?? "acao") ? "selected" : ""}>${type}</option>`).join("")}</select></label>${renderEditorTextField("Custo de uso", "data-compendium-card-cost", escapeHtml(card?.cost ?? ""), "placeholder=\"Ex.: 1 Esperanca\"")}<label class="form-field"><span>Custo de recall</span><input data-compendium-card-recall-cost type="number" min="0" step="1" value="${card?.recallCost ?? 0}" /><small>Stress para trazer esta carta do Vault fora de um descanso.</small></label></div><label class="form-field"><span>Imagem</span><input data-compendium-card-image type="file" accept="image/png,image/jpeg,image/webp" /><small>${card?.image ? "Uma imagem ja esta associada; envie outra para substitui-la." : "PNG, JPG ou WebP; ate 1,5 MB."}</small></label>${renderEditorTextarea("Efeito *", "data-compendium-card-effect", escapeHtml(card?.effect ?? ""), "placeholder=\"Descreva a regra e o efeito completo da carta.\"")}`);
 }
 
 export function renderDeleteCompendiumCardModal(dependencies: CardFeatureDependencies): string {
@@ -103,26 +120,25 @@ function renderCardAvailabilityControls(card: CardDefinition, dependencies: Card
 
 export async function saveCompendiumCard(dependencies: CardFeatureDependencies): Promise<void> {
   const { state, catalog, saveCustomDefinition, refreshCatalog, render } = dependencies;
-  const value = (selector: string) => document.querySelector<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>(selector)?.value.trim() ?? "";
-  const name = value("[data-compendium-card-name]");
-  const domainId = value("[data-compendium-card-domain]");
-  const tier = Number(value("[data-compendium-card-tier]"));
-  const cardType = value("[data-compendium-card-type]") as CardDefinition["cardType"];
-  const cost = value("[data-compendium-card-cost]");
-  const recallCost = Number(value("[data-compendium-card-recall-cost]"));
-  const effect = value("[data-compendium-card-effect]");
+  const name = readEditorValue("[data-compendium-card-name]");
+  const domainId = readEditorValue("[data-compendium-card-domain]");
+  const tier = Number(readEditorValue("[data-compendium-card-tier]"));
+  const cardType = readEditorValue("[data-compendium-card-type]") as CardDefinition["cardType"];
+  const cost = readEditorValue("[data-compendium-card-cost]");
+  const recallCost = Number(readEditorValue("[data-compendium-card-recall-cost]"));
+  const effect = readEditorValue("[data-compendium-card-effect]");
   const error = document.querySelector<HTMLElement>("[data-compendium-card-error]");
   const existing = state.editingCompendiumCardId ? catalog.cards.find((entry) => entry.id === state.editingCompendiumCardId) : undefined;
   const gameMarker = readGameMarker("card", existing?.gameMarkers?.[0]?.id);
-  const duplicate = catalog.cards.some((card) => card.name.toLocaleLowerCase("pt-BR") === name.toLocaleLowerCase("pt-BR") && card.id !== existing?.id);
+  const duplicate = hasDuplicateEditorName(catalog.cards, name, existing?.id);
   if (!name || !domainId || !Number.isInteger(tier) || tier < 1 || !["acao", "reacao", "passiva"].includes(cardType) || !Number.isInteger(recallCost) || recallCost < 0 || !effect || duplicate) {
-    if (error) { error.hidden = false; error.textContent = duplicate ? "Ja existe uma carta com este nome." : "Preencha nome, dominio, nível, tipo, custo de recall e efeito."; }
+    showEditorError(error, duplicate ? "Ja existe uma carta com este nome." : "Preencha nome, dominio, nível, tipo, custo de recall e efeito.");
     return;
   }
   if (existing && existing.packId !== "local") return;
-  if (gameMarker instanceof Error) { if (error) { error.hidden = false; error.textContent = gameMarker.message; } return; }
+  if (gameMarker instanceof Error) { showEditorError(error, gameMarker.message); return; }
   let image = existing?.image;
-  try { image = (await readDefinitionImage("[data-compendium-card-image]")) ?? image; } catch (imageError) { if (error) { error.hidden = false; error.textContent = imageError instanceof Error ? imageError.message : "Nao foi possivel usar a imagem."; } return; }
+  try { image = (await readEditorImage("[data-compendium-card-image]")) ?? image; } catch (imageError) { showEditorError(error, imageError instanceof Error ? imageError.message : "Nao foi possivel usar a imagem."); return; }
   await saveCustomDefinition({ id: existing?.id ?? `card.local.${crypto.randomUUID()}`, type: "card", packId: "local", name, summary: effect.length > 140 ? `${effect.slice(0, 137).trimEnd()}...` : effect, domainId, tier, cardType, cost: cost || undefined, recallCost, effect, image, ...(gameMarker ? { gameMarkers: [gameMarker] } : {}) });
   await refreshCatalog();
   state.cardModalOpen = false;
@@ -137,7 +153,7 @@ export async function savePackCardMarkerOverride(dependencies: CardFeatureDepend
   if (!card || card.packId === "local") return;
   const marker = readGameMarker("pack-card", card.gameMarkers?.[0]?.id);
   const error = document.querySelector<HTMLElement>("[data-compendium-card-error]");
-  if (marker instanceof Error) { if (error) { error.hidden = false; error.textContent = marker.message; } return; }
+  if (marker instanceof Error) { showEditorError(error, marker.message); return; }
   await saveCardMarkerOverride(card.id, marker ? [marker] : []);
   await refreshCatalog();
   state.cardModalOpen = false;
@@ -227,9 +243,4 @@ function renderCompendiumCardResult(card: CardDefinition, dependencies: CardFeat
   const isLocal = card.packId === "local";
   const thumbnail = renderCardThumbnailImage(card, dependencies.escapeHtml);
   return `<article class="compendium-card-result"><button class="compendium-card-result-open" type="button" data-card-modal-id="${card.id}" aria-label="Ver detalhes de ${dependencies.escapeHtml(card.name)}"><span class="compendium-card-result-image ${thumbnail ? "has-image" : ""}" aria-hidden="true">${thumbnail}</span><div class="compendium-card-result-copy"><div class="compendium-card-result-kicker"><span style="--domain-color: ${dependencies.escapeHtml(domain?.color ?? "#c39bff")}">${dependencies.escapeHtml(domain?.name ?? "Sem dominio")}</span><span>Nível ${card.tier}</span></div><h2>${dependencies.escapeHtml(card.name)}</h2><p>${dependencies.escapeHtml(card.summary)}</p></div><div class="compendium-card-result-meta"><span>${dependencies.escapeHtml(card.cardType)}</span><span>${dependencies.escapeHtml(card.cost ?? "Sem custo")}</span><span>⚡ Recall ${card.recallCost ?? 0}</span></div></button><div class="compendium-card-result-actions">${isLocal ? `<button class="sf-action sf-action--secondary sf-action--compact" type="button" data-action="edit-compendium-card" data-card-id="${card.id}">Editar</button><button class="sf-action sf-action--danger sf-action--compact" type="button" data-action="delete-compendium-card" data-card-id="${card.id}">Excluir</button>` : `<span class="readonly-label">Conteudo do pack</span><button class="sf-action sf-action--secondary sf-action--compact" type="button" data-action="edit-pack-card-marker" data-card-id="${card.id}">${card.gameMarkers?.length ? "Editar marcador" : "Complementar marcador"}</button>`}</div></article>`;
-}
-
-
-function readDefinitionImage(selector: string): Promise<string | undefined> {
-  return readLocalImage(document.querySelector<HTMLInputElement>(selector)?.files?.[0]);
 }

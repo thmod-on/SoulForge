@@ -1,3 +1,4 @@
+import { hasDuplicateEditorName, renderCompendiumEditor, renderEditorTextField, renderEditorTextarea, showEditorError } from "./compendiumEditor";
 import type { Catalog } from "../../domain/catalog";
 import type { DomainDefinition } from "../../domain/types";
 
@@ -28,7 +29,16 @@ export function renderDomainModal(dependencies: DomainFeatureDependencies): stri
   const { state, catalog, escapeHtml } = dependencies;
   if (!state.domainModalOpen) return "";
   const existing = state.editingDomainId ? catalog.domains.find((domain) => domain.id === state.editingDomainId) : undefined;
-  return `<div class="modal-backdrop" data-modal-backdrop><section class="form-modal compendium-form-modal" role="dialog" aria-modal="true" aria-labelledby="domain-modal-title"><button class="modal-close" data-modal-close aria-label="Fechar dominio">x</button><header class="compendium-form-header"><span class="resource-modal-label">Compendium</span><h2 id="domain-modal-title">${existing ? "Editar dominio" : "Novo dominio"}</h2><p>O dominio sera oferecido como classificacao obrigatoria ao criar cartas.</p></header><div class="compendium-form-body"><label class="form-field"><span>Nome *</span><input data-domain-name value="${escapeHtml(existing?.name ?? "")}" placeholder="Ex.: Arcano" /></label><label class="form-field"><span>Descricao *</span><textarea data-domain-summary placeholder="Explique a proposta deste dominio.">${escapeHtml(existing?.summary ?? "")}</textarea></label><label class="form-field form-color-field"><span>Cor de identidade</span><input data-domain-color type="color" value="${escapeHtml(existing?.color ?? "#8e4fc4")}" /></label></div><footer class="compendium-form-footer"><p class="form-error" data-domain-error hidden></p><div class="modal-actions"><button class="sf-action sf-action--secondary secondary-action" type="button" data-modal-close aria-label="Cancelar" title="Cancelar">Cancelar</button><button class="sf-action sf-action--primary primary-action" type="button" data-action="save-compendium-domain" aria-label="Gravar dominio" title="Gravar dominio">Salvar</button></div></footer></section></div>`;
+  return renderCompendiumEditor({
+    kind: "domain",
+    className: "form-modal",
+    title: existing ? "Editar dominio" : "Novo dominio",
+    description: "O dominio sera oferecido como classificacao obrigatoria ao criar cartas.",
+    titleId: "domain-modal-title",
+    headingStyle: "label",
+    closeLabel: "Fechar dominio",
+    saveLabel: "Gravar dominio"
+  }, `${renderEditorTextField("Nome *", "data-domain-name", escapeHtml(existing?.name ?? ""), "placeholder=\"Ex.: Arcano\"")}${renderEditorTextarea("Descricao *", "data-domain-summary", escapeHtml(existing?.summary ?? ""), "placeholder=\"Explique a proposta deste dominio.\"")}<label class="form-field form-color-field"><span>Cor de identidade</span><input data-domain-color type="color" value="${escapeHtml(existing?.color ?? "#8e4fc4")}" /></label>`);
 }
 
 export function renderDeleteDomainModal(dependencies: DomainFeatureDependencies): string {
@@ -48,9 +58,9 @@ export async function saveCompendiumDomain(dependencies: DomainFeatureDependenci
   const summary = summaryInput?.value.trim() ?? "";
   const color = colorInput?.value ?? "#8e4fc4";
   const error = document.querySelector<HTMLElement>("[data-domain-error]");
-  const duplicate = catalog.domains.some((domain) => domain.name.toLocaleLowerCase("pt-BR") === name.toLocaleLowerCase("pt-BR") && domain.id !== state.editingDomainId);
+  const duplicate = hasDuplicateEditorName(catalog.domains, name, state.editingDomainId);
   if (!name || !summary || duplicate) {
-    if (error) { error.hidden = false; error.textContent = duplicate ? "Ja existe um dominio com este nome." : "Informe um nome e uma descricao para o dominio."; }
+    showEditorError(error, duplicate ? "Ja existe um dominio com este nome." : "Informe um nome e uma descricao para o dominio.");
     nameInput?.classList.toggle("is-invalid", !name || duplicate);
     summaryInput?.classList.toggle("is-invalid", !summary);
     (!name || duplicate ? nameInput : summaryInput)?.focus();

@@ -1,6 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { checksum, objectKey, planPackPublication, publishPackBatch } from "./pack-library-publication.mjs";
+import { validateOfficialItemProfiles } from "./validate-official-item-profiles.ts";
+
+test("exige perfis de arma e armadura válidos na publicação de itens oficiais", () => {
+  const weapon = { type: "item", name: "Arma de teste", category: "arma",
+    weaponProfile: { category: "primaria", attackTrait: "dex", range: "muito-longe", damage: "d10+3", damageType: "magico", burden: 2 } };
+  const armor = { type: "item", name: "Armadura de teste", category: "armadura",
+    armorProfile: { armor: 2, minorThreshold: 5, majorThreshold: 10 } };
+  assert.doesNotThrow(() => validateOfficialItemProfiles([weapon, armor]));
+  assert.throws(() => validateOfficialItemProfiles([{ ...weapon, weaponProfile: { ...weapon.weaponProfile, attackTrait: "agi" } }]), /perfil de arma inválido/);
+  assert.throws(() => validateOfficialItemProfiles([{ ...weapon, weaponProfile: undefined }]), /perfil de arma inválido/);
+  assert.throws(() => validateOfficialItemProfiles([{ ...armor, armorProfile: { ...armor.armorProfile, majorThreshold: 4 } }]), /perfil de armadura inválido/);
+});
 
 function bundle(id, version, body = version) {
   const bytes = Buffer.from(body);

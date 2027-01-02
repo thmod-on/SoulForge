@@ -1,6 +1,6 @@
+import { hasDuplicateEditorName, readEditorImage, readEditorValue, renderCompendiumEditor, renderEditorTextField, renderEditorTextarea, showEditorError } from "./compendiumEditor";
 import type { Catalog } from "../../domain/catalog";
 import type { AncestryDefinition, FeatureDefinition } from "../../domain/types";
-import { readLocalImage } from "../../app/media";
 import { readFeatureAuthoringFields, renderFeatureAuthoringFields } from "./featureAuthoring";
 
 export type AncestrySourceFilter = "todos" | "core" | "hope-fear" | "customizado";
@@ -63,7 +63,17 @@ export function renderCompendiumAncestryFormModal(deps: AncestryFeatureDependenc
   const ancestry = deps.state.editingCompendiumAncestryId ? deps.catalog.ancestries.find((entry) => entry.id === deps.state.editingCompendiumAncestryId) : undefined;
   const top = ancestry ? feature(ancestry, "top", deps.catalog) : undefined;
   const bottom = ancestry ? feature(ancestry, "bottom", deps.catalog) : undefined;
-  return `<div class="modal-backdrop" data-modal-backdrop><form class="modal ancestry-form-modal compendium-form-modal" onsubmit="return false;" aria-labelledby="ancestry-form-title"><button class="modal-close" type="button" data-modal-close aria-label="Fechar">×</button><header class="compendium-form-header"><div class="modal-title"><span>Compendium</span><h2 id="ancestry-form-title">${ancestry ? "Editar ancestralidade" : "Nova ancestralidade"}</h2><p>As duas features ficam ordenadas para suportar escolhas unicas e mistas.</p></div></header><div class="compendium-form-body"><label class="form-field"><span>Nome</span><input data-ancestry-name required value="${deps.escapeHtml(ancestry?.name ?? "")}" /></label><label class="form-field"><span>Descricao</span><textarea data-ancestry-summary required>${deps.escapeHtml(ancestry?.summary ?? "")}</textarea></label><label class="form-field"><span>Imagem (opcional)</span><input data-ancestry-image type="file" accept="image/*" />${ancestry?.image ? "<small>A imagem atual sera mantida se nenhum arquivo for escolhido.</small>" : ""}</label><div class="compendium-form-feature-pair">${featureFields("Top", top, "top", deps)}${featureFields("Bottom", bottom, "bottom", deps)}</div></div><footer class="compendium-form-footer"><p class="form-error" data-ancestry-error hidden></p><div class="modal-actions"><button class="sf-action sf-action--secondary secondary-action" type="button" data-modal-close>Cancelar</button><button class="sf-action sf-action--primary primary-action" type="button" data-action="save-compendium-ancestry">Salvar ancestralidade</button></div></footer></form></div>`;
+  return renderCompendiumEditor({
+    kind: "ancestry",
+    className: "modal ancestry-form-modal",
+    title: ancestry ? "Editar ancestralidade" : "Nova ancestralidade",
+    description: "As duas features ficam ordenadas para suportar escolhas unicas e mistas.",
+    titleId: "ancestry-form-title",
+    headingStyle: "wrapped",
+    form: true,
+    closeLabel: "Fechar",
+    saveText: "Salvar ancestralidade"
+  }, `${renderEditorTextField("Nome", "data-ancestry-name", deps.escapeHtml(ancestry?.name ?? ""), "required")}${renderEditorTextarea("Descricao", "data-ancestry-summary", deps.escapeHtml(ancestry?.summary ?? ""), "required")}<label class="form-field"><span>Imagem (opcional)</span><input data-ancestry-image type="file" accept="image/*" />${ancestry?.image ? "<small>A imagem atual sera mantida se nenhum arquivo for escolhido.</small>" : ""}</label><div class="compendium-form-feature-pair">${featureFields("Top", top, "top", deps)}${featureFields("Bottom", bottom, "bottom", deps)}</div>`);
 }
 
 export function renderDeleteCompendiumAncestryModal(deps: AncestryFeatureDependencies): string {
@@ -72,24 +82,23 @@ export function renderDeleteCompendiumAncestryModal(deps: AncestryFeatureDepende
 }
 
 export async function saveCompendiumAncestry(deps: AncestryFeatureDependencies): Promise<void> {
-  const value = (selector: string) => document.querySelector<HTMLInputElement | HTMLTextAreaElement>(selector)?.value.trim() ?? "";
-  const name = value("[data-ancestry-name]"); const summary = value("[data-ancestry-summary]");
+  const name = readEditorValue("[data-ancestry-name]"); const summary = readEditorValue("[data-ancestry-summary]");
   const error = document.querySelector<HTMLElement>("[data-ancestry-error]");
   const existing = deps.state.editingCompendiumAncestryId ? deps.catalog.ancestries.find((entry) => entry.id === deps.state.editingCompendiumAncestryId) : undefined;
-  const duplicate = deps.catalog.ancestries.some((entry) => entry.name.toLocaleLowerCase("pt-BR") === name.toLocaleLowerCase("pt-BR") && entry.id !== existing?.id);
+  const duplicate = hasDuplicateEditorName(deps.catalog.ancestries, name, existing?.id);
   const top = readFeatureAuthoringFields({ key: "ancestry-top", feature: existing ? feature(existing, "top", deps.catalog) : undefined, sourceType: "ancestry", tier: "top", includeResourceModifier: true, includeRestMoveModifier: true });
   const bottom = readFeatureAuthoringFields({ key: "ancestry-bottom", feature: existing ? feature(existing, "bottom", deps.catalog) : undefined, sourceType: "ancestry", tier: "bottom", includeResourceModifier: true, includeRestMoveModifier: true });
   const featureError = top instanceof Error ? top : bottom instanceof Error ? bottom : undefined;
-  if (!name || !summary || !top || !bottom || featureError || duplicate) { if (error) { error.hidden = false; error.textContent = featureError?.message ?? (duplicate ? "Ja existe uma ancestralidade com este nome." : "Preencha a ancestralidade e as duas features."); } return; }
+  if (!name || !summary || !top || !bottom || featureError || duplicate) { showEditorError(error, featureError?.message ?? (duplicate ? "Ja existe uma ancestralidade com este nome." : "Preencha a ancestralidade e as duas features.")); return; }
   if (existing && existing.packId !== "local") return;
   try {
-    const image = (await readImage("[data-ancestry-image]")) ?? existing?.image; const id = existing?.id ?? `ancestry.local.${crypto.randomUUID()}`;
+    const image = (await readEditorImage("[data-ancestry-image]")) ?? existing?.image; const id = existing?.id ?? `ancestry.local.${crypto.randomUUID()}`;
     const topId = (existing ? feature(existing, "top", deps.catalog)?.id : undefined) ?? `feature.local.${crypto.randomUUID()}`; const bottomId = (existing ? feature(existing, "bottom", deps.catalog)?.id : undefined) ?? `feature.local.${crypto.randomUUID()}`;
     const ancestry: AncestryDefinition = { id, type: "ancestry", packId: "local", name, summary, image, topFeatureId: topId, bottomFeatureId: bottomId };
     const topDefinition: FeatureDefinition = { ...(top as FeatureDefinition), id: topId, sourceId: id };
     const bottomDefinition: FeatureDefinition = { ...(bottom as FeatureDefinition), id: bottomId, sourceId: id };
     await Promise.all([deps.saveCustomDefinition(ancestry), deps.saveCustomDefinition(topDefinition), deps.saveCustomDefinition(bottomDefinition)]); await deps.refreshCatalog(); deps.state.ancestryModalOpen = false; deps.state.editingCompendiumAncestryId = undefined; deps.render();
-  } catch (caught) { if (error) { error.hidden = false; error.textContent = caught instanceof Error ? caught.message : "Nao foi possivel salvar a ancestralidade."; } }
+  } catch (caught) { showEditorError(error, caught instanceof Error ? caught.message : "Nao foi possivel salvar a ancestralidade."); }
 }
 
 export async function removeCompendiumAncestry(deps: AncestryFeatureDependencies): Promise<void> {
@@ -109,4 +118,3 @@ function feature(ancestry: AncestryDefinition, position: "top" | "bottom", catal
 function featureFields(label: string, definition: FeatureDefinition | undefined, key: "top" | "bottom", deps: AncestryFeatureDependencies): string {
   return renderFeatureAuthoringFields({ key: `ancestry-${key}`, title: `${label} Feature`, feature: definition, required: true, escapeHtml: deps.escapeHtml, includeResourceModifier: true, includeRestMoveModifier: true });
 }
-function readImage(selector: string): Promise<string | undefined> { return readLocalImage(document.querySelector<HTMLInputElement>(selector)?.files?.[0]); }

@@ -2,7 +2,7 @@
 
 SoulForge é uma PWA *offline-first* para acompanhar personagens de Daggerheart sem depender de servidor durante a mesa.
 
-Versão atual `0.51.0`.
+Versão atual `0.51.1`.
 
 ## Recursos principais
 
@@ -63,6 +63,7 @@ Versão atual `0.51.0`.
   Hope & Fear – Comunidades, **Resistente**, de Frostborne, limpa até 1 PV
   marcado após os movimentos, sem ocupar uma escolha de descanso;
 - funcionamento *offline-first* após a instalação da PWA;
+- backup completo e restauração offline de fichas, Packs e conteúdo local;
 - Configurações em três abas para **Packs**, **Nuvem** e **Backup e
   compartilhamento**. A revisão de um Pack abre um diálogo e mantém a posição
   da lista ao fechar. A exportação individual fica no menu da ficha

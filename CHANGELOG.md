@@ -4,6 +4,17 @@ Todas as mudanças relevantes do SoulForge serão registradas neste arquivo.
 
 O formato segue, de maneira simplificada, a convenção de *Keep a Changelog* e as versões seguem o Versionamento Semântico.
 
+## [0.51.1]
+
+### Corrigido
+
+- Backups completos com fichas e Packs podem ser restaurados offline mesmo sem conteúdo criado no dispositivo.
+
+### Alterado
+
+- Os oito editores do Compendium compartilham a estrutura dos formulários e trechos de validação.
+- A verificação estrita dos perfis oficiais de armas e armaduras roda nos scripts de auditoria e publicação. A PWA conserva a compatibilidade com Packs legados na importação e na restauração offline.
+
 ## [0.51.0]
 
 ### Adicionado
